@@ -42,7 +42,7 @@ def cards(which=None):
             for k in range(2):P.append((blade(p(rg.uniform(.2,.75)),rg.uniform(.16,.3),.014,rg.uniform(.5,.9),rg.uniform(0,6.28),1.6),pick(lf+gr)))
         card('wheat',P,1,1.02,512)
     if f('sarson'):
-        P=[];st=pal((.42,.58,.24));lf=pal((.30,.50,.20));fl=pal((.98,.84,.10),.07);bud=pal((.72,.76,.22))
+        P=[];st=pal((.42,.58,.24));lf=pal((.30,.50,.20));fl=pal((.90,.74,.10),.08);bud=pal((.72,.76,.22))
         for i in range(17):
             x=rg.uniform(-.44,.44);z=rg.uniform(-.2,.2);h=rg.uniform(.72,.92);ln=rg.uniform(-.08,.08);p=lambda t:np.array([x+ln*t*t,h*t,z]);P.append((tube([p(t) for t in np.linspace(0,1,5)],.0065,5,False),pick(st)));tips=[p(1)]
             for k in range(4):
