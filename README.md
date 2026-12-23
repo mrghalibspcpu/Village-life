@@ -1,6 +1,6 @@
 # Vil Age (وِل ایج)
 
-1960s ke Punjab ka aik gaon, Android ke liye. Version 1.0.2, tayyar APK: [`release/VilAge-1.0.2.apk`](release/VilAge-1.0.2.apk) (Android 7+, internet ki zaroorat nahi).
+1960s ke Punjab ka aik gaon, Android ke liye. Version 1.0.3, tayyar APK: [`release/VilAge-1.0.3.apk`](release/VilAge-1.0.3.apk) (Android 7+, internet ki zaroorat nahi).
 
 ## Design prompt
 
@@ -8,26 +8,38 @@
 
 > **1.0.2:** Barson baad aap gaon lautte hain. Barande mein dada Karim Bakhsh ka band sandook para hai aur us ki chaabi teen yaaron mein banti hui hai. Chaabi jorte jorte aap har ghar, khet aur baagh se milte hain, aur aakhir mein poora gaon dada ki laltain ke gird luddi dalta hai. Har shakhs ka apna din hai: subah masjid, phir kaam, dopehr ghar, shaam chaupal, raat neend. Kumhar ka chaak, julahe ki khaddi, lohar ki bhatti, mela, chandol, tonga, daakiya, halwai aur gurr, sab zinda hain.
 
-## 1.0.2 mein kya hai
+> **1.0.3 "Aakhri mela":** Naher paar mela laga hai: bara jhoola, chakkar, kashti, circus, maut ka kuwan, putli tamasha aur khanon ke thele. Magar mele walon ko lagta hai ke yeh un ka aakhri mela hai. Aap gaon ko dobara jorte hain, aur baad mein phir baagh, sabzi ke khet aur masjid ki zindagi mein lout aate hain.
 
-- 7 baab ki kahani aur 10 alag kaam (menu: "Kaam")
-- 34 yaadein, 78 gaon wale jin ka apna rozana ka mamool hai
-- 197 bole hue jumlay, 6 awazein (baba, mard, dadi, aurat, larka, larki)
-- Asli physics: gend, matke, phal, pithu ke pathar
-- Naya film jaisa rang aur roshni (`game/src/post.js`)
+## 1.0.3 mein kya hai
+
+- **Mela:** jhoola, chakkar, kashti, haathi aur oont ki sawari, circus (sher, haathi, bandar, bhaaloo, rassi, joker), maut ka kuwan, putli tamasha, khanon ke thele, ghubaray. Raat 11 se subah 6:30 tak band
+- **Phal baagh:** 31 phal, **sabzi ka khet:** 30 sabziyan. Torein, khayein, paani dein, mandi mein bechein ya khareedein
+- **Masjid:** paanch waqt ki azan (tarjume ke saath), wuzu ke 7 qadam, jamaat ke saath namaz, bachon ka sabaq, safai
+- **Missions:** nayi kahani ke 8 baab, purani kahani "Dada ka sandook" ke 7 baab, 22 kaam, aur gaon walon ki choti farmaishein. Koi bhi mission beech mein chor kar baad mein wahin se shuru ho sakta hai
+- **Naksha:** ghoomta hua chota naksha, bara naksha 23 jaghon ke saath, asli chalne ka raasta aur zameen par teer
+- **Log aur janwar:** 154 log, 187 janwar aur parinday (33 qismein)
+- **Baatein:** naye mausam, waqt aur jagah ke jumlay, gup, latifay, paheliyan, naseehatein; suna hua jumla jaldi dobara nahi aata
+- **Thos cheezein:** log aur khilari deewaron, thelon aur janwaron ke aar paar nahi jate; raaste aadhe metre ke jaal par bante hain
+- **Grafics:** double resolution textures, zyada pixels, painted boards. Settings mein teen darje
 
 ## Folders
 
 | Folder | Kya hai |
 |---|---|
 | `blender/` | Blender (bpy) scripts jo log, janwar, makan, darakht aur cheezein banate hain |
-| `game/src/` | Game ka code (three.js, cannon-es, WebGL 2). `kahani.js` kahani, `kaam.js` missions, `life.js` logon ki zindagi, `phys.js` physics |
+| `game/src/` | Game ka code (three.js, cannon-es, WebGL 2). `kahani.js` aur `kahani3.js` kahani, `kaam.js` missions, `life.js` logon ki zindagi aur raaste, `phys.js` physics, `jagah.js` mela aur baagh, `masjid.js`, `naksha.js`, `maza.js`, `guftagu.js` |
 | `game/assets/` | Models, textures, fonts, awazein |
 | `android/` | App ka shell (full-screen WebView), icon, `setup.sh` aur `build.sh` |
 | `tools/` | Awazein kaatne aur jaanchne ke scripts, aur game ke khud-kaar test |
 
-Pehle `android/setup.sh`, phir `android/build.sh`. Signing key `android/keys/` mein hoti hai aur repo mein nahi jati.
+Pehle `android/setup.sh`, phir `android/build.sh`. Signing key (`vilage.keystore` aur `pass`) `android/keys/` mein hoti hai aur repo mein nahi jati.
 
 ## Credits
 
 Insani jism ka base mesh MakeHuman/MPFB2 (CC0) se hai. three.js aur cannon-es (MIT). Fonts: Yatra One, Mukta, Noto Nastaliq Urdu (SIL OFL). Kuch material textures aur tamam awazein AI se banayi gayi hain.
+
+Azan ki recordings:
+
+- Aam azan: Emanuele_Correani, Marylebone Mosque, London, freesound 459704 (CC0 1.0).
+- Fajr ki azan: "Athan during Ramadan 2", daSupremo, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Athan_during_Ramadan_2.wav), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Khamoshi kaati gayi aur dobara encode ki gayi; `game/assets/azan/` ki yeh file isi licence ke neeche hai.
+- Dono [khizar-j/zikrist-audio](https://github.com/khizar-j/zikrist-audio) se li gayi hain.

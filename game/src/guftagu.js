@@ -277,10 +277,10 @@ Circus ka tambu mera ghar hai, aur tum sab mere mehmaan.|سرکس کا تمبو 
 export const ELAAN={aamad:L(`Khush aamdeed! Khush aamdeed! Shehzad Circus ka tamasha shuru hota hai!|خوش آمدید! خوش آمدید! شہزاد سرکس کا تماشا شروع ہوتا ہے!`),sher:L(`Dil thaam lijiye! Jangal ka badshah, aag ke ghere se guzre ga!|دل تھام لیجیے! جنگل کا بادشاہ، آگ کے گھیرے سے گزرے گا!`),haathi:L(`Ab zameen kaanpe gi! Aa raha hai hamara Badal haathi!|اب زمین کانپے گی! آ رہا ہے ہمارا بادل ہاتھی!`),bandar:L(`Bhaaloo ka naach aur bandaron ki shararat! Taaliyan!|بھالو کا ناچ اور بندروں کی شرارت! تالیاں!`),rassi:L(`Khaamoshi! Rassi par Rani. Aik qadam, aur phir aik qadam...|خاموشی! رسی پر رانی۔ ایک قدم، اور پھر ایک قدم...`),joker:L(`Aur ab... hamara Chhotu! Hansi rok sakte ho to rok lo!|اور اب... ہمارا چھوٹو! ہنسی روک سکتے ہو تو روک لو!`)};
 // ---- asking for a small favour: {n} {x} things, {w} a person
 export const MADAD={
- lao:L(`Ghar mein {x} khatam ho gaye hain. {n} la do ge?|گھر میں {x} ختم ہو گئے ہیں۔ {n} لا دو گے؟
-Mehmaan aa rahe hain aur {x} nahi hain! Bas {n} chahiye.|مہمان آ رہے ہیں اور {x} نہیں ہیں! بس {n} چاہیے۔
-Bachay ki zid hai, {x} chahiye. {n} mil jayein to bari meharbani.|بچے کی ضد ہے، {x} چاہیے۔ {n} مل جائیں تو بڑی مہربانی۔
-Hakeem ne {x} khane ko kaha hai. {n} laa sakte ho?|حکیم نے {x} کھانے کو کہا ہے۔ {n} لا سکتے ہو؟`),
+ lao:L(`Ghar mein {x} ki zaroorat hai. {n} la dein to meharbani.|گھر میں {x} کی ضرورت ہے۔ {n} لا دیں تو مہربانی۔
+Mehmaan aa rahe hain aur {x} ki kami hai! Bas {n} chahiye.|مہمان آ رہے ہیں اور {x} کی کمی ہے! بس {n} چاہیے۔
+Bachay ki zid hai, {x} chahiye. Bas {n} mil jaye to bari meharbani.|بچے کی ضد ہے، {x} چاہیے۔ بس {n} مل جائے تو بڑی مہربانی۔
+Hakeem ne {x} khane ko kaha hai. {n} la dein?|حکیم نے {x} کھانے کو کہا ہے۔ {n} لا دیں؟`),
  mila:L(`Wah, bilkul taaza! Allah tumhein is ka ajar de.|واہ، بالکل تازہ! اللہ تمہیں اس کا اجر دے۔
 Itni jaldi? Tum ne to kamaal kar diya!|اتنی جلدی؟ تم نے تو کمال کر دیا!
 Khushbu dekho zara! Yeh lo, inkaar mat karna.|خوشبو دیکھو ذرا! یہ لو، انکار مت کرنا۔`),
@@ -293,5 +293,5 @@ Yeh sun kar dil khush ho gaya. Tumhara bhi shukriya.|یہ سن کر دل خوش 
 Mujhe laga tha sab mujhe bhool gaye. Shukriya beta.|مجھے لگا تھا سب مجھے بھول گئے۔ شکریہ بیٹا۔`),
  gum:L(`Meri {x} kahin gir gayi hai. Us taraf dekhna zara.|میری {x} کہیں گر گئی ہے۔ اس طرف دیکھنا ذرا۔
 Subah se {x} nahi mil rahi. Nazar aaye to le aana.|صبح سے {x} نہیں مل رہی۔ نظر آئے تو لے آنا۔`),
- paya:L(`Yahi hai! Tum na hote to yeh kabhi na milti.|یہی ہے! تم نہ ہوتے تو یہ کبھی نہ ملتی۔
+ paya:L(`Yahi hai! Tumhare baghair yeh kabhi na milti.|یہی ہے! تمہارے بغیر یہ کبھی نہ ملتی۔
 Mil gayi! Tumhari nazar baaz jaisi hai.|مل گئی! تمہاری نظر باز جیسی ہے۔`)};
