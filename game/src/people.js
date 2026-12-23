@@ -80,6 +80,8 @@ export class Human{
     if(p.act==='sew'){const g=Math.sin(t*2.6);this.reach('L',.07*k,h+.30*k,this.pelT.z+.30*k);this.reach('R',(-.05-.10*Math.max(0,g))*k,h+(.32+.12*Math.max(0,g))*k,this.pelT.z+.32*k);this.set('head',.38,0);this.set('spine1',.25)}
     if(p.act==='belan'){const g=Math.sin(t*4.5);this.reach('L',.09*k,h+.10*k,this.pelT.z+(.42+.05*g)*k);this.reach('R',-.09*k,h+.10*k,this.pelT.z+(.42+.05*g)*k);this.set('spine1',.35+.05*g);this.set('head',.2,0)}
     if(p.act==='tali'){const c=Math.max(0,Math.sin(t*5))*.12;this.reach('L',(.03+c)*k,h+.44*k,this.pelT.z+.30*k);this.reach('R',(-.03-c)*k,h+.44*k,this.pelT.z+.30*k)}
+    if(p.act==='parh'){const g=Math.sin(t*2.6);this.set('spine1',.20+.09*g);this.set('head',.34,0);this.reach('L',.13*k,h+.20*k,this.pelT.z+.36*k);this.reach('R',-.10*k,h+.22*k,this.pelT.z+.38*k)}
+    if(p.act==='talk'){const g=Math.sin(t*2.1),u=ss(-.1,.4,Math.sin(t*.5));this.reach('R',-.22*k,h+(.42+.10*g*u)*k,this.pelT.z+(.38+.05*g)*k)}
     if(p.act==='tasbih'){this.reach('R',-.10*k,h+(.30+.01*Math.sin(t*3))*k,this.pelT.z+.28*k)}}
   p_squat(t,dt,k,p,arms,br){const h=(p.h||0)/this.scale;this.pelT.y=h+.27*k;this.pelT.z-=.10*k;for(const [s,x] of[['L',1],['R',-1]])this.footIK(s,x*.15*k,h+.07*k,.06*k,V3(x*.35,.5,1));this.set('spine1',.42);this.set('spine2',.22+br);this.set('head',-.18+.05*Math.sin(t),.15*Math.sin(t*.5));
     if(!p.act){this.reach('L',.15*k,h+.46*k,.34*k);this.reach('R',-.15*k,h+.46*k,.34*k)}

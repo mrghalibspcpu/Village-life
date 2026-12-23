@@ -8,7 +8,7 @@ import {$,tr,txt,show,say,clearSay,nextLine,talking,note,meter,meterPos,setAct,m
 import {fx} from './sound.js';
 import {talkTo,updKaam,kaamGuide,kaamWho,kaam,openKaam} from './kaam.js';
 import {who,setFollow} from './life.js';
-import {choosing,talkH} from './ui.js';const AAGE=['Aage','آگے'];
+import {choosing,talkH} from './ui.js';import {route,noRoute} from './naksha.js';import {bag} from './jhola.js';const AAGE=['Aage','آگے'];
 const PI=Math.PI;
 export const P={h:null,p:V3(1.6,0,15.6),vy:0,yaw:.02,pit:.2,dist:3.7,cd:3.7,fp:false,act:null,ry:PI,swim:0,wetT:0,runT:0,radio:0};
 export const inp={x:0,y:0,run:0,tap:0,held:false,ex:0};
@@ -47,7 +47,7 @@ export function buildGame(){
   // rahat
   WHERE.rahat=[PTS.rahat[0]+6,PTS.rahat[1]+4.2];add(PTS.rahat[0]+6,PTS.rahat[1],4.6,ACT.rahat,()=>{start({free:1,pose:'sit',P:{h:1.34,hang:1},lines:'rahat',mem:'rahat',dist:5,upd(){const a=toys.rahatA(),x=PTS.rahat[0]+6+Math.cos(-a)*2.1,z=PTS.rahat[1]+Math.sin(-a)*2.1;P.p.set(x,hgt(x,z),z);turn(Math.atan2(-Math.sin(-a),Math.cos(-a)))},off(){const a=toys.rahatA()+2.2;P.p.x=PTS.rahat[0]+6+Math.cos(-a)*4.6;P.p.z=PTS.rahat[1]+Math.sin(-a)*4.6}})});
   // baagh
-  WHERE.baagh=()=>{const t=PTS.baagh[7];return[t[0]+1,t[1]+1]};let aam=0;const FT=TREES.filter(t=>/aam|malta/.test(t.k)&&Math.abs(t.x)<120&&Math.abs(t.z)<120);{const c=PTS.baagh[7],m=FT.filter(t=>t.k!=='malta').sort((a,b)=>Math.hypot(a.x-c[0],a.z-c[1])-Math.hypot(b.x-c[0],b.z-c[1]))[0];WHERE.aam=[m.x+1,m.z+1]}add(0,0,0,ACT.aam,()=>{const t=near(FT,2.7);const f=new THREE.Mesh(new THREE.SphereGeometry(t.k==='malta'?.05:.055,10,8),new THREE.MeshLambertMaterial({color:t.k==='malta'?'#f28a1c':'#eeb422'}));f.scale.y=t.k==='malta'?1:1.35;let u=0;start({pos:()=>[P.p.x,P.p.z],ry:Math.atan2(t.x-P.p.x,t.z-P.p.z)+.5,pose:'reachup',noex:1,upd(dt){u+=dt;if(u>.75&&!this.g){this.g=1;fx('pluck');hold(P.h,'R',f)}if(u>1.1)P.h.pose='idle',P.h.extra=(h)=>{const k=ss(1.2,1.6,u);h.reach('R',-.02*h.k,lerp(1.0,1.42,k)*h.k,.24*h.k)};if(u>2.6)endAct()},off(){drop(P.h,f);aam++;note(line('aam')[0],{n:aam});if(aam>=3)memory('baagh')}})},{at:()=>near(FT,2.7)&&[P.p.x,P.p.z],lab:()=>near(FT,2.7).k==='malta'?ACT.malta:ACT.aam});
+  WHERE.baagh=()=>{const t=PTS.baagh[7];return[t[0]+1,t[1]+1]};let aam=0;const FT=TREES.filter(t=>/aam|malta/.test(t.k)&&Math.abs(t.x)<120&&Math.abs(t.z)<120);{const c=PTS.baagh[7],m=FT.filter(t=>t.k!=='malta').sort((a,b)=>Math.hypot(a.x-c[0],a.z-c[1])-Math.hypot(b.x-c[0],b.z-c[1]))[0];WHERE.aam=[m.x+1,m.z+1]}add(0,0,0,ACT.aam,()=>{const t=near(FT,2.7);const f=new THREE.Mesh(new THREE.SphereGeometry(t.k==='malta'?.05:.055,10,8),new THREE.MeshLambertMaterial({color:t.k==='malta'?'#f28a1c':'#eeb422'}));f.scale.y=t.k==='malta'?1:1.35;let u=0;start({pos:()=>[P.p.x,P.p.z],ry:Math.atan2(t.x-P.p.x,t.z-P.p.z)+.5,pose:'reachup',noex:1,upd(dt){u+=dt;if(u>.75&&!this.g){this.g=1;fx('pluck');hold(P.h,'R',f)}if(u>1.1)P.h.pose='idle',P.h.extra=(h)=>{const k=ss(1.2,1.6,u);h.reach('R',-.02*h.k,lerp(1.0,1.42,k)*h.k,.24*h.k)};if(u>2.6)endAct()},off(){drop(P.h,f);aam++;bag.put(near(FT,2.9)?.k==='malta'?'malta':'aam');note(line('aam')[0],{n:aam});if(aam>=3)memory('baagh')}})},{at:()=>near(FT,2.7)&&[P.p.x,P.p.z],lab:()=>near(FT,2.7).k==='malta'?ACT.malta:ACT.aam});
   // gaari
   WHERE.gaari=()=>[toys.gaari.position.x,toys.gaari.position.z];add(0,0,2.6,ACT.gaari,()=>{const g=toys.gaari;start({free:1,pose:'sit',P:{h:1.02,tuck:.02,hang:1},lines:'gaari',mem:'gaari',dist:5.5,on(){toys.riding=true;toys.gaariStop=false},off(){toys.riding=false;const r=g.rotation.y;P.p.set(g.position.x-Math.cos(r)*1.9,0,g.position.z+Math.sin(r)*1.9);P.p.y=groundAt(P.p.x,P.p.z,.5)},upd(){const r=g.rotation.y,a=.34,b=.9;P.p.set(g.position.x+a*Math.cos(r)+b*Math.sin(r),g.position.y+.08,g.position.z-a*Math.sin(r)+b*Math.cos(r));turn(r)}})},{at:()=>{const p=toys.gaari.position;return[p.x,p.z]}});
   // hens, buffalo, roof, shop, school, pump, masjid
@@ -90,6 +90,7 @@ function patang(){const k=mkKite('#ff2d55',()=>handPos(P.h,'R'));k.user=true;k.h
 // ------------- per frame ----------------
 const _c=V3(),_d=V3(),_t=V3();let cur=null,stepD=0,raint=0;
 export let guide=null;export function setGuide(id){guide=id?{id,p:WHERE[id]}:null}
+let pin=null;export function setPin(q,l){guide=q?{id:null,p:q,l:l,pin:1}:null}export const guideNow=()=>{if(!guide||guide.k)return null;return typeof guide.p==='function'?guide.p():guide.p};
 export const go={has:id=>!!WHERE[id],to:id=>setGuide(id)};
 export function updGame(dt,t,cam){const h=P.h,a=P.act;
   // tap / exit
@@ -116,7 +117,7 @@ export function updGame(dt,t,cam){const h=P.h,a=P.act;
   // rain memory
   if(TOD.rain>.6&&P.p.y<3.2){raint+=dt;if(raint>9)memory('barish')}
   // guide
-  const kg=!guide&&!P.act&&kaamGuide();if(kg)guide={id:null,p:kg.q,l:kg.l,k:1};if(guide){const q=typeof guide.p==='function'?guide.p():guide.p;if(!q){guide=null}else{const d=D2(q[0],q[1]);if(d<2.2||guide.id&&st.mem[guide.id]&&d<5||P.act){guide=null}else{const an=Math.atan2(q[0]-P.p.x,q[1]-P.p.z)-(P.yaw+PI);txt('gt',(guide.k?'':tr(guide.l||MEM[guide.id][0])+'  ·  ')+tr(UI.meters).replace('{n}',Math.round(d/.75)));$('ar').style.transform='rotate('+(-an)+'rad)'}}}show('gd',!!guide);if(guide&&guide.k)guide=null;show('joy',!P.act||!!P.act.move||P.h.pose==='kite');
+  const kg=!guide&&!P.act&&kaamGuide();if(kg)guide={id:null,p:kg.q,l:kg.l,k:1};if(guide){const q=typeof guide.p==='function'?guide.p():guide.p;if(!q){guide=null}else{const d=D2(q[0],q[1]);if(d<2.2||guide.id&&st.mem[guide.id]&&d<5||P.act&&!P.act.move){guide=null;noRoute()}else{const rt=route(q,dt),an=Math.atan2(rt.x-P.p.x,rt.z-P.p.z)-(P.yaw+PI);txt('gt',(guide.k?'':tr(guide.l||MEM[guide.id][0])+'  ·  ')+tr(UI.meters).replace('{n}',Math.round(rt.len/.75)));$('ar').style.transform='rotate('+(-an)+'rad)'}}}show('gd',!!guide);P.gd=!!guide;if(guide&&guide.k)guide=null;show('joy',!P.act||!!P.act.move||P.h.pose==='kite');
   camera(dt,cam)}
 function camera(dt,cam){const h=P.h;if(P.yawT!=null){const o=P.yaw;P.yaw=dampAng(P.yaw,P.yawT,3.2,dt);if(Math.abs(P.yaw-o)<.0008)P.yawT=null}if(P.pitT!=null){P.pit=damp(P.pit,P.pitT,3,dt);if(Math.abs(P.pit-P.pitT)<.02)P.pitT=null}
   const low=['sit','cross','squat','lie'].includes(h.pose);const eye=(low?h.H*.62+(h.P.h||0)*.7:h.pose==='swim'?.35:h.H*.90);const rp=h.root.position;_t.set(rp.x,(h.pose==='swim'?-.42:rp.y)+eye,rp.z);if(P.camT)_t.lerp(P.camT,P.act&&P.act.pit?.85:.7);P.tg=P.tg||_t.clone();P.tg.x=damp(P.tg.x,_t.x,P.camT?4:16,dt);P.tg.z=damp(P.tg.z,_t.z,P.camT?4:16,dt);P.tg.y=damp(P.tg.y,_t.y,7,dt);

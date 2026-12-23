@@ -57,6 +57,7 @@ export const KAAM={
   {k:'do',ev:'daur',o:['Tyre le kar nishanon se guzrein','ٹائر لے کر نشانوں سے گزریں'],w:'daur'},{k:'talk',who:'tyre',l:[['Itni tez! Lorry bhi peeche reh gayi!','اتنی تیز! لاری بھی پیچھے رہ گئی!']]}]},
  chupan:{by:'kid2',t:['Chhupan chhupai','چھپن چھپائی'],d:['Teen bachay chhup gaye hain.','تین بچے چھپ گئے ہیں۔'],a:['Chhupan chhupai! Das tak gino, hum chhupte hain!','چھپن چھپائی! دس تک گنو، ہم چھپتے ہیں!'],st:[
   {k:'do',ev:'chupan',n:3,o:['Chhupay hue bachay dhoondein','چھپے ہوئے بچے ڈھونڈیں']},{k:'talk',who:'kid2',l:[['Dhoond liya! Ab hamari baari!','ڈھونڈ لیا! اب ہماری باری!']]}]}};
+import {NAYI} from './kahani3.js';for(const k in NAYI)KAAM[k]=NAYI[k];
 export const STORY=['b1','b2','b3','b4','b5','b6','b7'];
 export const NOMORE=['Abhi to nahi. Baitho, thori der baat karte hain.','ابھی تو نہیں۔ بیٹھو، تھوڑی دیر بات کرتے ہیں۔'];
 export const EPI=['Gaon wahin hai. Bas kisi ke lautne ka intezaar karta hai.','گاؤں وہیں ہے۔ بس کسی کے لوٹنے کا انتظار کرتا ہے۔'];

@@ -2,7 +2,7 @@
 import {THREE,V3,S,G,clamp,damp,dampAng,rng} from './core.js';
 import {HOMES,PTS,PLOW,groundAt,hgt,collide,canalZ,blockers,TOD,ROADX,BRIDGES,FIELDS} from './world.js';
 import {people,spots,toys,talkers,nav,bump} from './village.js';
-import {LOG,VOICE,BOL,SNORE} from './log.js';
+import {LOG,VOICE,BOL,SNORE} from './log.js';import {BOL3,GUP,naya} from './guftagu.js';for(const v in BOL3)for(const k in BOL3[v])BOL[v][k]=[...(BOL[v][k]||[]),...BOL3[v][k]];
 import {AWAZ} from './awaz.js';
 import {TALK} from './text.js';
 import {tr} from './ui.js';
@@ -112,10 +112,11 @@ export function speak(h,line,vol=1){const c=clip(line,h);if(!c)return 0;const k=
 const bub=[];let bb=null;const _p=V3();
 export function shout(h,line,quiet){if(!line||bub.some(b=>b.h===h))return 0;const d=Math.hypot(h.root.position.x-G.uPl.value.x,h.root.position.z-G.uPl.value.z);if(d>16)return 0;const s=speak(h,line,quiet?.7:1);const n=Math.max(s+.5,2);if(bub.length>=2)bub.shift().e.remove();const e=document.createElement('div');e.className='bub'+(S.lang==='ur'?' ur':'');e.textContent=tr(line);e.style.visibility='hidden';(bb=bb||document.getElementById('bubs')).append(e);bub.push({h,e,t:n});return n}
 function bubbles(dt,cam){for(let i=bub.length-1;i>=0;i--){const b=bub[i];b.t-=dt;if(b.t<0){b.e.remove();bub.splice(i,1);continue}const low=['cross','squat','sit','lie'].includes(b.h.pose);_p.copy(b.h.root.position);_p.y+=low?1.15:b.h.H+.16;_p.project(cam);const v=_p.z<1&&Math.abs(_p.x)<1.1;b.e.style.visibility=v?'visible':'hidden';if(v)b.e.style.transform=`translate(-50%,-100%) translate(${((_p.x*.5+.5)*innerWidth).toFixed(1)}px,${((.5-_p.y*.5)*innerHeight).toFixed(1)}px)`}}
-export const bol=(h,k)=>{const L=BOL[h.bv][k]||BOL[h.bv].sal;return L[Math.floor(Math.random()*L.length)]};
+export const bol=(h,k)=>{const L=BOL[h.bv][k]||BOL[h.bv].sal;return naya(h.bv+k,L)};
 /** a person drops what they do for a moment, turns and shows it */
 export function react(h,pose,sec,P={}){const s=h.life;if(!s||s.re>0||h.held_||h.fixed||h.noLook&&s.lite&&h.pose!=='walk')return;if(['idle','talk','walk','carry'].includes(h.pose)&&!(s.brain&&!h.free&&h.mv)){s.rp=[h.pose==='walk'?'idle':h.pose,h.P];h.pose=h.carry?h.pose:pose;h.P=P;h.speed=0;s.re=sec;s.face=1}else s.re=.01}
 export function onHit(h,t){shout(h,bol(h,'hit'));react(h,'wave',1.6);if((h.bt==='boy'||h.bt==='girl')&&t.kind==='gend'&&!h.life.loaded&&!h.life.brain)h.life.chase=t}
+const gb={};const gupBag=k=>{if(!gb[k]||!gb[k].length)gb[k]=GUP[k].map((_,i)=>i).sort(()=>Math.random()-.5);return GUP[k][gb[k].pop()]};
 let greetT=3,gupT=8,runT=0,rainSaid=0,snT=5;
 export function updLife(dt,t,cam,P,busy){clock+=dt;budget=1;const pl=G.uPl.value,h0=TOD.t;bubbles(dt,cam);
   greetT-=dt;gupT-=dt;runT-=dt;snT-=dt;
@@ -123,6 +124,7 @@ export function updLife(dt,t,cam,P,busy){clock+=dt;budget=1;const pl=G.uPl.value
   if(TOD.rain>.35&&!rainSaid&&nr[0]){rainSaid=1;nr.slice(0,2).forEach(([,h],i)=>setTimeout(()=>shout(h,bol(h,'rain')),i*1700))}if(TOD.rain<.1)rainSaid=0;
   if(busy)return;const sp=P.h.speed;
   if(sp>3.2&&runT<0&&nr[0]&&nr[0][0]<2.1){const h=nr[0][1];if(!h.fol&&h.pose!=='lie'){runT=14;shout(h,bol(h,'run'));react(h,'wave',1.2)}}
-  if(greetT<0&&nr[0]&&nr[0][0]<3.6&&sp<2.6){const e=nr.find(([d,h])=>d<3.6&&clock-h.life.g0>110&&h.pose!=='lie'&&h.pose!=='swim'&&!h.fol);if(e){const h=e[1];h.life.g0=clock;greetT=9;const k=h0<8.5&&h0>5&&Math.random()<.5?'subah':h0>19.4&&Math.random()<.6?'raat':'sal';shout(h,bol(h,k));react(h,'wave',1.7)}}
-  if(gupT<0){gupT=9+Math.random()*9;const L=nr.filter(([d,h])=>d<9&&!h.fol&&!['lie','swim','walk'].includes(h.pose));for(const [,a] of L){const b=L.find(([,q])=>q!==a&&Math.hypot(q.root.position.x-a.root.position.x,q.root.position.z-a.root.position.z)<2.8);if(b){const n=shout(a,bol(a,'gup'),1);if(n){if(!a.lookFix&&!a.noLook)a.look=b[1].root.position.clone().setY(b[1].root.position.y+1);setTimeout(()=>shout(b[1],TALK[b[1].say]&&Math.random()<.5?TALK[b[1].say][1][0]:bol(b[1],'gup'),1),n*1000+200)}break}}}
+  if(greetT<0&&nr[0]&&nr[0][0]<3.6&&sp<2.6){const e=nr.find(([d,h])=>d<3.6&&clock-h.life.g0>110&&h.pose!=='lie'&&h.pose!=='swim'&&!h.fol);if(e){const h=e[1];h.life.g0=clock;greetT=9;const q=Math.random(),k=h.mel&&q<.55?'mela':h0<8.5&&h0>5&&q<.5?'subah':(h0>19.4||h0<4.5)&&q<.6?'raat':h0>11&&h0<15&&q<.4?'dop':h0>16.8&&h0<19.4&&q<.45?'sham':'sal';shout(h,bol(h,k));react(h,'wave',1.7)}}
+  if(gupT<0){gupT=9+Math.random()*9;const L=nr.filter(([d,h])=>d<9&&!h.fol&&!['lie','swim','walk'].includes(h.pose));for(const [,a] of L){const b=L.find(([,q])=>q!==a&&Math.hypot(q.root.position.x-a.root.position.x,q.root.position.z-a.root.position.z)<2.8);if(b){const y=q=>q.bt==='boy'||q.bt==='girl',w=q=>q.bt==='woman'||q.bt==='dadi',B=b[1],kd=y(a)&&y(B)?'bachay':w(a)&&w(B)?'aurat':a.bt==='baba'&&B.bt==='baba'?'buzurg':!y(a)&&!y(B)&&!w(a)&&!w(B)?'mard':null;const see=(p,q)=>{if(!p.lookFix&&!p.noLook)p.look=q.root.position.clone().setY(q.root.position.y+1)};
+      if(kd&&Math.random()<.75){const g=gupBag(kd);let i=0;gupT=26;const turn=()=>{const l=g[i];if(!l||a.held_||B.held_)return;const p=i%2?B:a,q=i%2?a:B;i++;see(p,q);const n=shout(p,l,1);if(n)setTimeout(turn,n*1000+250)};turn()}else{const n=shout(a,bol(a,'gup'),1);if(n){see(a,B);setTimeout(()=>shout(B,bol(B,'gup'),1),n*1000+200)}}break}}}
   if(snT<0){snT=6;const s=nr.find(([d,h])=>d<5&&h.pose==='lie');if(s)fx('snore')}}

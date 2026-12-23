@@ -53,3 +53,8 @@ export function updSound(dt,o){if(!snd.ok||C.state!=='running')return;const day=
   tm-=dt;if(tm<0){const d=flute(o.radio);tm=d+(o.radio?.8:lerp(5,16,R()))}
   T(mus.gain,(o.radio?.8:.5)*(snd.duck>C.currentTime?.32:1),.2);
   if(o.dhol){if(C.currentTime>td-.15)td=Math.max(td,C.currentTime+.05),td+=dholak(td,o.dhol)}}
+
+// ---- azan from the masjid: the whole call as one recording, heard across the village
+let az=null;export function azanPlay(f){azanStop();if(!snd.ok||!S.sound)return;const me=az={};fetch('assets/azan/'+f+'.ogg').then(r=>r.arrayBuffer()).then(a=>new Promise((o,n)=>C.decodeAudioData(a,o,n))).then(b=>{if(az!==me)return;const s=C.createBufferSource(),g=C.createGain(),w=C.createGain();s.buffer=b;g.gain.value=.5;w.gain.value=.16;s.connect(g);g.connect(master);g.connect(w);w.connect(rev);s.start();me.s=s;me.g=g;s.onended=()=>{if(az===me)az=null}}).catch(()=>{})}
+export function azanStop(){if(az&&az.s)try{az.s.stop()}catch(e){}az=null}
+export function azanVol(d){if(az&&az.g)az.g.gain.setTargetAtTime(clamp(1.0-d/130,.22,1)*.95,C.currentTime,.2)}

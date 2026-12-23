@@ -24,7 +24,7 @@ function nextCard(){const id=cq.shift();if(!id){cb=false;return}cb=true;const c=
 export function bigCard(sm,t,p,end){if(cb){setTimeout(()=>bigCard(sm,t,p,end),700);return}cb=true;const c=$('card');c.innerHTML='';const s=document.createElement('small');s.textContent=sm;const h=document.createElement('h2');h.textContent=tr(t);const q=document.createElement('p');q.textContent=tr(p);c.append(s,h,q);cls(c);show('card',true);fx('memory');requestAnimationFrame(()=>requestAnimationFrame(()=>c.classList.add('on')));let z=0;const off=()=>{if(z)return;z=1;clearTimeout(to);c.onclick=null;c.classList.remove('on');setTimeout(()=>{show('card',false);if(end)end();nextCard()},600)};const to=setTimeout(off,5200);c.style.pointerEvents='auto';c.onclick=off}
 // choices while talking
 export const talkH=()=>!!sH&&!$('sub').hidden;export const choosing=()=>!$('ch').hidden;export const closeChoose=()=>show('ch',false);
-export function choose(name,opts){const c=$('ch');c.innerHTML='';cls(c);const b=document.createElement('b');b.textContent=tr(name);c.append(b);for(const [l,f] of opts){const q=document.createElement('button');q.textContent=tr(l);q.onclick=()=>{fx('ui');show('ch',false);f()};c.append(q)}show('ch',true)}
+export function choose(name,opts){const c=$('ch');c.innerHTML='';cls(c);const b=document.createElement('b');b.textContent=tr(name);c.append(b);for(const [l,f] of opts){const q=document.createElement('button');q.textContent=tr(l);q.onclick=()=>{fx('ui');show('ch',false);f()};c.append(q)}c.classList.toggle('two',opts.length>4);show('ch',true)}
 export function fade(v){$('fade').style.opacity=v?1:0}
 // panels
 export const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
