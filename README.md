@@ -36,7 +36,7 @@ Pehle `android/setup.sh`, phir `android/build.sh`. Signing key (`vilage.keystore
 
 ## Credits
 
-Insani jism ka base mesh MakeHuman/MPFB2 (CC0) se hai. three.js aur cannon-es (MIT). Fonts: Yatra One, Mukta, Noto Nastaliq Urdu (SIL OFL). Kuch material textures aur tamam awazein AI se banayi gayi hain.
+Insani jism ka base mesh MakeHuman/MPFB2 (CC0) se hai. three.js aur cannon-es (MIT). Fonts: Yatra One, Mukta, Noto Nastaliq Urdu (SIL OFL). Mele ke mardon ki awaz: Fasih, Ihor Shevchuk (Piper, MIT). Kuch material textures aur tamam awazein AI se banayi gayi hain.
 
 Azan ki recordings:
 

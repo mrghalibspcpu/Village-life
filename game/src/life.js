@@ -80,7 +80,7 @@ export function setupLife(){nav.path=path;places();const L=Object.fromEntries(LO
     s.loaded=!!h.carry||h.fixed;h.life=s;h.brain=dt=>live(s,dt);if(!h.blk&&!h.nb0){h.blk={x:p.x,z:p.z,y:p.y,r:.24,off:1};blockers.push(h.blk)}if(h.blk){h.blk.live=1;h.blk.r0=h.blk.off?-1:h.blk.r;h.br=h.blk.r}}
 }
 /** people who belong to one place (the mela): they stay, but they still see you, answer you and turn to you */
-function lite(h){const id=h.id;who[id]=h;h.bv=VOICE[h.bt]||'man';h.pit=.93+R()*.16;const s=h.life={h,at:'kaam',go:null,off:0,g0:-99,ro:-99,loaded:true,lite:1,brain:h.brain||null,st:()=>[0,0,0],D:null};const b=h.brain;h.brain=dt=>{if(s.re){s.re-=dt;const p=h.root.position;if(s.face&&s.rp)h.root.rotation.y=dampAng(h.root.rotation.y,face(p.x,p.z,G.uPl.value.x,G.uPl.value.z),6,dt);if(s.re<=0){s.re=0;if(s.rp){h.pose=s.rp[0];h.P=s.rp[1];if(!b&&s.ry!=null)h.root.rotation.y=s.ry;s.rp=null}}else if(b)return}if(b)b(dt)};if(!b)s.ry=h.root.rotation.y}
+function lite(h){const id=h.id;who[id]=h;h.bv=VOICE[h.bt]||'man';if(h.bv==='man'||h.bv==='baba')h.vc='fasih';h.pit=.93+R()*.16;const s=h.life={h,at:'kaam',go:null,off:0,g0:-99,ro:-99,loaded:true,lite:1,brain:h.brain||null,st:()=>[0,0,0],D:null};const b=h.brain;h.brain=dt=>{if(s.re){s.re-=dt;const p=h.root.position;if(s.face&&s.rp)h.root.rotation.y=dampAng(h.root.rotation.y,face(p.x,p.z,G.uPl.value.x,G.uPl.value.z),6,dt);if(s.re<=0){s.re=0;if(s.rp){h.pose=s.rp[0];h.P=s.rp[1];if(!b&&s.ry!=null)h.root.rotation.y=s.ry;s.rp=null}}else if(b)return}if(b)b(dt)};if(!b)s.ry=h.root.rotation.y}
 const slot=(n,h)=>{const L=PL[n];if(!L)return null;if(L[0].many)return L[0];const f=L.filter(s=>!s.free||s.free===h);return f.length?f[Math.floor(Math.random()*f.length)]:null};
 export const fillPL=n=>{for(const q of PL[n])if(!q.many)q.free=q.free||1;return PL[n].length};
 const leave=s=>{if(s.sl&&s.sl.free===s.h)s.sl.free=null;s.sl=null};
@@ -117,7 +117,9 @@ export function hurry(h,name,then){const s=h.life;h.hurry=1;s.trip=null;return g
 export function sendTo(h,x,z,then,sp){const s=h.life,p=h.root.position,r=path(p.x,p.z,x,z);if(!r)return false;leave(s);s.go={r,i:0,q:{x,z,ry:h.root.rotation.y,pose:'idle',P:{}},name:'khaas',then,t:0};h.free=true;h.noLook=true;h.extra=null;h.P={};h.hurry=sp;return true}
 // ---------------- voices and bubbles ----------------
 const ALL={};for(const v in AWAZ)for(const l in AWAZ[v])(ALL[l]=ALL[l]||{})[v]=AWAZ[v][l];
-export function clip(line,h){const a=ALL[line[1]];if(!a)return null;const v=h&&a[h.bv]?h.bv:Object.keys(a)[0];return a[v]}
+export function clip(line,h){const a=ALL[line[1]];if(!a)return null;if(!h||!h.bv)return a[Object.keys(a)[0]];for(const v of[h.vc,h.bv,...(SUB[h.bv]||[])])if(a[v])return a[v];return null}
+// who may lend a voice to whom
+const SUB={man:['fasih','baba'],baba:['fasih','man'],woman:['dadi'],dadi:['woman'],boy:['girl'],girl:['boy']};
 /** speak a line at a person; returns seconds */
 export function speak(h,line,vol=1){const c=clip(line,h);if(!c)return 0;const k=h?h.pit||1:1;voice(c[0],k,h&&h!==who.none?h.root.position:null,vol);return c[1]/k}
 const bub=[];let bb=null;const _p=V3();

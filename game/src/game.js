@@ -111,7 +111,7 @@ export function updGame(dt,t,cam){const h=P.h,a=P.act;
   if(h.over){const ov=h.over;h.extra=ov}else if(!P.act)h.extra=null;
   h.update(dt);updHolds(h,t);
   // what can be done here
-  if(!P.act&&!P.swim){let b=null,bd=9;for(const k of THINGS){if(k.when&&!k.when()||k.ok&&!k.ok())continue;if(k.y!=null?Math.abs(P.p.y-k.y)>.8:P.p.y>1.5)continue;let q=k.at?k.at():[k.x,k.z];if(!q)continue;const d=D2(q[0],q[1]);const r=k.r||.5;if(d<r&&d/r*1.0-(k.when?1:0)<bd){bd=d/r-(k.when?1:0);b=k}}
+  if(!P.act&&!P.swim){let b=null,bd=9;const kg=kaamGuide(),kq=kg&&kg.q;for(const k of THINGS){if(k.when&&!k.when()||k.ok&&!k.ok())continue;if(k.y!=null?Math.abs(P.p.y-k.y)>.8:P.p.y>1.5)continue;let q=k.at?k.at():[k.x,k.z];if(!q)continue;const d=D2(q[0],q[1]),mn=kq&&Math.hypot(q[0]-kq[0],q[1]-kq[1])<.9,r=(k.r||.5)+(mn?.4:0),bo=(k.when?1:0)+(mn?.8:0);if(d<r&&d/r-bo<bd){bd=d/r-bo;b=k}}
     if(P.carry&&b&&!b.when)b=null;if(!b&&nb&&nd<2.1){const k=nb;if(!nb.tk)nb.tk={label:TALKB,go(){talkTo(k)}};b=talking()?null:nb.tk}
     {if(nb&&nd<2.1&&!talking()&&kaam.wants(nb.id)){const k=nb;if(!k.tk)k.tk={label:TALKB,go(){talkTo(k)}};b=k.tk}}if(talkH())b={label:TALKB,go:nextLine};if(choosing())b=null;cur=b;setAct(b?(b.lab?b.lab():b.label):null)}else cur=null;if(P.swim&&!P.act)setAct(null);
   // rain memory
