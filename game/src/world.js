@@ -49,7 +49,7 @@ function terrain(){
     if(i<nx-1&&j<nz-1){const a=j*nx+i;I.push(a,a+nx,a+1,a+1,a+nx,a+nx+1)}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();
   const n=S.Q.normal;const m=patch(new THREE.MeshLambertMaterial(),'terrain'+n,{fsPre:`uniform sampler2D uSplat,tG,tD,tS,tN,tDn;`+(n?'':''),
-   fs:`vec2 w_=vWPos.xz;vec2 suv=w_/${SZ}.+.5;vec4 sp=texture2D(uSplat,suv);float inn=step(max(abs(suv.x-.5),abs(suv.y-.5)),.499);sp*=inn;
+   fs:`vec2 w_=vWPos.xz;if(length(w_-vec2(-13.,3.2))<.93||length(w_-vec2(-44.,42.))<1.1)discard;vec2 suv=w_/${SZ}.+.5;vec4 sp=texture2D(uSplat,suv);float inn=step(max(abs(suv.x-.5),abs(suv.y-.5)),.499);sp*=inn;
     vec3 nz=texture2D(tN,w_*.021).rgb,nf=texture2D(tN,w_*.17).rgb;
     float dm=smoothstep(.30,.62,sp.r+(nf.r-.5)*.55+(nz.g-.5)*.35);float sm=smoothstep(.4,.6,sp.g+(nf.g-.5)*.4);
     vec3 cg=texture2D(tG,w_*.27).rgb*.62+texture2D(tG,w_.yx*.083+.3).rgb*.5;cg*=mix(vec3(.78,.86,.70),vec3(1.26,1.12,.86),nz.r);cg=mix(cg,vec3(.44,.36,.19)*(.7+.6*nf.b),smoothstep(.60,.86,nz.b)*.6);
@@ -117,7 +117,7 @@ const PTD=11;
 export const lamp=(x,y,z,k)=>{const v=V3(x,y,z);v.k=k;LAMPS.push(v)};
 export const PTS={};
 export function layout(more){
-  const R=rng(7);
+  const R=rng(7);for(const n of['well','rahat_base'])M[n].geos=M[n].geos.filter(g=>!(n==='well'?['cloth','metal','water']:['water']).includes(g.userData.mat));for(const g of M.well.geos)if(g.userData.mat==='brick'){const p=g.attributes.position,n=g.attributes.normal,u=g.attributes.uv;for(let i=0;i<p.count;i++)if(n.getY(i)>.55){const a=Math.atan2(p.getX(i),p.getZ(i)),r=Math.hypot(p.getX(i),p.getZ(i));if(r<1.3)u.setXY(i,p.getX(i)*.62,p.getZ(i)*.62)}}
   bld('home','ghar1',-19,25,PI);bld('g2','ghar2',0,25.5,PI);bld('g3','ghar3',28,25,PI);bld('g4','ghar1',37,-8.5,-PI/2);bld('g5','ghar2',35,-25,-PI/2);bld('jh','jhonpri',46,24,PI);bld('jh2','jhonpri',-46,-6,PI/2);
   bld('haveli','haveli',0,-23,0);bld('masjid','masjid',-28,-13,PI/2);bld('hatti','hatti',16,-15.5,-.5);bld('chappar','chappar',-40,24,PI/2);
   // the mohallas around: every wall in the colour its own family gave it
@@ -167,6 +167,7 @@ export function layout(more){
   for(let z=48;z<125;z+=10)for(const s of[-1,1])if(R()<.8)tree(R()<.5?'sheesham':'sheesham2',ROADX+s*4.2,z+R()*4,1+R()*.35,R()*6);
   PTS.baagh=[];for(let i=0;i<6;i++)for(let j=0;j<5;j++){const x=27+i*7.4+R()*1.6,z=-59-j*7.2+R()*1.6;const m=(i+j)%4===3;tree(m?'malta':R()<.5?'aam':'aam2',x,z,m?1.05:1.05+R()*.3,R()*6);PTS.baagh.push([x,z])}
   for(let i=0;i<115;i++){const a=R()*6.28,r=128+R()*130;const x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x-ROADX)<6||Math.abs(z-canalZ(x))<5||rc(x,z,64,120,-106,12)<0)continue;TREES.push({k:['sheesham','aam','sheesham2','aam2','khajoor'][Math.floor(R()*5)],x,z,s:1.1+R()*.8,r:R()*6,y:hgt(x,z)-.1})}
+  {const q=rng(41);for(let c=0;c<46;c++){const a=q()*6.28,r=165+q()*150,X=Math.cos(a)*r,Z=Math.sin(a)*r,n=4+Math.floor(q()*9),L=8+q()*26,b=q()*3.1,k=['aam','sheesham','aam2','sheesham2'][Math.floor(q()*4)];for(let i=0;i<n;i++){const u=(i/n-.5)*L+q()*3,v=(q()-.5)*7,x=X+Math.cos(b)*u-Math.sin(b)*v,z=Z+Math.sin(b)*u+Math.cos(b)*v;if(Math.abs(x-ROADX)<7||Math.abs(z-canalZ(x))<6||Math.hypot(x,z)<150)continue;TREES.push({k:q()<.8?k:'khajoor',x,z,s:1.0+q()*.9,r:q()*6,y:hgt(x,z)-.1})}}}
   for(const f of FIELDS)for(const [x,z] of[[f.x0-1.5,f.z0-1.5],[f.x1+1.5,f.z1+1.5]])if(Math.abs(x-ROADX)>4&&R()<.8)tree(R()<.5?'sheesham':'sheesham2',x,z,1.1,R()*6);
   for(const p of [[4,2],[-13,3.2]])occr.push([p[0],p[1],3,.12]);
   if(more)more();
@@ -188,7 +189,7 @@ export function buildTrees(ren){
   for(const k of[...KIND,'kela']){const L=TREES.filter(t=>t.k===k);TL[k]=M[k].geos.map(g=>{const q=new THREE.InstancedMesh(g,mats[g.userData.mat],Math.min(L.length,k==='bohar'?1:40));q.count=0;q.frustumCulled=false;q.castShadow=S.Q.treeCast||k==='bohar';q.receiveShadow=g.userData.mat==='bark'||k==='bohar';scene.add(q);return q})}
   // impostors: camera facing (cylindrical)
   const g=new THREE.PlaneGeometry(1,1);g.translate(0,.5,0);const m=patch(new THREE.MeshLambertMaterial({map:rt.texture,alphaTest:.4}),'imp',{vsPre:'attribute vec4 aI;varying vec2 vI;',vs:`
-     vec3 ip_=(instanceMatrix*vec4(0.,0.,0.,1.)).xyz;vec3 tc=normalize(vec3(cameraPosition.x-ip_.x,0.,cameraPosition.z-ip_.z)+1e-4);float s_=aI.z;transformed=(vec3(tc.z,0.,-tc.x)*position.x+vec3(0.,position.y,0.))*s_;vI=aI.xy+uv*vec2(${1/KX},${1/KY})*.992+.001;`,fsPre:'varying vec2 vI;',repl:[['#include <map_fragment>','vec4 q_=texture2D(map,vI);q_.a*=1.35;q_.rgb/=max(q_.a>0.?min(1.,q_.a/1.35):1.,.35);diffuseColor=q_;diffuseColor.rgb*=.92;'],['#include <beginnormal_vertex>','vec3 objectNormal=normalize(vec3(.1,1.,.1));',1],['#include <defaultnormal_vertex>','vec3 transformedNormal=normalMatrix*objectNormal;',1]]});
+     vec3 ip_=(instanceMatrix*vec4(0.,0.,0.,1.)).xyz;vec3 tc=normalize(vec3(cameraPosition.x-ip_.x,0.,cameraPosition.z-ip_.z)+1e-4);float s_=aI.z;transformed=(vec3(tc.z,0.,-tc.x)*position.x+vec3(0.,position.y,0.))*s_;vI=aI.xy+uv*vec2(${1/KX},${1/KY})*.992+.001;`,fsPre:'varying vec2 vI;',repl:[['#include <map_fragment>','vec4 q_=texture2D(map,vI);float ra_=q_.a;q_.a*=1.35+min(2.4,length(vWPos-cameraPosition)*.011);q_.rgb/=max(ra_,.35);diffuseColor=q_;diffuseColor.rgb*=.92;'],['#include <beginnormal_vertex>','vec3 objectNormal=normalize(vec3(.1,1.,.1));',1],['#include <defaultnormal_vertex>','vec3 transformedNormal=normalMatrix*objectNormal;',1]]});
   impMesh=new THREE.InstancedMesh(g,m,TREES.length);impMesh.frustumCulled=false;const a=new THREE.InstancedBufferAttribute(new Float32Array(TREES.length*4),4);g.setAttribute('aI',a);impMesh.userData={a,info};scene.add(impMesh);
   for(const t of TREES)t.m=new THREE.Matrix4().compose(V3(t.x,t.y,t.z),new THREE.Quaternion().setFromAxisAngle(V3(0,1,0),t.r),V3(t.s,t.s,t.s));
 }
@@ -232,6 +233,7 @@ export function buildCrops(){const r=rng(5),pl=[new THREE.PlaneGeometry(1,1),0];
   FL.forEach((L,k)=>{const cells=new Map();for(const e of L){const key=Math.floor(e[0]/26)+','+Math.floor(e[1]/26);if(!cells.has(key))cells.set(key,[]);const h=k===2?e[2]*1.25:e[2];for(const rr of[0,PI/2])cells.get(key).push({x:e[0],z:e[1],r:rr+r()*.5,w:h,h,c:[1,1,1,1]})}
     for(const l of cells.values()){const o=chunk('phool',l);const u=o.q.geometry.attributes.uv;for(let i=0;i<4;i++)u.setXY(i,(k%2)*.5+u.getX(i)*.498+.001,(k<2?.5:0)+u.getY(i)*.495+.002)}})}
 export function updCrops(cam){for(const o of crops){const d=Math.hypot(o.c.x-cam.x,o.c.z-cam.z)-o.r;o.q.visible=d<(o.k==='phool'?70:230);if(o.q.visible)o.q.count=Math.max(1,Math.floor(o.n*(o.cutN||1)*clamp(1.25-d/75,.26,1)))}}
+export function nearCrop(x,z,R){let b=null,d=R;for(const o of crops)if(o.k==='wheat'&&Math.hypot(o.c.x-x,o.c.z-z)<o.r+d)for(const e of o.list)if(!e.cut){const q=Math.hypot(e.x-x,e.z-z);if(q<d){d=q;b=e}}return b&&[b.x,b.z,d]}
 export function cutCrop(x,z,R){let n=0;const mx=new THREE.Matrix4().makeScale(0,0,0);for(const o of crops)if(o.k==='wheat'&&Math.hypot(o.c.x-x,o.c.z-z)<o.r+R){o.list.forEach((e,i)=>{if(!e.cut&&Math.hypot(e.x-x,e.z-z)<R){e.cut=1;o.q.setMatrixAt(i,mx);n++}});o.q.instanceMatrix.needsUpdate=true}return n}
 // ---- water
 export function buildWater(){const g=new THREE.PlaneGeometry(700,9,140,1);g.rotateX(-PI/2);const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i);p.setZ(i,p.getZ(i)*.5+canalZ(x))}

@@ -10,7 +10,7 @@ import {people} from './village.js';
 import {setupLife,buildNav,updLife,speak,onHit,who,fillPL} from './life.js';
 import {talkTo,buildKaam,openKaam,enter,ev,kaam,begin as beginKaam,updKaam} from './kaam.js';
 import {buildLoose} from './naya.js';import * as PH from './phys.js';import {initPost,draw as paint,post,stopPost} from './post.js';
-import {KAAM} from "./kahani.js";import {buildKhel} from './khel.js';import {season,daily,updRoz,openRoz} from './rozana.js';
+import {KAAM} from "./kahani.js";import {buildKamkaar} from './kamkaar.js';import {buildKhel} from './khel.js';import {season,daily,updRoz,openRoz} from './rozana.js';
 import {hook,choosing,closeChoose} from './ui.js';
 import {plan,buildJagah,updJagah,setTOD} from './jagah.js';
 hook.line=(l,h)=>speak(h,l);
@@ -26,7 +26,7 @@ async function boot(){
   const J='mud dirt brick bark thatch grass soil wood door clay stone lime weave textile roti farsh'.split(' '),A='leaf_mango leaf_peepal leaf_sheesham frond banana wheat sarson ganna ghaas phool motif'.split(' '),B='ghar1 ghar2 ghar3 jhonpri haveli masjid hatti chappar deewar'.split(' '),H='woman dadi man kisan baba boy girl'.split(' '),T='assets/tex/';
   const L=[...J.map(n=>loadTex(n,T+n+'.jpg')),...A.map(n=>loadTex(n,T+n+'.png',true,false)),...(S.Q.normal?'mud dirt brick bark thatch weave fold farsh lime wood'.split(' ').map(n=>loadTex(n+'_n',T+n+'_n.jpg',false)):[]),loadTex('noise',T+'noise.png',false),loadTex('grain',T+'grain.jpg',false),...B.map(n=>loadTex('lm_'+n,T+'lm_'+n+'.jpg',true,false)),...H.map(n=>loadTex('skin_'+n,T+'skin_'+n+'.jpg',true,false)),...['humans','animals','props','buildings','trees','purana','janwar','phal','sabzi','mela','paltu'].map(loadPack)];
   let k=0;for(const p of L)p.then(()=>bar(++k/L.length*.6));await Promise.all(L);const tick=v=>{bar(v);return new Promise(r=>setTimeout(r,16))};
-  G.uNoise.value=tex.noise;G.uGrain.value=tex.grain;setTOD(W.TOD);mkMats();await tick(.64);W.layout(plan);await tick(.74);W.buildSky();W.buildTrees(ren);W.buildGrass();await tick(.8);W.buildCrops();W.buildWater();await tick(.86);buildVillage();buildJagah();buildKhel();W.flush();W.settleBlockers();buildGame();buildNav();setupLife();Object.assign(MEM,MEM3);buildKaam();buildTakhti();buildMasjid();buildMaza();buildNaksha();hud();buildLoose(W.cols,{hit:onHit});await tick(.92);setWho(st.who||'man');mkRain();
+  G.uNoise.value=tex.noise;G.uGrain.value=tex.grain;setTOD(W.TOD);mkMats();await tick(.64);W.layout(plan);await tick(.74);W.buildSky();W.buildTrees(ren);W.buildGrass();await tick(.8);W.buildCrops();W.buildWater();await tick(.86);buildVillage();buildJagah();buildKhel();buildKamkaar();W.flush();W.settleBlockers();buildGame();buildNav();setupLife();Object.assign(MEM,MEM3);buildKaam();buildTakhti();buildMasjid();buildMaza();buildNaksha();hud();buildLoose(W.cols,{hit:onHit});await tick(.92);setWho(st.who||'man');mkRain();
   // warm up every shader and texture so nothing stutters later
   const all=[];W.scene.traverse(o=>{if(o.isMesh&&!o.visible){all.push(o)}});titleCam(0);frame(.016);ren.compile(W.scene,cam);for(const k in tex)if(tex[k].image)ren.initTexture(tex[k]);await tick(1);
   mode='title';title();if(localStorage.getItem('vl_go')){localStorage.removeItem('vl_go');if(!Qs.has('dbg'))begin()}$('load').style.opacity=0;setTimeout(()=>$('load').remove(),1200);last=performance.now();if(!Qs.has('step'))requestAnimationFrame(loop);window.ready=1}
