@@ -99,7 +99,7 @@ export function updGame(dt,t,cam){const h=P.h,a=P.act;
   const act=P.act;
   if(!act||act.move){ // walking
     let mx=inp.x,my=inp.y;const m=Math.min(1,Math.hypot(mx,my));let sp=0;if(m>.08){const ang=Math.atan2(mx,my)+P.yaw;P.ry=dampAng(P.ry,ang,10,dt);const top=P.swim>.5?1.35:P.carry?1.55:m>.86||inp.run?4.0:1.75;sp=top*ss(.05,.8,m)}
-    h.speed=damp(h.speed,sp,8,dt);if(h.speed>.02){P.p.x+=Math.sin(P.ry)*h.speed*dt;P.p.z+=Math.cos(P.ry)*h.speed*dt}collide(P.p,.28);const lim=Math.hypot(P.p.x,P.p.z);if(lim>150){P.p.x*=150/lim;P.p.z*=150/lim}
+    h.speed=damp(h.speed,sp,8,dt);if(h.speed>.02){P.p.x+=Math.sin(P.ry)*h.speed*dt;P.p.z+=Math.cos(P.ry)*h.speed*dt}collide(P.p,.28);const lim=Math.hypot(P.p.x,P.p.z);if(lim>185){P.p.x*=185/lim;P.p.z*=185/lim}
     const g=groundAt(P.p.x,P.p.z,P.p.y);if(P.p.y>g+.06){P.vy-=12*dt;P.p.y=Math.max(g,P.p.y+P.vy*dt);if(P.p.y===g)P.vy=0}else{P.vy=0;P.p.y=damp(P.p.y,g,16,dt)}
     const wet=P.p.y<-1.0&&g<-1.0;if(wet&&P.swim<.5){fx('splash');P.swimT=0;if(P.act)endAct();if(P.carry)dropPot()}P.swim=wet?1:0;
     if(wet){h.pose='swim';P.swimT+=dt;if(P.swimT>5)memory('naher');h.root.position.set(P.p.x,-.50-.95*h.k+Math.sin(t*2)*.03,P.p.z)}else{h.pose=h.speed>.12?'walk':h.carry==='head'?'carry':'idle';h.root.position.copy(P.p)}

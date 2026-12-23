@@ -2,30 +2,35 @@ import {THREE,V3,clamp,lerp,ss,rng,noise2,S,G,tex,M,mats,patch,place,flushStatic
 export const scene=new THREE.Scene();
 export const ROADX=14;
 export const canalZ=x=>-43+2.2*Math.sin(x*.035);
-const vill=(x,z)=>ss(0,14,Math.max(-54-x,x-66,-33-z,z-38));
+/** bridges over the canal: the old road, and the way from the mela to the fruit garden */
+export const BRIDGES=[ROADX,92];const bridge=x=>Math.min(...BRIDGES.map(b=>Math.abs(x-b)));
+const rc=(x,z,a,b,c,d)=>Math.max(a-x,x-b,c-z,z-d);
+const vill=(x,z)=>ss(0,14,Math.min(rc(x,z,-54,66,-33,38),rc(x,z,70,122,-32,8),rc(x,z,-100,-62,18,43)));
 export function hgt(x,z){ // terrain height
   const v=vill(x,z);let h=v*(noise2(x*.05+9,z*.05+4)-.5)*.55+(noise2(x*.35,z*.35)-.5)*.05;
   const far=ss(130,300,Math.hypot(x,z));h+=far*(noise2(x*.012,z*.012)-.4)*5;
-  const d=Math.abs(z-canalZ(x)),rm=ss(1.6,5,Math.abs(x-ROADX));
+  const d=Math.abs(z-canalZ(x)),rm=ss(1.6,5,bridge(x));
   h+=.55*ss(3,4.6,d)*ss(9.5,6,d)*rm;const c=1-ss(1.7,3.7,d);h=lerp(h,-1.55,c);
-  if(Math.abs(x-ROADX)<3&&d<9&&d>4)h=Math.min(h,.1);
+  if(bridge(x)<3&&d<9&&d>4)h=Math.min(h,.1);
   return h}
 const SZ=320; // splat extents
 export const FIELDS=[
  {k:'wheat',x0:-58,x1:9,z0:47,z1:92,s:1.15},{k:'sarson',x0:19.5,x1:72,z0:44,z1:92,s:1.2},{k:'ganna',x0:78,x1:104,z0:8,z1:70,s:1.9},
  {k:'sarson',x0:-62,x1:5,z0:-88,z1:-58,s:1.15},{k:'wheat',x0:-108,x1:-66,z0:-30,z1:14,s:1.15}];
 export const PLOW={x0:-104,x1:-64,z0:46,z1:86};
-const paths=[[[ROADX,-150],[ROADX,-50],[ROADX,-36],[13,-26],[14,-8],[14,12],[14,40],[14,150]],[[-62,13],[-40,13.5],[-18,12.5],[0,13],[14,12],[30,13],[46,12],[60,13],[76,4],[150,2]],[[0,12],[0,-14]],[[14,-10],[24,-12],[24,2],[14,8]],[[-12,12],[-13,3]],[[-22,-12],[-8,-14],[0,-14],[13,-14]],[[-62,13],[-62,45],[-63,95]],[[40,-12],[24,-12]],[[ROADX,-52],[26,-62],[40,-66]],[[-40,13],[-42,40]],[[46,12],[53,2]],[[-46,12],[-50,8]],[[56,14],[60,28]]];
+const paths=[[[ROADX,-150],[ROADX,-50],[ROADX,-36],[13,-26],[14,-8],[14,12],[14,40],[14,150]],[[-62,13],[-40,13.5],[-18,12.5],[0,13],[14,12],[30,13],[46,12],[60,13],[76,4],[150,2]],[[0,12],[0,-14]],[[14,-10],[24,-12],[24,2],[14,8]],[[-12,12],[-13,3]],[[-22,-12],[-8,-14],[0,-14],[13,-14]],[[-62,13],[-62,45],[-63,95]],[[40,-12],[24,-12]],[[ROADX,-52],[26,-62],[40,-66]],[[-40,13],[-42,40]],[[46,12],[53,2]],[[-46,12],[-50,8]],[[56,14],[60,28]],
+ [[76,4],[92,4.6],[122,4]],[[92,4],[92,-20],[92,-36],[92,-52]],[[86,-20],[80,-17],[80,-6]],[[92,-6],[106,-7],[113,-7]],[[ROADX,-53],[26,-56.5],[66,-57],[92,-56.6],[113,-57]],[[90,-57],[90,-99]],[[72,-80],[112,-80]],[[-62,30.5],[-101,30.5]],[[-82,18],[-82,43]],[[-46,14],[-55,15],[-62,22]]];
+export const PATHS=paths;
 function buildSplat(){ // R dirt, G tilled soil, B occlusion/dark, A unused
   const N=1024,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d',{willReadFrequently:true});const X=x=>(x/SZ+.5)*N,W=w=>w/SZ*N;
   g.fillStyle='#000';g.fillRect(0,0,N,N);g.globalCompositeOperation='lighter';
   const blob=(x,z,r,col,a=1)=>{const q=g.createRadialGradient(X(x),X(z),0,X(x),X(z),W(r));q.addColorStop(0,col+a+')');q.addColorStop(.62,col+a*.9+')');q.addColorStop(1,col+'0)');g.fillStyle=q;g.beginPath();g.arc(X(x),X(z),W(r),0,7);g.fill()};
   const R='rgba(255,0,0,',B='rgba(0,0,255,';
   // village ground
-  for(const [x,z,r,a] of[[0,0,19,1],[0,-14,14,1],[-14,4,12,1],[14,-10,12,1],[50,-14,20,1],[-26,-12,13,1],[-34,20,15,.9],[30,-12,13,.9],[38,6,11,1],[14,14,10,1],[-3,12,14,1],[-20,24,13,1],[0,26,11,1],[27,24,12,1],[-42,42,7,1],[-50,7,8,1],[24,-3,6,1],[53,-2,10,1],[61,28,7,.95],[29,15,6,1],[21,-13,5,1]])blob(x,z,r,R,a);
+  for(const [x,z,r,a] of[[0,0,19,1],[0,-14,14,1],[-14,4,12,1],[14,-10,12,1],[50,-14,20,1],[-26,-12,13,1],[-34,20,15,.9],[30,-12,13,.9],[38,6,11,1],[14,14,10,1],[-3,12,14,1],[-20,24,13,1],[0,26,11,1],[27,24,12,1],[-42,42,7,1],[-50,7,8,1],[24,-3,6,1],[53,-2,10,1],[61,28,7,.95],[29,15,6,1],[21,-13,5,1],[80,-10,9,1],[80,-25,9,.95],[92,-14,12,1],[103,-3,9,1],[106,-20,14,1],[72,-8,9,1],[73,-20,9,.9],[114,-4,8,1],[92,2,12,1],[84,1,10,1]])blob(x,z,r,R,a);
   g.lineCap=g.lineJoin='round';
   for(const p of paths)for(const [w,a] of[[6.4,.25],[5,.4],[3.8,.8]]){g.strokeStyle=R+a+')';g.lineWidth=W(w);g.beginPath();p.forEach(([x,z],i)=>i?g.lineTo(X(x),X(z)):g.moveTo(X(x),X(z)));g.stroke()}
-  g.fillStyle='rgba(0,255,0,1)';for(const f of[...FIELDS,PLOW])g.fillRect(X(f.x0-.5),X(f.z0-.5),W(f.x1-f.x0+1),W(f.z1-f.z0+1));
+  g.fillStyle='rgba(0,255,0,1)';for(const f of[...FIELDS,PLOW,...BEDS])g.fillRect(X(f.x0-.5),X(f.z0-.5),W(f.x1-f.x0+1),W(f.z1-f.z0+1));
   // canal damp banks
   g.strokeStyle='rgba(255,0,60,.8)';g.lineWidth=W(8);g.beginPath();for(let x=-160;x<=160;x+=4)g[x>-160?'lineTo':'moveTo'](X(x),X(canalZ(x)));g.stroke();
   // contact shade
@@ -33,7 +38,7 @@ function buildSplat(){ // R dirt, G tilled soil, B occlusion/dark, A unused
   for(const o of occr)blob(o[0],o[1],o[2],B,o[3]);
   const d=g.getImageData(0,0,N,N),a=new Uint8Array(N*N*4);a.set(d.data);S.splatData=a;S.splatN=N;
   const t=new THREE.DataTexture(a,N,N,THREE.RGBAFormat);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;G.uSplat.value=t}
-const occl=[],occr=[];
+export const BEDS=[];const occl=[],occr=[];
 export function splatAt(x,z){const N=S.splatN,i=clamp(Math.floor((x/SZ+.5)*N),0,N-1),j=clamp(Math.floor((z/SZ+.5)*N),0,N-1),o=(j*N+i)*4;return[S.splatData[o]/255,S.splatData[o+1]/255]}
 function terrain(){
   const xs=[],zs=[];for(let x=-126;x<=126;x+=2.8)xs.push(x);for(let z=-126;z<=-52;z+=3)zs.push(z);for(let z=-51.2;z<=-34;z+=.62)zs.push(z);for(let z=-32;z<=126;z+=3)zs.push(z);
@@ -53,7 +58,7 @@ function terrain(){
     float dist_=length(w_);vec2 pl=floor(w_/vec2(34.,27.));float ph=fract(sin(dot(pl,vec2(12.98,78.2)))*43758.5);
     vec3 cf=ph<.3?vec3(.62,.53,.12):ph<.55?vec3(.55,.45,.22):ph<.8?vec3(.22,.36,.10):vec3(.34,.25,.15);vec2 pe=abs(fract(w_/vec2(34.,27.))-.5);cf=mix(cf*(.75+.5*nf.r),vec3(.17,.27,.08),smoothstep(.455,.48,max(pe.x,pe.y)));
     cg=mix(cg,cf,smoothstep(108.,132.,max(abs(w_.x),abs(w_.y))));
-    vec3 cc=mix(cg,cs,sm);cc=mix(cc,cd,dm*(1.-sm));cc*=1.-sp.b*.85;
+    vec3 cc=mix(cg,cs,sm);cc=mix(cc,cd,dm*(1.-sm));cc*=1.-sp.b*.85;{float gd_=smoothstep(11.,1.,length(vWPos-cameraPosition));if(gd_>.01)cc*=mix(vec3(1.),texture2D(uGrain,w_*1.9).rgb*texture2D(uGrain,w_.yx*.71).rgb*4.,gd_*.6);}
     float ud=smoothstep(-.1,-.9,vWPos.y);cc=mix(cc,vec3(.16,.14,.09),ud);
     diffuseColor.rgb=cc*mix(1.,.58,uWet*(1.-.3*sm));`,
    repl:n?[['#include <normal_fragment_maps>',`{float vw=smoothstep(34.,6.,length(vViewPosition));if(vw>.01){vec3 q=texture2D(tDn,vWPos.xz*.31).xyz*2.-1.;normal=normalize(normal+(viewMatrix*vec4(q.x,0.,-q.y,0.)).xyz*vw*.75*max(dm,sm));}}`]]:[]},
@@ -64,33 +69,36 @@ function terrain(){
   const t=new THREE.DataTexture(H,N,N,THREE.RedFormat,THREE.HalfFloatType);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;G.uHeight.value=t}
 // ---- colliders
 export const cols=[];const hash=new Map();
-export const blockers=[],BIG=[];
+export const blockers=[],BIG=[];const still=new Map();export const STILL=[];
+/** once the world stands, trees and poles go into a grid; only living things stay in the list */
+export function settleBlockers(){for(let i=blockers.length-1;i>=0;i--){const b=blockers[i];if(b.live)continue;blockers.splice(i,1);STILL.push(b);for(let a=Math.floor((b.x-b.r-1)/8);a<=Math.floor((b.x+b.r+1)/8);a++)for(let c=Math.floor((b.z-b.r-1)/8);c<=Math.floor((b.z+b.r+1)/8);c++){const k=a*1000+c;if(!still.has(k))still.set(k,[]);still.get(k).push(b)}}}
+const NONE=[];
 export function addCol(boxes,x,z,ry,y=0,s=1){let r=0;for(const b of boxes)r=Math.max(r,Math.hypot(Math.max(Math.abs(b[0]),Math.abs(b[3])),Math.max(Math.abs(b[2]),Math.abs(b[5]))));
   const c={x,z,y,c:Math.cos(ry),s:Math.sin(ry),b:boxes.map(b=>b.map(v=>v*s)),r:r*s};cols.push(c);for(let i=Math.floor((x-c.r-1)/8);i<=Math.floor((x+c.r+1)/8);i++)for(let j=Math.floor((z-c.r-1)/8);j<=Math.floor((z+c.r+1)/8);j++){const k=i*1000+j;if(!hash.has(k))hash.set(k,[]);hash.get(k).push(c)}return c}
 const near=(x,z)=>hash.get(Math.floor(x/8)*1000+Math.floor(z/8))||[];
 const STEP=.42;
-export function groundAt(x,z,y=99){let g=hgt(x,z);const dz=z-canalZ(ROADX);if(Math.abs(x-ROADX)<1.75&&Math.abs(dz)<4.3)g=Math.max(g,.55*(1-(dz/4.2)**2)+.12);
+export function groundAt(x,z,y=99){let g=hgt(x,z);for(const b of BRIDGES){const dz=z-canalZ(b);if(Math.abs(x-b)<1.75&&Math.abs(dz)<4.3)g=Math.max(g,.55*(1-(dz/4.2)**2)+.12)}
   for(const c of near(x,z)){const dx=x-c.x,dz=z-c.z,lx=dx*c.c-dz*c.s,lz=dx*c.s+dz*c.c;for(const b of c.b)if(lx>b[0]-.12&&lx<b[3]+.12&&lz>b[2]-.12&&lz<b[5]+.12){const t=c.y+b[4];if(t<=y+STEP&&t>g)g=t}}return g}
-export function collide(p,r,h=1.1){ // push p out of walls
-  for(let it=0;it<2;it++)for(const c of near(p.x,p.z)){const dx=p.x-c.x,dz=p.z-c.z;let lx=dx*c.c-dz*c.s,lz=dx*c.s+dz*c.c,m=false;
+export function collide(p,r,h=1.1,self=null,solid=true){ // push p out of walls
+  if(solid)for(let it=0;it<2;it++)for(const c of near(p.x,p.z)){const dx=p.x-c.x,dz=p.z-c.z;let lx=dx*c.c-dz*c.s,lz=dx*c.s+dz*c.c,m=false;
     for(const b of c.b){if(c.y+b[4]<=p.y+STEP||c.y+b[1]>=p.y+h)continue;const qx=clamp(lx,b[0],b[3]),qz=clamp(lz,b[2],b[5]);let ex=lx-qx,ez=lz-qz,d=Math.hypot(ex,ez);if(d>=r)continue;
       if(d>1e-4){lx=qx+ex/d*r;lz=qz+ez/d*r}else{const o=[lx-b[0],b[3]-lx,lz-b[2],b[5]-lz],k=o.indexOf(Math.min(...o));if(k===0)lx=b[0]-r;else if(k===1)lx=b[3]+r;else if(k===2)lz=b[2]-r;else lz=b[5]+r}m=true}
     if(m){p.x=c.x+lx*c.c+lz*c.s;p.z=c.z-lx*c.s+lz*c.c}}
-  for(const b of blockers){const dx=p.x-b.x,dz=p.z-b.z,d=Math.hypot(dx,dz),R=b.r+r;if(d<R&&d>1e-4&&Math.abs(p.y-(b.y||0))<1.6){p.x=b.x+dx/d*R;p.z=b.z+dz/d*R}}}
+  for(const L of self===0?[still.get(Math.floor(p.x/8)*1000+Math.floor(p.z/8))||NONE]:[still.get(Math.floor(p.x/8)*1000+Math.floor(p.z/8))||NONE,blockers])for(const b of L){if(b===self||b.r<=0)continue;const dx=p.x-b.x,dz=p.z-b.z,R=b.r+r;if(dx>R||dx<-R||dz>R||dz<-R)continue;const d=Math.hypot(dx,dz);if(d<R&&d>1e-4&&Math.abs(p.y-(b.y||0))<1.6){p.x=b.x+dx/d*R;p.z=b.z+dz/d*R}}}
 export function rayHit(o,d,L){ // camera obstruction
   let t=L;for(let s=.4;s<L;s+=.22){const x=o.x+d.x*s,y=o.y+d.y*s,z=o.z+d.z*s;if(y<hgt(x,z)+.18)return s;if(y<3.4)for(const b of BIG){if(Math.hypot(x-b.x,z-b.z)<b.r+.25)return Math.max(.35,s-.3)}for(const c of near(x,z)){const dx=x-c.x,dz=z-c.z,lx=dx*c.c-dz*c.s,lz=dx*c.s+dz*c.c;for(const b of c.b)if(lx>b[0]-.12&&lx<b[3]+.12&&lz>b[2]-.12&&lz<b[5]+.12&&y>c.y+b[1]-.05&&y<c.y+b[4]+.12&&b[4]-b[1]>.5)return Math.max(.35,s-.3)}}return t}
 // ---- placement
-export const HOMES={};
-export function put(n,x,z,ry=0,s=1,y=null){y=y??(M[n].geos.some(g=>g.userData.mat.startsWith('lm:'))?0:hgt(x,z));for(const q of place(n,x,z,ry,s,y))scene.add(q);if(M[n].col)addCol(M[n].col,x,z,ry,y,s);return{x,z,ry,y,w:(lx,lz)=>[x+lx*Math.cos(ry)+lz*Math.sin(ry),z-lx*Math.sin(ry)+lz*Math.cos(ry)]}}
+export const HOMES={},PLACED=[];
+export function put(n,x,z,ry=0,s=1,y=null){y=y??(M[n].geos.some(g=>g.userData.mat.startsWith('lm:'))?0:hgt(x,z));for(const q of place(n,x,z,ry,s,y))scene.add(q);if(M[n].col)addCol(M[n].col,x,z,ry,y,s);PLACED.push({n,x,z,ry,y,s});return{x,z,ry,y,w:(lx,lz)=>[x+lx*Math.cos(ry)+lz*Math.sin(ry),z-lx*Math.sin(ry)+lz*Math.cos(ry)]}}
 const FP={ghar1:[12.5,12],ghar2:[10.5,10.5],ghar3:[11,10],jhonpri:[6.6,5.2],haveli:[14,9],masjid:[8.4,8],hatti:[5.4,4.4],chappar:[10,5],deewar:[5,.3]};
 function bld(id,n,x,z,ry){const h=put(n,x,z,ry);HOMES[id]=h;const f=FP[n],inner=n.startsWith('ghar');if(!inner)occl.push([x,z,f[0],f[1],ry]);else{const e=.4;for(const [a,b,w,d] of[[0,f[1]/2,f[0],e],[0,-f[1]/2,f[0],e],[f[0]/2,0,e,f[1]],[-f[0]/2,0,e,f[1]]]){const p=h.w(a,b);occl.push([p[0],p[1],w,d,ry])}}return h}
 const PI=Math.PI;
 export const LAMPS=[];
 const TREES=[];
-const tree=(k,x,z,s=1,r=Math.random()*6)=>{TREES.push({k,x,z,s,r,y:hgt(x,z)-.05});occr.push([x,z,k==='bohar'?3.4:1.7*s,k==='bohar'?.5:.4]);if(k!=='kela')blockers.push({x,z,r:k==='bohar'?1.25:.26*s,y:0})};
+export const tree=(k,x,z,s=1,r=Math.random()*6)=>{TREES.push({k,x,z,s,r,y:hgt(x,z)-.05});occr.push([x,z,k==='bohar'?3.4:1.7*s,k==='bohar'?.5:.4]);if(k!=='kela')blockers.push({x,z,r:k==='bohar'?1.25:.26*s,y:0})};
 export const lamp=(x,y,z)=>LAMPS.push(V3(x,y,z));
 export const PTS={};
-export function layout(){
+export function layout(more){
   const R=rng(7);
   bld('home','ghar1',-19,25,PI);bld('g2','ghar2',0,25.5,PI);bld('g3','ghar3',28,25,PI);bld('g4','ghar1',37,-8.5,-PI/2);bld('g5','ghar2',35,-25,-PI/2);bld('jh','jhonpri',46,24,PI);bld('jh2','jhonpri',-46,-6,PI/2);
   bld('haveli','haveli',0,-23,0);bld('masjid','masjid',-28,-13,PI/2);bld('hatti','hatti',16,-15.5,-.5);bld('chappar','chappar',-40,24,PI/2);
@@ -126,7 +134,7 @@ export function layout(){
   // fences & garden
   PTS.garden={x0:-37,x1:-22.5,z0:-3.5,z1:7};for(let x=-36;x<-23;x+=2.05){put('baar',x,7.2,0);if(Math.abs(x+29.8)>1.2)put('baar',x,-3.8,0)}for(let z=-2.6;z<7;z+=2.05){put('baar',-37.2,z,PI/2);if(z>1.8||z<-.8)put('baar',-22.4,z,PI/2)}
   // canal
-  put('pul',ROADX,canalZ(ROADX),0,1,0);put('patthar',8,-37.5,0,2,-.2);put('patthar',20.5,-38,1,1.6,-.2);
+  for(const b of BRIDGES)put('pul',b,canalZ(b),0,1,0);put('patthar',8,-37.5,0,2,-.2);put('patthar',20.5,-38,1,1.6,-.2);
   // rahat
   PTS.rahat=[-44,42];put('rahat_base',-44,42,0);put('gaari',26,4.8,.5);for(const sd of[1,-1]){const c=Math.cos(.5),s=Math.sin(.5);const w=[26+sd*.95*c-.3*s,4.8-sd*.95*s-.3*c];place('gaari_wheel',w[0],w[1],.5,1,.74)}
   addCol([[-.8,0,-1.7,.8,1.6,1.1]],26,4.8,.5);
@@ -135,30 +143,32 @@ export function layout(){
   // trees
   tree('sheesham',9.5,-3.5,1.15);tree('aam',-8.5,14.4,.0+1.05);tree('sheesham2',22,15.8,1.2);tree('aam2',-23,2.2,1.15);tree('sheesham',-31,31.5,1.2);tree('aam',39,2.4,1.1);tree('sheesham2',56,18,1.2);tree('aam2',9.3,20.5,.95);tree('sheesham',-9,-13,1.05);
   tree('khajoor',-20.5,-6.2,1.1);tree('khajoor2',-22,-20.5,1.05);tree('khajoor',-36,-20,1.2);tree('khajoor2',21.8,-20,1);tree('khajoor',62,-8,1.1);tree('khajoor2',63.5,-4,1.);tree('khajoor',-52,14.8,1.1);tree('malta',-36,9.7,1);tree('malta',22.6,33,1);
-  for(let x=-120;x<=124;x+=8.5){if(Math.abs(x-ROADX)<7)continue;const k=R();if(k<.8)tree(k<.32?'sheesham':k<.55?'sheesham2':'khajoor'+(k<.68?'':'2'),x+R()*4,canalZ(x)+(R()<.5?-1:1)*(7.3+R()*2.5),1+R()*.4,R()*6)}
+  for(let x=-120;x<=124;x+=8.5){if(Math.abs(x-ROADX)<7)continue;const k=R();if(k<.8){const a=[k<.32?'sheesham':k<.55?'sheesham2':'khajoor'+(k<.68?'':'2'),x+R()*4,canalZ(x)+(R()<.5?-1:1)*(7.3+R()*2.5),1+R()*.4,R()*6];if(Math.abs(a[1]-92)>4)tree(...a)}}
   for(let z=48;z<125;z+=10)for(const s of[-1,1])if(R()<.8)tree(R()<.5?'sheesham':'sheesham2',ROADX+s*4.2,z+R()*4,1+R()*.35,R()*6);
   PTS.baagh=[];for(let i=0;i<6;i++)for(let j=0;j<5;j++){const x=27+i*7.4+R()*1.6,z=-59-j*7.2+R()*1.6;const m=(i+j)%4===3;tree(m?'malta':R()<.5?'aam':'aam2',x,z,m?1.05:1.05+R()*.3,R()*6);PTS.baagh.push([x,z])}
-  for(let i=0;i<115;i++){const a=R()*6.28,r=128+R()*130;const x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x-ROADX)<6||Math.abs(z-canalZ(x))<5)continue;TREES.push({k:['sheesham','aam','sheesham2','aam2','khajoor'][Math.floor(R()*5)],x,z,s:1.1+R()*.8,r:R()*6,y:hgt(x,z)-.1})}
+  for(let i=0;i<115;i++){const a=R()*6.28,r=128+R()*130;const x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x-ROADX)<6||Math.abs(z-canalZ(x))<5||rc(x,z,64,120,-106,12)<0)continue;TREES.push({k:['sheesham','aam','sheesham2','aam2','khajoor'][Math.floor(R()*5)],x,z,s:1.1+R()*.8,r:R()*6,y:hgt(x,z)-.1})}
   for(const f of FIELDS)for(const [x,z] of[[f.x0-1.5,f.z0-1.5],[f.x1+1.5,f.z1+1.5]])if(Math.abs(x-ROADX)>4&&R()<.8)tree(R()<.5?'sheesham':'sheesham2',x,z,1.1,R()*6);
   for(const p of [[4,2],[-13,3.2]])occr.push([p[0],p[1],3,.12]);
+  if(more)more();
   buildSplat();terrain();
 }
 export const flush=()=>flushStatic(scene);
 export {place};
 // ---- trees with impostor LOD
 const TL={};let impMesh;
-const KIND=['sheesham','sheesham2','aam','aam2','malta','khajoor','khajoor2','bohar'];
+export const PHAL='kinnow nimbu chakotra amrood anaar jamun seb nashpati aaroo aloobukhara khubani litchi loquat ber shehtoot cheeku sharifa injeer cherry falsa imli papita nariyal'.split(' ');
+const KIND=['sheesham','sheesham2','aam','aam2','malta','khajoor','khajoor2','bohar',...PHAL],KX=8,KY=4;// impostor sheet
 export function buildTrees(ren){
-  const n=KIND.length,C=256;const rt=new THREE.WebGLRenderTarget(C*4,C*2,{generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});
+  const C=S.q==='low'?192:256;const rt=new THREE.WebGLRenderTarget(C*KX,C*KY,{generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});
   const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0x9a9a80,2.6));const d=new THREE.DirectionalLight(0xffffff,1.2);d.position.set(.3,1,.6);sc.add(d);const pc=ren.getClearColor(new THREE.Color()),pa=ren.getClearAlpha(),tm=ren.toneMapping;ren.toneMapping=THREE.NoToneMapping;
   ren.setRenderTarget(rt);ren.setClearColor(0x2c3d16,0);ren.clear();ren.autoClear=false;const sd=ren.shadowMap.enabled;ren.shadowMap.enabled=false;const wd=G.uWind.value;G.uWind.value=0;const su=G.uSunCol.value.clone();G.uSunCol.value.setRGB(0,0,0);
-  const info=[];KIND.forEach((k,i)=>{const g=inst(k);const b=new THREE.Box3().setFromObject(g),h=b.max.y,w=Math.max(-b.min.x,b.max.x,-b.min.z,b.max.z)*2,s=Math.max(h,w);info.push([s]);const c=new THREE.OrthographicCamera(-s/2,s/2,s,0,-30,30);c.position.set(0,0,0);c.updateMatrixWorld();sc.add(g);rt.viewport.set((i%4)*C,(i>>2)*C,C,C);rt.scissor.set((i%4)*C,(i>>2)*C,C,C);rt.scissorTest=true;ren.setRenderTarget(rt);ren.render(sc,c);sc.remove(g)});
-  rt.scissorTest=false;rt.viewport.set(0,0,C*4,C*2);ren.setRenderTarget(null);ren.autoClear=true;ren.setClearColor(pc,pa);ren.toneMapping=tm;ren.shadowMap.enabled=sd;G.uWind.value=wd;G.uSunCol.value.copy(su);
+  const info=[];KIND.forEach((k,i)=>{const g=inst(k);const b=new THREE.Box3().setFromObject(g),h=b.max.y,w=Math.max(-b.min.x,b.max.x,-b.min.z,b.max.z)*2,s=Math.max(h,w);info.push([s]);const c=new THREE.OrthographicCamera(-s/2,s/2,s,0,-30,30);c.position.set(0,0,0);c.updateMatrixWorld();sc.add(g);rt.viewport.set((i%KX)*C,Math.floor(i/KX)*C,C,C);rt.scissor.set((i%KX)*C,Math.floor(i/KX)*C,C,C);rt.scissorTest=true;ren.setRenderTarget(rt);ren.render(sc,c);sc.remove(g)});
+  rt.scissorTest=false;rt.viewport.set(0,0,C*KX,C*KY);ren.setRenderTarget(null);ren.autoClear=true;ren.setClearColor(pc,pa);ren.toneMapping=tm;ren.shadowMap.enabled=sd;G.uWind.value=wd;G.uSunCol.value.copy(su);
   // full trees
   for(const k of[...KIND,'kela']){const L=TREES.filter(t=>t.k===k);TL[k]=M[k].geos.map(g=>{const q=new THREE.InstancedMesh(g,mats[g.userData.mat],Math.min(L.length,k==='bohar'?1:40));q.count=0;q.frustumCulled=false;q.castShadow=S.Q.treeCast||k==='bohar';q.receiveShadow=g.userData.mat==='bark'||k==='bohar';scene.add(q);return q})}
   // impostors: camera facing (cylindrical)
   const g=new THREE.PlaneGeometry(1,1);g.translate(0,.5,0);const m=patch(new THREE.MeshLambertMaterial({map:rt.texture,alphaTest:.4}),'imp',{vsPre:'attribute vec4 aI;varying vec2 vI;',vs:`
-     vec3 ip_=(instanceMatrix*vec4(0.,0.,0.,1.)).xyz;vec3 tc=normalize(vec3(cameraPosition.x-ip_.x,0.,cameraPosition.z-ip_.z)+1e-4);float s_=aI.z;transformed=(vec3(tc.z,0.,-tc.x)*position.x+vec3(0.,position.y,0.))*s_;vI=aI.xy+uv*vec2(.25,.5)*.992+.002;`,fsPre:'varying vec2 vI;',repl:[['#include <map_fragment>','vec4 q_=texture2D(map,vI);q_.a*=1.35;q_.rgb/=max(q_.a>0.?min(1.,q_.a/1.35):1.,.35);diffuseColor=q_;diffuseColor.rgb*=.92;'],['#include <beginnormal_vertex>','vec3 objectNormal=normalize(vec3(.1,1.,.1));',1],['#include <defaultnormal_vertex>','vec3 transformedNormal=normalMatrix*objectNormal;',1]]});
+     vec3 ip_=(instanceMatrix*vec4(0.,0.,0.,1.)).xyz;vec3 tc=normalize(vec3(cameraPosition.x-ip_.x,0.,cameraPosition.z-ip_.z)+1e-4);float s_=aI.z;transformed=(vec3(tc.z,0.,-tc.x)*position.x+vec3(0.,position.y,0.))*s_;vI=aI.xy+uv*vec2(${1/KX},${1/KY})*.992+.001;`,fsPre:'varying vec2 vI;',repl:[['#include <map_fragment>','vec4 q_=texture2D(map,vI);q_.a*=1.35;q_.rgb/=max(q_.a>0.?min(1.,q_.a/1.35):1.,.35);diffuseColor=q_;diffuseColor.rgb*=.92;'],['#include <beginnormal_vertex>','vec3 objectNormal=normalize(vec3(.1,1.,.1));',1],['#include <defaultnormal_vertex>','vec3 transformedNormal=normalMatrix*objectNormal;',1]]});
   impMesh=new THREE.InstancedMesh(g,m,TREES.length);impMesh.frustumCulled=false;const a=new THREE.InstancedBufferAttribute(new Float32Array(TREES.length*4),4);g.setAttribute('aI',a);impMesh.userData={a,info};scene.add(impMesh);
   for(const t of TREES)t.m=new THREE.Matrix4().compose(V3(t.x,t.y,t.z),new THREE.Quaternion().setFromAxisAngle(V3(0,1,0),t.r),V3(t.s,t.s,t.s));
 }
@@ -170,7 +180,7 @@ export function updTrees(cam,dt){treeT-=dt;if(treeT>0)return;treeT=.12;
   const R=S.Q.treeN;
   for(const t of TREES){const big=t.k==='bohar';_sp.center.set(t.x,3*t.s,t.z);_sp.radius=big?10:5*t.s;const vis=_fr.intersectsSphere(_sp);if(!vis&&t.d>S.Q.shR*.7+4)continue;
     if(t.d<(big?95:R)||t.k==='kela'){if(t.d>70&&!big)continue;const L=TL[t.k],i=cnt[t.k];if(i>=L[0].instanceMatrix.count)continue;for(const q of L)q.setMatrixAt(i,t.m);cnt[t.k]++}
-    else if(vis){const k=KIND.indexOf(t.k);impMesh.setMatrixAt(im,t.m);a.setXYZW(im,(k%4)*.25,(k>>2)*.5,info[k][0],0);im++}}
+    else if(vis){const k=KIND.indexOf(t.k);impMesh.setMatrixAt(im,t.m);a.setXYZW(im,(k%KX)/KX,Math.floor(k/KX)/KY,info[k][0],0);im++}}
   for(const k in TL)for(const q of TL[k]){q.count=cnt[k];q.instanceMatrix.needsUpdate=true;q.visible=cnt[k]>0}impMesh.count=im;impMesh.instanceMatrix.needsUpdate=true;a.needsUpdate=true}
 export {TREES};
 // ---- grass that follows the player

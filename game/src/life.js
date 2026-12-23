@@ -1,7 +1,7 @@
 // the people live their own day: they wake, pray, work, eat, rest, visit, play, gather at night, sleep - and notice you
 import {THREE,V3,S,G,clamp,damp,dampAng,rng} from './core.js';
-import {HOMES,PTS,PLOW,groundAt,hgt,collide,canalZ,blockers,TOD,ROADX} from './world.js';
-import {people,spots,toys,talkers} from './village.js';
+import {HOMES,PTS,PLOW,groundAt,hgt,collide,canalZ,blockers,TOD,ROADX,BRIDGES,FIELDS} from './world.js';
+import {people,spots,toys,talkers,nav,bump} from './village.js';
 import {LOG,VOICE,BOL,SNORE} from './log.js';
 import {AWAZ} from './awaz.js';
 import {TALK} from './text.js';
@@ -10,15 +10,15 @@ import {fx,voice} from './sound.js';
 const PI=Math.PI,R=rng(77);
 export const who={};
 // ---------------- finding the way: A* on a 1 m grid ----------------
-const X0=-76,Z0=-100,NX=152,NZ=200;let grid=null;const cx=i=>X0+i+.5,cz=j=>Z0+j+.5;
-export function buildNav(){grid=new Uint8Array(NX*NZ);const p=V3();for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const x=cx(i),z=cz(j);let bad=0;const h=hgt(x,z);if(h<-.5&&Math.abs(x-ROADX)>1.6)bad=1;else{p.set(x,Math.max(h,groundAt(x,z,.3)),z);const y=p.y;if(y>.75)bad=1;else{collide(p,.3);if(Math.hypot(p.x-x,p.z-z)>.22)bad=1}}
-    if(!bad&&x>-63&&x<73&&z>44.5&&!(Math.abs(x-ROADX)<4)&&z>47)bad=2; // through the crops only when there is no other way
+const X0=-108,Z0=-110,NX=236,NZ=212;let grid=null;const cx=i=>X0+i+.5,cz=j=>Z0+j+.5;
+export function buildNav(){grid=new Uint8Array(NX*NZ);const p=V3();for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const x=cx(i),z=cz(j);let bad=0;const h=hgt(x,z);if(h<-.5&&Math.min(...BRIDGES.map(b=>Math.abs(x-b)))>1.6)bad=1;else{p.set(x,Math.max(h,groundAt(x,z,.3)),z);const y=p.y;if(y>.75)bad=1;else{collide(p,.3,1.1,0);if(Math.hypot(p.x-x,p.z-z)>.22)bad=1}}
+    if(!bad&&FIELDS.some(f=>x>f.x0-.6&&x<f.x1+.6&&z>f.z0-.6&&z<f.z1+.6)||!bad&&x>PLOW.x0&&x<PLOW.x1&&z>PLOW.z0&&z<PLOW.z1)bad=2; // through the crops only when there is no other way
     grid[j*NX+i]=bad}}
 const cell=(x,z)=>[clamp(Math.floor(x-X0),0,NX-1),clamp(Math.floor(z-Z0),0,NZ-1)];
 function open(x,z){const [i,j]=cell(x,z);if(grid[j*NX+i]!==1)return[i,j];for(let r=1;r<6;r++){let b=null,bd=99;for(let a=-r;a<=r;a++)for(let c=-r;c<=r;c++){const q=i+a,s=j+c;if(q<0||s<0||q>=NX||s>=NZ||grid[s*NX+q]===1)continue;const d=Math.hypot(cx(q)-x,cz(s)-z);if(d<bd){bd=d;b=[q,s]}}if(b)return b}return[i,j]}
 const gs=new Float32Array(NX*NZ),from=new Int32Array(NX*NZ),stamp=new Int32Array(NX*NZ);let run=0;
 export function path(ax,az,bx,bz){const [si,sj]=open(ax,az),[ti,tj]=open(bx,bz),t=tj*NX+ti,s=sj*NX+si;run++;const hp=[],push=(k,f)=>{let i=hp.length;hp.push([f,k]);while(i){const p=(i-1)>>1;if(hp[p][0]<=f)break;hp[i]=hp[p];i=p}hp[i]=[f,k]},pop=()=>{const o=hp[0],l=hp.pop();if(hp.length){let i=0;for(;;){let c=i*2+1;if(c>=hp.length)break;if(c+1<hp.length&&hp[c+1][0]<hp[c][0])c++;if(hp[c][0]>=l[0])break;hp[i]=hp[c];i=c}hp[i]=l}return o[1]};
-  gs[s]=0;stamp[s]=run;from[s]=-1;push(s,0);let ok=false,n=0;while(hp.length&&n++<16000){const k=pop();if(k===t){ok=true;break}const i=k%NX,j=(k/NX)|0;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){if(!a&&!b)continue;const q=i+a,r=j+b;if(q<0||r<0||q>=NX||r>=NZ)continue;const m=r*NX+q;if(grid[m]===1||(a&&b&&(grid[j*NX+q]===1||grid[r*NX+i]===1)))continue;const g=gs[k]+(a&&b?1.414:1)*(grid[m]===2?5:1);if(stamp[m]!==run||g<gs[m]-1e-3){stamp[m]=run;gs[m]=g;from[m]=k;push(m,g+Math.hypot(q-ti,r-tj))}}}
+  gs[s]=0;stamp[s]=run;from[s]=-1;push(s,0);let ok=false,n=0;while(hp.length&&n++<46000){const k=pop();if(k===t){ok=true;break}const i=k%NX,j=(k/NX)|0;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){if(!a&&!b)continue;const q=i+a,r=j+b;if(q<0||r<0||q>=NX||r>=NZ)continue;const m=r*NX+q;if(grid[m]===1||(a&&b&&(grid[j*NX+q]===1||grid[r*NX+i]===1)))continue;const g=gs[k]+(a&&b?1.414:1)*(grid[m]===2?5:1);if(stamp[m]!==run||g<gs[m]-1e-3){stamp[m]=run;gs[m]=g;from[m]=k;push(m,g+Math.hypot(q-ti,r-tj))}}}
   if(!ok)return null;const P=[];for(let k=t;k>=0;k=from[k])P.push([cx(k%NX),cz((k/NX)|0)]);P.reverse();
   // pull the string tight
   const see=(a,b)=>{const d=Math.hypot(b[0]-a[0],b[1]-a[1]),m=Math.ceil(d/.4);for(let i=1;i<m;i++){const [q,r]=cell(a[0]+(b[0]-a[0])*i/m,a[1]+(b[1]-a[1])*i/m);if(grid[r*NX+q])return false}return true};const O=[];let i=0;while(i<P.length-1){let j=Math.min(P.length-1,i+14);while(j>i+1&&!see(P[i],P[j]))j--;O.push(P[j]);i=j}O.push([bx,bz]);return O}
@@ -64,13 +64,15 @@ for(const k of['kumhar','lohar','naai','julaha','halwai'])D[k]=[[5,'masjid'],[6.
 const OUT={baba:['nalka','hatti','karigar','masjid'],man:['nalka','hatti','karigar','chaupal','khet'],kisan:['nalka','hatti','khet','chaupal'],dadi:['trinjan','ghar'],woman:['trinjan','nalka','mela','ghar','hatti'],girl:['khel','mela','nalka','trinjan','naher','hatti'],boy:['khel','naher','mela','hatti','nalka','baagh','karigar']};
 const plan=(L,s,t)=>{let a=L.D[L.D.length-1][1];for(const [h,p] of L.D){if(t>=h+s)a=p}return a};
 // ---------------- people ----------------
-export function setupLife(){places();const L=Object.fromEntries(LOG.map(l=>[l[0],l]));const used={};let n=0;
-  for(const h of people){let id=h.id||h.say;if(!id||used[id])id='x'+(++n);used[id]=1;h.id=id;who[id]=h;const l=L[id],type=h.type||h.ty;const p=h.root.position;
+export function setupLife(){nav.path=path;places();const L=Object.fromEntries(LOG.map(l=>[l[0],l]));const used={};let n=0;
+  for(const h of people){if(h.lite){lite(h);continue}let id=h.id||h.say;if(!id||used[id])id='x'+(++n);used[id]=1;h.id=id;who[id]=h;const l=L[id],type=h.type||h.ty;const p=h.root.position;
     let home=l?l[2]:null;if(!home){let b=1e9;for(const k of['g2','g3','g4','g5','jh','jh2']){const q=HOMES[k],d=Math.hypot(q.x-p.x,q.z-p.z)+R()*25;if(d<b){b=d;home=k}}}
     const role=l&&D[l[3]]?l[3]:{boy:'boy',girl:'girl',woman:'woman',dadi:'dadi',baba:'elder'}[h.bt]||'farmer';h.bv=VOICE[h.bt]||'man';h.pit=l?l[4]:.93+R()*.16;
     const s={h,home,role,D:D[role],off:(R()-.5)*.5,at:'kaam',go:null,wait:0,out:30+R()*90,st:h.stAt||(q=>()=>q)([p.x,p.z,h.root.rotation.y]),y:p.y,pose:h.pose,P:h.P,brain:h.brain,nl:h.noLook,ex:h.extra,sp:h.bt==='dadi'||h.bt==='baba'?.85:h.bt==='boy'||h.bt==='girl'?1.55:1.15,high:p.y>1.6,g0:-99,ro:-99};
     s.loaded=!!h.carry||h.fixed;h.life=s;h.brain=dt=>live(s,dt);if(!h.blk&&!h.nb0){h.blk={x:p.x,z:p.z,y:p.y,r:.24,off:1};blockers.push(h.blk)}if(h.blk){h.blk.live=1;h.blk.r0=h.blk.off?-1:h.blk.r;h.br=h.blk.r}}
 }
+/** people who belong to one place (the mela): they stay, but they still see you, answer you and turn to you */
+function lite(h){const id=h.id;who[id]=h;h.bv=VOICE[h.bt]||'man';h.pit=.93+R()*.16;const s=h.life={h,at:'kaam',go:null,off:0,g0:-99,ro:-99,loaded:true,lite:1,brain:h.brain||null,st:()=>[0,0,0],D:null};const b=h.brain;h.brain=dt=>{if(s.re){s.re-=dt;const p=h.root.position;if(s.face&&s.rp)h.root.rotation.y=dampAng(h.root.rotation.y,face(p.x,p.z,G.uPl.value.x,G.uPl.value.z),6,dt);if(s.re<=0){s.re=0;if(s.rp){h.pose=s.rp[0];h.P=s.rp[1];if(!b&&s.ry!=null)h.root.rotation.y=s.ry;s.rp=null}}else if(b)return}if(b)b(dt)};if(!b)s.ry=h.root.rotation.y}
 const slot=(n,h)=>{const L=PL[n];if(!L)return null;if(L[0].many)return L[0];const f=L.filter(s=>!s.free||s.free===h);return f.length?f[Math.floor(Math.random()*f.length)]:null};
 const leave=s=>{if(s.sl&&s.sl.free===s.h)s.sl.free=null;s.sl=null};
 function goTo(s,name,then){const h=s.h;let q;if(name==='kaam'){const p=s.st();q={x:p[0],z:p[1],ry:p[2],kaam:1}}else{q=slot(name==='ghar'?'ghar_'+s.home:name==='so'?'so_'+s.home:name,h);if(!q)q=slot('ghar_'+s.home,h)||PL['so_'+s.home][0]}
@@ -79,8 +81,8 @@ function goTo(s,name,then){const h=s.h;let q;if(name==='kaam'){const p=s.st();q=
   const r=path(p.x,p.z,q.x,q.z);leave(s);if(!q.many&&!q.kaam){q.free=h;s.sl=q}if(!r){s.at=name;arrive(s,q);return true}s.go={r,i:0,q,name,then,t:0};h.free=true;h.noLook=true;h.extra=null;h.over=null;h.P={};h.pose=h.carry==='head'?'carry':'idle';s.at='rah';return true}
 function arrive(s,q){const h=s.h,p=h.root.position;s.go=null;if(q.kaam){if(q.high)p.set(...(a=>[a[0],s.y,a[1]])(s.st()));const a=s.st();if(!s.brain){p.set(a[0],s.y,a[1]);h.root.rotation.set(0,a[2],0)}h.pose=s.pose;h.P=s.P;h.free=false;h.noLook=s.nl;h.extra=s.ex}else{p.x=q.x;p.z=q.z;p.y=q.y??((['cross','sit','lie','squat'].includes(q.pose))?Math.max(hgt(q.x,q.z),groundAt(q.x,q.z,p.y)):groundAt(q.x,q.z,p.y));h.root.rotation.set(0,q.ry,0);h.pose=q.pose;h.P=q.P;h.free=true;h.noLook=false;h.inn=!!q.in}h.speed=0;h.snap=true}
 /** walk one step along the route; true on arrival */
-function step(s,dt,sp){const h=s.h,g=s.go,p=h.root.position,t=g.r[g.i];const dx=t[0]-p.x,dz=t[1]-p.z,d=Math.hypot(dx,dz);if(d<(g.i<g.r.length-1?.45:.16)){if(++g.i>=g.r.length)return true;return false}
-  const a=Math.atan2(dx,dz),ry=h.root.rotation.y=dampAng(h.root.rotation.y,a,6,dt);const pl=G.uPl.value,fx_=p.x+Math.sin(ry)*.8-pl.x,fz=p.z+Math.cos(ry)*.8-pl.z,near=Math.hypot(fx_,fz)<.62&&Math.abs(pl.y-p.y)<1.5;let v=near?0:sp;if(near)g.t+=dt;if(near&&g.t>1.2){const o=ry+PI/2;p.x+=Math.sin(o)*dt*.9;p.z+=Math.cos(o)*dt*.9;v=.5}let df=Math.abs(((a-ry+PI)%(2*PI)+2*PI)%(2*PI)-PI);if(df>.8)v*=.35;v=Math.min(v,Math.max(.35,d*3));h.speed=damp(h.speed,v,6,dt);h.pose=h.speed>.12?'walk':h.carry==='head'?'carry':'idle';p.x+=Math.sin(ry)*h.speed*dt;p.z+=Math.cos(ry)*h.speed*dt;p.y=damp(p.y,groundAt(p.x,p.z,p.y),12,dt);if((g.tt=(g.tt||0)+dt)>150)return true;return false}
+function step(s,dt,sp){const h=s.h,g=s.go,p=h.root.position,t=g.r[g.i];const dx=t[0]-p.x,dz=t[1]-p.z,d=Math.hypot(dx,dz);if(d<(g.i<g.r.length-1?.45:.16)||h.stk>1&&g.i>=g.r.length-1&&d<1.5||h.stk>3.5){if(h.stk>3.5&&g.i<g.r.length-1){h.stk=0;const L=g.r[g.r.length-1],q=path(p.x,p.z,L[0],L[1]);if(q&&(g.rp=(g.rp||0)+1)<4){g.r=q;g.i=0;return false}}h.stk=0;if(++g.i>=g.r.length)return true;return false}
+  const a=Math.atan2(dx,dz),ry=h.root.rotation.y=dampAng(h.root.rotation.y,a,6,dt);const pl=G.uPl.value,fx_=p.x+Math.sin(ry)*.8-pl.x,fz=p.z+Math.cos(ry)*.8-pl.z,near=Math.hypot(fx_,fz)<.62&&Math.abs(pl.y-p.y)<1.5;let v=near?0:sp;if(near)g.t+=dt;if(near&&g.t>1.2){const o=ry+PI/2;p.x+=Math.sin(o)*dt*.9;p.z+=Math.cos(o)*dt*.9;v=.5}let df=Math.abs(((a-ry+PI)%(2*PI)+2*PI)%(2*PI)-PI);if(df>.8)v*=.35;v=Math.min(v,Math.max(.35,d*3));h.speed=damp(h.speed,v,6,dt);h.pose=h.speed>.12?'walk':h.carry==='head'?'carry':'idle';p.x+=Math.sin(ry)*h.speed*dt;p.z+=Math.cos(ry)*h.speed*dt;bump(h,h.speed,dt);p.y=damp(p.y,groundAt(p.x,p.z,p.y),12,dt);if((g.tt=(g.tt||0)+dt)>170)return true;return false}
 let clock=0,budget=0;const calm=['walk','idle','talk','cross','sit','squat','wave','throw'];
 export const call={};// people the story needs somewhere: id -> place name
 function live(s,dt){const h=s.h;
@@ -112,7 +114,7 @@ export function shout(h,line,quiet){if(!line||bub.some(b=>b.h===h))return 0;cons
 function bubbles(dt,cam){for(let i=bub.length-1;i>=0;i--){const b=bub[i];b.t-=dt;if(b.t<0){b.e.remove();bub.splice(i,1);continue}const low=['cross','squat','sit','lie'].includes(b.h.pose);_p.copy(b.h.root.position);_p.y+=low?1.15:b.h.H+.16;_p.project(cam);const v=_p.z<1&&Math.abs(_p.x)<1.1;b.e.style.visibility=v?'visible':'hidden';if(v)b.e.style.transform=`translate(-50%,-100%) translate(${((_p.x*.5+.5)*innerWidth).toFixed(1)}px,${((.5-_p.y*.5)*innerHeight).toFixed(1)}px)`}}
 export const bol=(h,k)=>{const L=BOL[h.bv][k]||BOL[h.bv].sal;return L[Math.floor(Math.random()*L.length)]};
 /** a person drops what they do for a moment, turns and shows it */
-export function react(h,pose,sec,P={}){const s=h.life;if(!s||s.re>0||h.held_||h.fixed)return;if(['idle','talk','walk','carry'].includes(h.pose)&&!(s.brain&&!h.free&&h.mv)){s.rp=[h.pose==='walk'?'idle':h.pose,h.P];h.pose=h.carry?h.pose:pose;h.P=P;h.speed=0;s.re=sec;s.face=1}else s.re=.01}
+export function react(h,pose,sec,P={}){const s=h.life;if(!s||s.re>0||h.held_||h.fixed||h.noLook&&s.lite&&h.pose!=='walk')return;if(['idle','talk','walk','carry'].includes(h.pose)&&!(s.brain&&!h.free&&h.mv)){s.rp=[h.pose==='walk'?'idle':h.pose,h.P];h.pose=h.carry?h.pose:pose;h.P=P;h.speed=0;s.re=sec;s.face=1}else s.re=.01}
 export function onHit(h,t){shout(h,bol(h,'hit'));react(h,'wave',1.6);if((h.bt==='boy'||h.bt==='girl')&&t.kind==='gend'&&!h.life.loaded&&!h.life.brain)h.life.chase=t}
 let greetT=3,gupT=8,runT=0,rainSaid=0,snT=5;
 export function updLife(dt,t,cam,P,busy){clock+=dt;budget=1;const pl=G.uPl.value,h0=TOD.t;bubbles(dt,cam);

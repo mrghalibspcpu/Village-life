@@ -9,16 +9,16 @@ const h2=(x,y)=>{let n=Math.imul(x,374761393)+Math.imul(y,668265263)|0;n=Math.im
 export function noise2(x,y){const i=Math.floor(x),j=Math.floor(y);let f=x-i,g=y-j;f=f*f*(3-2*f);g=g*g*(3-2*g);return lerp(lerp(h2(i,j),h2(i+1,j),f),lerp(h2(i,j+1),h2(i+1,j+1),f),g)}
 // ---- quality presets
 export const QUAL={
- low:{dpr:.85,shadow:1024,shR:20,shEvery:3,grass:1100,grassR:18,crop:.5,treeN:26,treeCast:false,normal:false,npcFar:45,far:300,ps:.6},
- med:{dpr:1.25,shadow:1536,shR:26,shEvery:2,grass:2800,grassR:25,crop:.8,treeN:36,treeCast:true,normal:true,npcFar:60,far:420,ps:1},
- high:{dpr:1.75,shadow:2048,shR:34,shEvery:1,grass:5600,grassR:32,crop:1,treeN:52,treeCast:true,normal:true,npcFar:80,far:520,ps:1}};
+ low:{dpr:1,shadow:1024,shR:20,shEvery:3,grass:1300,grassR:18,crop:.5,treeN:26,treeCast:false,normal:false,npcFar:45,far:300,ps:.6,an:4,st:95},
+ med:{dpr:1.6,shadow:2048,shR:26,shEvery:2,grass:3400,grassR:25,crop:.8,treeN:36,treeCast:true,normal:true,npcFar:60,far:420,ps:1,an:8,st:135},
+ high:{dpr:2.25,shadow:3072,shR:34,shEvery:1,grass:6400,grassR:32,crop:1,treeN:52,treeCast:true,normal:true,npcFar:80,far:520,ps:1,an:16,st:190}};
 export const S={q:'med',Q:QUAL.med,lang:'ro',sound:true};
 // ---- shared uniforms
-export const G={uTime:{value:0},uSun:{value:V3(0,1,0)},uSunCol:{value:new THREE.Color()},uFogSun:{value:new THREE.Color()},uWind:{value:1},uWet:{value:0},uPl:{value:V3()},uSplat:{value:null},uHeight:{value:null},uNoise:{value:null},uNight:{value:0}};
+export const G={uTime:{value:0},uSun:{value:V3(0,1,0)},uSunCol:{value:new THREE.Color()},uFogSun:{value:new THREE.Color()},uWind:{value:1},uWet:{value:0},uPl:{value:V3()},uSplat:{value:null},uHeight:{value:null},uNoise:{value:null},uNight:{value:0},uGrain:{value:null}};
 // ---- assets
 export const tex={},packs={},M={};
 const TL=new THREE.TextureLoader();
-export function loadTex(n,url,srgb=true,rep=true){return new Promise((ok,no)=>TL.load(url,t=>{if(srgb)t.colorSpace=THREE.SRGBColorSpace;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;tex[n]=t;ok(t)},undefined,()=>no(new Error('tex '+url))))}
+export function loadTex(n,url,srgb=true,rep=true){return new Promise((ok,no)=>TL.load(url,t=>{if(srgb)t.colorSpace=THREE.SRGBColorSpace;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=S.Q.an;tex[n]=t;ok(t)},undefined,()=>no(new Error('tex '+url))))}
 export async function loadPack(n){
   const [j,b]=await Promise.all([fetch('assets/models/'+n+'.json').then(r=>r.json()),fetch('assets/models/'+n+'.bin').then(r=>r.arrayBuffer())]);
   const T={p:[Float32Array,3],nr:[Int8Array,4,1],uv:[Float32Array,2],uv2:[Uint16Array,2,1],c:[Uint8Array,4,1],j:[Uint8Array,4],w:[Uint8Array,4,1]};
@@ -47,7 +47,7 @@ export function patch(m,key,{vs='',vsPre='',fs='',fsPre='',repl=[]}={},uni={}){
         wp_=instanceMatrix*wp_;
        #endif
        vWPos=(modelMatrix*wp_).xyz;}`);
-    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWPos;uniform float uTime,uWet,uNight;uniform vec3 uSun,uFogSun,uSunCol;\n'+fsPre)
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWPos;uniform float uTime,uWet,uNight;uniform vec3 uSun,uFogSun,uSunCol;uniform sampler2D uGrain;\n'+fsPre)
       .replace('#include <map_fragment>','#include <map_fragment>\n'+fs)
       .replace('#include <fog_fragment>',`#ifdef USE_FOG
         {float fd=vFogDepth;float ff=1.-exp(-fogDensity*fogDensity*fd*fd);
@@ -58,6 +58,8 @@ export function patch(m,key,{vs='',vsPre='',fs='',fsPre='',repl=[]}={},uni={}){
     for(const [a,b,v] of repl){const k=v?'vertexShader':'fragmentShader';if(!s[k].includes(a))console.warn('patch miss',key,a);s[k]=s[k].replace(a,b)}
   };
   m.customProgramCacheKey=()=>key+(m.normalMap?'n':'');return m}
+// fine grain close to the eye, so that walls, wood and cloth stay sharp when you stand next to them
+export const GRAIN='{float gd_=smoothstep(8.,1.2,length(vWPos-cameraPosition));if(gd_>.01)diffuseColor.rgb*=mix(vec3(1.),texture2D(uGrain,vMapUv*6.7).rgb*2.,gd_*.62);}';
 const WET=`diffuseColor.rgb*=mix(1.,.62,uWet);`;
 export const WINDV=`
 #ifdef USE_INSTANCING
@@ -69,10 +71,10 @@ export const WINDV=`
 export const FOLNORM=['#include <normal_fragment_begin>','float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;'];
 export function mkMats(){
   const L=o=>new THREE.MeshLambertMaterial(o),nm=n=>S.Q.normal&&tex[n+'_n']?{normalMap:tex[n+'_n'],normalScale:new THREE.Vector2(1,1)}:{};
-  const std=(n,t=n,o={})=>mats[n]=patch(L({map:tex[t]||null,vertexColors:true,...nm(t),...o}),'std'+(tex[t]?'t':'c'),{fs:WET});
+  const std=(n,t=n,o={})=>mats[n]=patch(L({map:tex[t]||null,vertexColors:true,...nm(t),...o}),'std'+(tex[t]?'t':'c'),{fs:(tex[t]&&S.q!=='low'?GRAIN:'')+WET});
   for(const n of['thatch','wood','brick','bark','dirt','door','weave','textile','roti'])std(n);mats.brick.color.setRGB(.80,.98,1.02);
   mats.bark=patch(L({map:tex.bark,vertexColors:true,...nm('bark')}),'bark',{fs:'{float nd_=length(vWPos-cameraPosition);if(nd_<3.2&&fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))>(nd_-1.2)/2.)discard;}'+WET});
-  std('mud');std('clay');std('stone');std('lime');std('plaster','lime');
+  std('mud');std('clay');std('stone');std('lime');std('plaster','lime');std('farsh');
   for(const n of['metal','cloth','fruit','green','dark','glass'])std(n,'_');
   mats.metal=patch(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.42,metalness:.55,envMapIntensity:1}),'metal',{fs:WET});
   mats.water=patch(L({vertexColors:true}),'pw');
@@ -95,7 +97,7 @@ export function mkMats(){
 }
 export function lmMat(model,kind){const k='lm:'+kind+':'+model;if(mats[k])return mats[k];
   const m=new THREE.MeshLambertMaterial({map:tex[kind],color:kind==='brick'?new THREE.Color(.80,.98,1.02):0xffffff,...(S.Q.normal&&tex[kind+'_n']?{normalMap:tex[kind+'_n'],normalScale:new THREE.Vector2(1.1,1.1)}:{})});
-  return mats[k]=patch(m,'lm',{vsPre:'attribute vec2 uv1;varying vec2 vL;',vs:'vL=uv1;',fsPre:'varying vec2 vL;uniform sampler2D tL;',fs:'diffuseColor.rgb*=texture2D(tL,vec2(vL.x,vL.y)).rgb*1.12;'+WET},{tL:{value:tex['lm_'+model]}})}
+  return mats[k]=patch(m,'lm',{vsPre:'attribute vec2 uv1;varying vec2 vL;',vs:'vL=uv1;',fsPre:'varying vec2 vL;uniform sampler2D tL;',fs:'diffuseColor.rgb*=texture2D(tL,vec2(vL.x,vL.y)).rgb*1.12;'+(S.q!=='low'?GRAIN:'')+WET},{tL:{value:tex['lm_'+model]}})}
 // ---- mesh from model parts (dynamic objects)
 export function inst(name,{cast=true,recv=true,skip=[]}={}){const g=new THREE.Group();const m=M[name];if(!m)throw Error('model '+name);
   for(const geo of m.geos){const k=geo.userData.mat;if(skip.includes(k))continue;const q=new THREE.Mesh(geo,k.startsWith('lm:')?lmMat(name,k.slice(3)):mats[k]);if(!q.material)throw Error('mat '+k);q.castShadow=cast&&k!=='motif'&&k!=='glow'&&k!=='ember';q.receiveShadow=recv;g.add(q)}

@@ -46,7 +46,6 @@ export function buildNaya(){
   // ---- birds of the field and the garden
   for(let i=0;i<4;i++){const a=an('bagla',-84+i*3,62+i*2,i,{R:4,mode:'graze'});a.brain=(a,dt)=>{const g=toys.plough.position,ry=toys.ploughRy||0,x=g.x-Math.sin(ry)*(4+i*1.4)+(i%2?1:-1)*1.2*Math.cos(ry),z=g.z-Math.cos(ry)*(4+i*1.4)-(i%2?1:-1)*1.2*Math.sin(ry),p=a.root.position,d=Math.hypot(x-p.x,z-p.z);if(d>1.5)a.tr=Math.atan2(x-p.x,z-p.z);a.steer(d>1.5?clamp(d*.5,.3,1.5):0,dt)}}
   an('bagla',-6,-38.6,1,{R:3});an('bagla',24,-47.6,1,{R:3});an('mor',34,-70,1,{R:6});an('mor',46,-64,2,{R:7});an('mor',-26,2,1,{R:3});
-  const t=G;for(const a of animals)if(a.blk)a.blk.live=1;
   airLife()}
 // ---------------- loose things ----------------
 export function buildLoose(cols,cb){PH.initPhys(cols,cb);const g=(x,z)=>groundAt(x,z,.6);

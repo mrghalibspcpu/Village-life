@@ -1,16 +1,16 @@
 // real rigid-body physics (cannon-es) for the loose things of the village: ball, pots, fruit, pithu stones, tyre
 import * as C from 'cannon-es';
 import {THREE,V3,S,inst,clamp} from './core.js';
-import {scene,hgt,groundAt,canalZ,blockers} from './world.js';
+import {scene,hgt,groundAt,canalZ,STILL} from './world.js';
 import {fx} from './sound.js';
 export const things=[];let w,mG,mB,pl,cb={};const shards=[];
-const HX=-72,HZ=-72,HS=2,HN=73;
+const HX=-110,HZ=-112,HS=2,HN=121,HM=107;
 export function initPhys(cols,on){cb=on||{};w=new C.World({gravity:new C.Vec3(0,-9.8,0)});w.broadphase=new C.SAPBroadphase(w);w.allowSleep=true;w.solver.iterations=6;mG=new C.Material('g');mB=new C.Material('b');w.addContactMaterial(new C.ContactMaterial(mG,mB,{friction:.35,restitution:.62}));w.defaultContactMaterial.friction=.5;w.defaultContactMaterial.restitution=.12;
-  const H=[];for(let i=0;i<HN;i++){H.push([]);for(let j=0;j<HN;j++)H[i].push(hgt(HX+i*HS,-(HZ+j*HS)))}
+  const H=[];for(let i=0;i<HN;i++){H.push([]);for(let j=0;j<HM;j++)H[i].push(hgt(HX+i*HS,-(HZ+j*HS)))}
   // a heightfield is built in x-y with z up: turned -90 about x, its y runs towards -z
   const hf=new C.Body({mass:0,material:mG,shape:new C.Heightfield(H,{elementSize:HS})});hf.quaternion.setFromEuler(-Math.PI/2,0,0);hf.position.set(HX,0,-HZ);w.addBody(hf);
-  for(const c of cols){if(Math.abs(c.x)>75||Math.abs(c.z)>75)continue;const b=new C.Body({mass:0,material:mG});for(const q of c.b)b.addShape(new C.Box(new C.Vec3(Math.max(.03,(q[3]-q[0])/2),Math.max(.03,(q[4]-q[1])/2),Math.max(.03,(q[5]-q[2])/2))),new C.Vec3((q[0]+q[3])/2,(q[1]+q[4])/2,(q[2]+q[5])/2));b.position.set(c.x,c.y,c.z);b.quaternion.setFromEuler(0,Math.atan2(c.s,c.c),0);w.addBody(b)}
-  for(const t of blockers)if(!t.live&&t.r>0){const b=new C.Body({mass:0,material:mG,shape:new C.Cylinder(t.r*.8,t.r*.8,4,8)});b.position.set(t.x,(t.y||0)+1.5,t.z);w.addBody(b)}
+  for(const c of cols){const b=new C.Body({mass:0,material:mG});for(const q of c.b)b.addShape(new C.Box(new C.Vec3(Math.max(.03,(q[3]-q[0])/2),Math.max(.03,(q[4]-q[1])/2),Math.max(.03,(q[5]-q[2])/2))),new C.Vec3((q[0]+q[3])/2,(q[1]+q[4])/2,(q[2]+q[5])/2));b.position.set(c.x,c.y,c.z);b.quaternion.setFromEuler(0,Math.atan2(c.s,c.c),0);w.addBody(b)}
+  for(const t of STILL)if(t.r>0){const b=new C.Body({mass:0,material:mG,shape:new C.Cylinder(t.r*.8,t.r*.8,4,8)});b.position.set(t.x,(t.y||0)+1.5,t.z);w.addBody(b)}
   pl=new C.Body({mass:0,type:C.Body.KINEMATIC,shape:new C.Sphere(.3)});pl.addShape(new C.Sphere(.26),new C.Vec3(0,.55,0));w.addBody(pl)}
 /** kind: gend ball | matka breakable pot | phal fruit | pathar flat stone */
 const K={gend:{r:.09,m:.25,mat:1,ld:.25},matka:{r:.21,m:2.2,oy:.23,ld:.3},phal:{r:.055,m:.15,ld:.35},pathar:{box:[.11,.0225,.11],m:.5,oy:.0225,ld:.05},tokri:{box:[.2,.12,.2],m:.8,oy:.12,ld:.2}};

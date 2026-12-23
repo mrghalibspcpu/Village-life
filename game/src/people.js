@@ -1,5 +1,5 @@
 import {THREE,V3,clamp,lerp,ss,damp,S,G,tex,M,patch,inst} from './core.js';
-import {scene,groundAt,hgt} from './world.js';
+import {scene,groundAt,hgt,collide} from './world.js';
 const Q=()=>new THREE.Quaternion(),PI=Math.PI;
 const N=['pelvis','spine1','spine2','spine3','neck','head','claL','uaL','laL','hL','claR','uaR','laR','hR','thL','caL','foL','thR','caR','foR'],PAR=[-1,0,1,2,3,4,3,6,7,8,3,10,11,12,0,14,15,0,17,18];
 const col=h=>new THREE.Color(h);
@@ -71,6 +71,7 @@ export class Human{
     if(p.act==='hookah'){const u=ss(-.2,.5,Math.sin(t*.45));this.reach('R',lerp(-.14,-.02,u)*k,h+lerp(.42,.60,u)*k,this.pelT.z+lerp(.42,.26,u)*k)}
     if(p.act==='talk'){const g=Math.sin(t*2.1),u=ss(-.1,.4,Math.sin(t*.5));this.reach('R',-.22*k,h+(.42+.10*g*u)*k,this.pelT.z+(.38+.05*g)*k)}
     if(p.act==='chai'){const u=ss(.3,.8,Math.sin(t*.6));this.reach('R',lerp(-.12,-.02,u)*k,h+lerp(.36,.60,u)*k,this.pelT.z+lerp(.34,.24,u)*k)}
+    if(p.act==='tali'){const c=Math.max(0,Math.sin(t*6))*.13;this.reach('L',(.03+c)*k,h+.50*k,this.pelT.z+.30*k);this.reach('R',(-.03-c)*k,h+.50*k,this.pelT.z+.30*k)}
     if(p.act==='khaddi'){const g=Math.sin(t*2.4);this.reach('L',(.22+.12*g)*k,h+.30*k,this.pelT.z+.50*k);this.reach('R',(-.22+.12*g)*k,h+.30*k,this.pelT.z+.50*k);this.set('spine1',.28+.05*Math.sin(t*4.8));this.set('head',.25,.2*g)}
     if(p.act==='stick'){this.reach('R',-.10*k,h+.42*k,this.pelT.z+.42*k);this.reach('L',.02*k,h+.45*k,this.pelT.z+.42*k)}}
   p_cross(t,dt,k,p,arms,br){const h=(p.h||0)/this.scale;this.pelT.y=h+.085*k;for(const [s,x] of[['L',1],['R',-1]])this.limb(s,'l',D(x*.85,-.02,.72),D(-x*1.,-.10,x>0?.18:.32));this.set('spine1',.12+br);this.set('spine2',.06);this.set('head',.04*Math.sin(t*.8),.2*Math.sin(t*.33));
@@ -89,6 +90,23 @@ export class Human{
     if(p.act==='milk'){const g=Math.sin(t*5);this.reach('R',-.06*k,h+(.42+.07*g)*k,.50*k);this.reach('L',.06*k,h+(.42-.07*g)*k,.50*k)}
     if(p.act==='cut'){const g=Math.sin(t*3);this.reach('L',.06*k,h+.34*k,.50*k);this.reach('R',(-.22+.18*g)*k,h+.14*k,(.42-.06*g)*k)}
     if(p.act==='dana'){this.reach('L',.10*k,h+.36*k,.32*k);const g=ss(0,1,Math.sin(t*1.6));this.reach('R',-.12*k,h+lerp(.38,.30,g)*k,lerp(.30,.60,g)*k)}}
+  // ---- namaz, wuzu, dua
+  hath(k,n,y=1.0){this.reach('L',-.03*k,y*k,.17*k,V3(.8,-.5,-.2));this.reach('R',.03*k,(y+.02)*k,.19*k,V3(-.8,-.5,-.2))}
+  p_qiyam(t,dt,k,p,arms,br){this.limb('L','l',D(.05,-1,0),D(.02,-1,-.02));this.limb('R','l',D(-.05,-1,0),D(-.02,-1,-.02));this.set('spine2',br+.03);this.set('head',.32);this.hath(k,1,this.bt==='woman'||this.bt==='girl'||this.bt==='dadi'?1.16:1.0)}
+  p_takbeer(t,dt,k,p,arms,br){this.limb('L','l',D(.05,-1,0),D(.02,-1,-.02));this.limb('R','l',D(-.05,-1,0),D(-.02,-1,-.02));this.set('head',.12);const u=this.bt==='woman'||this.bt==='girl'||this.bt==='dadi'?1.24:1.42;this.reach('L',.15*k,u*k,.13*k,V3(.9,-.6,-.2));this.reach('R',-.15*k,u*k,.13*k,V3(-.9,-.6,-.2))}
+  p_seedha(t,dt,k,p,arms,br){arms(.07,.02,.03);this.limb('L','l',D(.05,-1,0),D(.02,-1,-.02));this.limb('R','l',D(-.05,-1,0),D(-.02,-1,-.02));this.set('head',.28)}
+  p_ruku(t,dt,k,p,arms,br){this.pelT.z-=.20*k;this.pelT.y-=.02*k;this.limb('L','l',D(.06,-1,.21),D(.04,-1,.16));this.limb('R','l',D(-.06,-1,.21),D(-.04,-1,.16));this.set('spine1',.72);this.set('spine2',.46);this.set('spine3',.26);this.set('head',-.12);this.reach('L',.13*k,.50*k,.10*k,V3(.6,.1,-.8));this.reach('R',-.13*k,.50*k,.10*k,V3(-.6,.1,-.8))}
+  ghutne(k,th,sh,toe){for(const [s,i,x] of[['L',16,1],['R',19,-1]]){this.limb(s,'l',D(x*th[0],th[1],th[2]),D(x*sh[0],sh[1],sh[2]));this.T[i].multiply(_q.setFromEuler(new THREE.Euler(toe,0,0)))}}
+  p_sajda(t,dt,k,p,arms,br){this.pelT.y=.50*k;this.pelT.z=-.12*k;this.ghutne(k,[.12,-1,.12],[.02,-.07,-1],1.5);this.set('spine1',.86);this.set('spine2',.72);this.set('spine3',.50);this.set('neck',-.10);this.set('head',-.12);this.reach('L',.21*k,.05*k,.50*k,V3(1,.5,-.3));this.reach('R',-.21*k,.05*k,.50*k,V3(-1,.5,-.3))}
+  p_qada(t,dt,k,p,arms,br){this.pelT.y=.25*k;this.pelT.z=-.22*k;this.ghutne(k,[.22,-.24,1],[.03,-.13,-1],2.6);this.set('spine1',.06);this.set('spine2',br);this.set('head',.34+(p.dua?.1:0),p.sl||0);if(p.dua){this.reach('L',.07*k,.66*k,.12*k);this.reach('R',-.07*k,.66*k,.12*k)}else{this.reach('L',.13*k,.36*k,.10*k);this.reach('R',-.13*k,.36*k,.10*k)}}
+  p_dua(t,dt,k,p,arms,br){this.p_qiyam(t,dt,k,p,arms,br);this.reach('L',.07*k,1.18*k,.26*k);this.reach('R',-.07*k,1.18*k,.26*k)}
+  p_wuzu(t,dt,k,p,arms,br){this.p_sit(t,dt,k,{h:p.h??.2,tuck:.08},arms,br);const h=(p.h??.2)/this.scale,g=Math.sin(t*4.5),s=p.n||0;this.set('spine1',.34);const R_=(x,y,z)=>this.reach('R',x*k,h+y*k,this.pelT.z+z*k),L_=(x,y,z)=>this.reach('L',x*k,h+y*k,this.pelT.z+z*k);
+    if(s===0){L_(.04+.02*g,.34,.46);R_(-.04-.02*g,.35,.46)}else if(s===1){L_(.10,.30,.42);R_(-.01,.62+.02*g,.30)}else if(s===2){L_(.10,.30,.42);R_(-.01,.67+.02*g,.30)}else if(s===3){L_(.05,.66+.05*g,.28);R_(-.05,.66+.05*g,.28)}else if(s===4){L_(.05,.36,.46);R_(.10,.34+.03*g,.34+.10*g)}else if(s===5){L_(.05,.80,.16+.08*g);R_(-.05,.80,.16+.08*g)}else{this.set('spine1',.62);L_(.10,.12,.46+.05*g);R_(-.10,.12,.46-.05*g)}}
+  // ---- mela and circus
+  p_ghora(t,dt,k,p,arms,br){const h=(p.h||.9)/this.scale;this.pelT.y=h+.09*k;for(const [s,x] of[['L',1],['R',-1]])this.limb(s,'l',D(x*.75,-.55,.55),D(x*-.12,-1,-.15));this.set('spine1',.08+br);this.set('head',0,.25*Math.sin(t*.6));this.reach('L',.05*k,h+.36*k,this.pelT.z+.36*k);this.reach('R',-.05*k,h+.42*k,this.pelT.z+.36*k)}
+  p_motor(t,dt,k,p,arms,br){const h=(p.h||.72)/this.scale;this.pelT.y=h+.09*k;this.pelT.z-=.12*k;for(const [s,x] of[['L',1],['R',-1]])this.limb(s,'l',D(x*.38,-.32,.9),D(x*-.05,-1,-.35));this.set('spine1',.42);this.set('spine2',.18);this.set('head',-.42);this.reach('L',.26*k,h+.28*k,this.pelT.z+.52*k,V3(1,-.2,-.4));this.reach('R',-.26*k,h+.28*k,this.pelT.z+.52*k,V3(-1,-.2,-.4))}
+  p_tir(t,dt,k,p,arms,br){const g=t*3.2,s=Math.sin(g);this.limb('L','l',D(.0,-1,.22*s),D(.0,-1,.22*s-.1));this.limb('R','l',D(.0,-1,-.22*s),D(.0,-1,-.22*s-.1));const w=Math.sin(t*1.7)*.18;this.limb('L','a',D(1,.12+w,.1),D(1,.2+w,.05));this.limb('R','a',D(-1,.12-w,.1),D(-1,.2-w,.05));this.set('spine1',0,0,w*.4);this.set('head',.12)}
+  p_juggle(t,dt,k,p,arms,br){this.p_idle(t,dt,k,p,arms,br);const g=t*6;this.reach('L',(.20+.05*Math.sin(g))*k,(1.08+.10*Math.cos(g))*k,.30*k);this.reach('R',(-.20-.05*Math.sin(g))*k,(1.08-.10*Math.cos(g))*k,.30*k);this.set('head',-.35)}
   p_bend(t,dt,k,p,arms,br){const g=Math.sin(t*2.2);this.limb('L','l',D(.10,-1,.12),D(.05,-1,-.18));this.limb('R','l',D(-.10,-1,-.05),D(-.05,-1,-.12));this.pelT.y-=.03*k;this.pelT.z-=.1*k;this.set('spine1',.62);this.set('spine2',.32);this.set('head',-.2);
     if(p.act==='sweep'){this.limb('R','a',D(-.05+.25*g,-1,.35),D(.1+.35*g,-1,.2));this.limb('L','a',D(.3,-.7,-.4),D(-.4,-.4,.1))}
     else if(p.act==='tandoor'){this.limb('R','a',D(-.02,-1,.55+.1*g),D(.04,-1,.45));this.limb('L','a',D(.35,-1,.2),D(.05,-.8,.6))}
@@ -115,8 +133,11 @@ function cluster(g,s){const p=g.attributes.position,c=g.attributes.color,ix=g.in
 const T_mul=(a,b)=>a.multiply(b);
 // --------- animals ----------
 const animMat=()=>animMat.m||(animMat.m=(()=>{const m=new THREE.MeshLambertMaterial({vertexColors:true});return patch(m,'animal',{fsPre:'varying vec2 vF;uniform sampler2D uNoise;',vsPre:'varying vec2 vF;',vs:'vF=uv;',fs:'{float f_=texture2D(uNoise,vF*vec2(.9,1.1)).r,f2_=texture2D(uNoise,vF*vec2(13.,3.6)).g;diffuseColor.rgb*=.78+.20*f_+.20*f2_;}'})})());
+const ALT={hen:'murghi',hen2:'murghi2',rooster:'murgha',chick:'chooza',dove:'kabootar'};// better bodies for the old names
+/** how much room a body needs */
+export const ROOM={haathi:1.35,oont:.75,gadha:.5,ghora:.7,sher:.5,reechh:.5,bher:.42,bher2:.42,memna2:.25,bachhra:.45,billi:.16,billi2:.16,khargosh:.14,khargosh2:.14,bandar:.2,dog:.28,kid:.25,goat:.36,goat2:.36};
 export class Animal{
-  constructor(type,x,z,ry=0,o={}){const m=M[type];this.type=type;const g=this.root=new THREE.Group();const s=o.s||1;g.scale.setScalar(s);this.B=m.joints.map((p,i)=>{const b=new THREE.Bone(),q=m.parents[i]<0?[0,0,0]:m.joints[m.parents[i]];b.position.set(p[0]-q[0],p[1]-q[1],p[2]-q[2]);return b});m.parents.forEach((p,i)=>{if(p>=0)this.B[p].add(this.B[i])});this.b={};m.names.forEach((n,i)=>this.b[n]=this.B[i]);this.y0=m.joints[0][1];
+  constructor(type,x,z,ry=0,o={}){const m=M[ALT[type]||type];this.room=ROOM[type]||.62;this.type=type;const g=this.root=new THREE.Group();const s=o.s||1;g.scale.setScalar(s);this.B=m.joints.map((p,i)=>{const b=new THREE.Bone(),q=m.parents[i]<0?[0,0,0]:m.joints[m.parents[i]];b.position.set(p[0]-q[0],p[1]-q[1],p[2]-q[2]);return b});m.parents.forEach((p,i)=>{if(p>=0)this.B[p].add(this.B[i])});this.b={};m.names.forEach((n,i)=>this.b[n]=this.B[i]);this.y0=m.joints[0][1];
     const q=this.mesh=new THREE.SkinnedMesh(m.geos[0],animMat());q.add(this.B[0]);q.bind(new THREE.Skeleton(this.B,m.joints.map(p=>new THREE.Matrix4().makeTranslation(-p[0],-p[1],-p[2]))),new THREE.Matrix4());q.castShadow=true;q.receiveShadow=true;const R=m.geos[0].boundingSphere||(m.geos[0].computeBoundingSphere(),m.geos[0].boundingSphere);q.boundingSphere=new THREE.Sphere(R.center.clone(),R.radius*1.2);g.add(q);
     g.position.set(x,o.y??groundAt(x,z,.6),z);g.rotation.y=ry;scene.add(g);this.t=Math.random()*50;this.v=0;this.gait=0;this.mode=o.mode||'graze';this.home=V3(x,0,z);this.R=o.R||0;this.bird=!!this.b.wl;this.graze=0;this.o=o;this.tm=Math.random()*4;this.tr=ry}
   update(dt){this.t+=dt;const t=this.t,b=this.b;if(this.brain)this.brain(this,dt);else if(this.R)this.wander(dt);
@@ -127,5 +148,5 @@ export class Animal{
     this.graze=damp(this.graze,this.mode==='graze'&&this.v<.05?ss(-.5,.2,Math.sin(t*.17+this.home.x)):this.mode==='eat'?.45:0,1.5,dt);const G_=this.graze,ch=Math.sin(t*5)*.04*(G_>.3);b.neck.rotation.x=G_*(this.y0>.9?1.02:1.15)+Math.sin(t*.7)*.04+Math.sin(g*2)*.03*a;b.head.rotation.x=G_*-.15+ch;b.head.rotation.y=(1-G_)*Math.sin(t*.45)*.3;b.neck.rotation.y=(1-G_)*Math.sin(t*.23)*.25;b.tail.rotation.z=Math.sin(t*2.1)*.28*(.4+.6*Math.max(0,Math.sin(t*.5)));b.tail.rotation.x=.08;if(this.type==='dog')b.tail.rotation.z=Math.sin(t*9)*.4}
   wander(dt){this.tm-=dt;const p=this.root.position;if(this.tm<0){this.tm=2+Math.random()*(this.bird?3:9);if(Math.random()<(this.bird?.6:.45)){const a=Math.random()*6.28,r=Math.sqrt(Math.random())*this.R;this.go=V3(this.home.x+Math.cos(a)*r,0,this.home.z+Math.sin(a)*r)}else this.go=null}
     let v=0;if(this.go){const dx=this.go.x-p.x,dz=this.go.z-p.z,d=Math.hypot(dx,dz);if(d<.25)this.go=null;else{this.tr=Math.atan2(dx,dz);v=this.sp||(this.bird?.45:.55)}}this.steer(v,dt)}
-  steer(v,dt){const p=this.root.position;this.v=damp(this.v,v,5,dt);let d=(this.tr-this.root.rotation.y)%(PI*2);if(d>PI)d-=PI*2;if(d<-PI)d+=PI*2;this.root.rotation.y+=clamp(d,-1,1)*(1-Math.exp(-(this.bird?7:2.6)*dt));if(this.v>.02){p.x+=Math.sin(this.root.rotation.y)*this.v*dt;p.z+=Math.cos(this.root.rotation.y)*this.v*dt;p.y=groundAt(p.x,p.z,p.y+.2)}}
+  steer(v,dt){const p=this.root.position;this.v=damp(this.v,v,5,dt);let d=(this.tr-this.root.rotation.y)%(PI*2);if(d>PI)d-=PI*2;if(d<-PI)d+=PI*2;this.root.rotation.y+=clamp(d,-1,1)*(1-Math.exp(-(this.bird?7:2.6)*dt));if(this.v>.02){p.x+=Math.sin(this.root.rotation.y)*this.v*dt;p.z+=Math.cos(this.root.rotation.y)*this.v*dt;if(!this.nob&&this.root.visible){const x=p.x,z=p.z;collide(p,this.bird?.12:this.room*.8,.6,this.blk||null);if(Math.hypot(p.x-x,p.z-z)>this.v*dt*.5){this.bk=(this.bk||0)+dt;if(this.brain){const s=this.id=(this.id||(Math.random()<.5?1:-1));p.x-=Math.cos(this.root.rotation.y)*dt*.8*s;p.z+=Math.sin(this.root.rotation.y)*dt*.8*s}else if(this.bk>.4){this.bk=0;this.go=null;this.tm=.3+Math.random()}}else this.bk=0}p.y=groundAt(p.x,p.z,p.y+.2)}}
 }
