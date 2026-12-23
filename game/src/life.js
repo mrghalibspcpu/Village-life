@@ -82,14 +82,16 @@ export function setupLife(){nav.path=path;places();const L=Object.fromEntries(LO
 /** people who belong to one place (the mela): they stay, but they still see you, answer you and turn to you */
 function lite(h){const id=h.id;who[id]=h;h.bv=VOICE[h.bt]||'man';h.pit=.93+R()*.16;const s=h.life={h,at:'kaam',go:null,off:0,g0:-99,ro:-99,loaded:true,lite:1,brain:h.brain||null,st:()=>[0,0,0],D:null};const b=h.brain;h.brain=dt=>{if(s.re){s.re-=dt;const p=h.root.position;if(s.face&&s.rp)h.root.rotation.y=dampAng(h.root.rotation.y,face(p.x,p.z,G.uPl.value.x,G.uPl.value.z),6,dt);if(s.re<=0){s.re=0;if(s.rp){h.pose=s.rp[0];h.P=s.rp[1];if(!b&&s.ry!=null)h.root.rotation.y=s.ry;s.rp=null}}else if(b)return}if(b)b(dt)};if(!b)s.ry=h.root.rotation.y}
 const slot=(n,h)=>{const L=PL[n];if(!L)return null;if(L[0].many)return L[0];const f=L.filter(s=>!s.free||s.free===h);return f.length?f[Math.floor(Math.random()*f.length)]:null};
+export const fillPL=n=>{for(const q of PL[n])if(!q.many)q.free=q.free||1;return PL[n].length};
 const leave=s=>{if(s.sl&&s.sl.free===s.h)s.sl.free=null;s.sl=null};
-function goTo(s,name,then){const h=s.h;let q;if(name==='kaam'){const p=s.st();q={x:p[0],z:p[1],ry:p[2],kaam:1}}else{q=slot(name==='ghar'?'ghar_'+s.home:name==='so'?'so_'+s.home:name,h);if(!q)q=slot('ghar_'+s.home,h)||PL['so_'+s.home][0]}
+let khali=0;
+function goTo(s,name,then){const h=s.h;let q;if(name==='kaam'){const p=s.st();q={x:p[0],z:p[1],ry:p[2],kaam:1}}else{q=slot(name==='ghar'?'ghar_'+s.home:name==='so'?'so_'+s.home:name,h);if(!q&&call[h.id]){const k=(khali=(khali+1)%5);q={x:10.6+k*.95,z:9.5+(k%2)*.8,ry:-2.4,pose:'idle',P:{},many:1}}if(!q)q=slot('ghar_'+s.home,h)||PL['so_'+s.home][0]}
   const p=h.root.position;if(h.inn){h.inn=false}if(s.high&&p.y>1.6){const d=HOMES[s.home].w(0,1);const pl=G.uPl.value;if(Math.hypot(pl.x-p.x,pl.z-p.z)<14)return false;p.set(d[0],groundAt(d[0],d[1],.4),d[1])}
   if(q.kaam&&s.high){q.high=1;const d=HOMES[s.home].w(0,1);q.x=d[0];q.z=d[1]}
   const r=path(p.x,p.z,q.x,q.z);leave(s);if(!q.many&&!q.kaam){q.free=h;s.sl=q}if(!r){s.at=name;arrive(s,q);return true}s.go={r,i:0,q,name,then,t:0};h.free=true;h.noLook=true;h.extra=null;h.over=null;h.P={};h.pose=h.carry==='head'?'carry':'idle';s.at='rah';return true}
 function arrive(s,q){const h=s.h,p=h.root.position;s.go=null;if(q.kaam){if(q.high)p.set(...(a=>[a[0],s.y,a[1]])(s.st()));const a=s.st();if(!s.brain){p.set(a[0],s.y,a[1]);h.root.rotation.set(0,a[2],0)}h.pose=s.pose;h.P=s.P;h.free=false;h.noLook=s.nl;h.extra=s.ex}else{p.x=q.x;p.z=q.z;p.y=q.y??((['cross','sit','lie','squat'].includes(q.pose))?Math.max(hgt(q.x,q.z),groundAt(q.x,q.z,p.y)):groundAt(q.x,q.z,p.y));h.root.rotation.set(0,q.ry,0);h.pose=q.pose;h.P=q.P;h.free=true;h.noLook=false;h.inn=!!q.in}h.speed=0;h.snap=true}
 /** walk one step along the route; true on arrival */
-function step(s,dt,sp){const h=s.h,g=s.go,p=h.root.position,t=g.r[g.i];const dx=t[0]-p.x,dz=t[1]-p.z,d=Math.hypot(dx,dz);if(d<(g.i<g.r.length-1?.45:.16)||h.stk>1&&g.i>=g.r.length-1&&d<1.5||h.stk>3.5){if(h.stk>3.5&&g.i<g.r.length-1){h.stk=0;const L=g.r[g.r.length-1],q=path(p.x,p.z,L[0],L[1]);if(q&&(g.rp=(g.rp||0)+1)<4){g.r=q;g.i=0;return false}}h.stk=0;if(++g.i>=g.r.length)return true;return false}
+function step(s,dt,sp){const h=s.h,g=s.go,p=h.root.position,t=g.r[g.i];const dx=t[0]-p.x,dz=t[1]-p.z,d=Math.hypot(dx,dz);if(d<(g.i<g.r.length-1?(h.stk>.4?.12:.2):.16)||h.stk>1&&g.i>=g.r.length-1&&d<1.5||h.stk>3.5){if(h.stk>3.5&&g.i<g.r.length-1){h.stk=0;const L=g.r[g.r.length-1],q=path(p.x,p.z,L[0],L[1]);if(q&&(g.rp=(g.rp||0)+1)<4){g.r=q;g.i=0;return false}}h.stk=0;if(++g.i>=g.r.length)return true;return false}
   const a=Math.atan2(dx,dz),ry=h.root.rotation.y=dampAng(h.root.rotation.y,a,6,dt);const pl=G.uPl.value,fx_=p.x+Math.sin(ry)*.8-pl.x,fz=p.z+Math.cos(ry)*.8-pl.z,near=Math.hypot(fx_,fz)<.62&&Math.abs(pl.y-p.y)<1.5;let v=near?0:sp;if(near)g.t+=dt;if(near&&g.t>1.2){const o=ry+PI/2;p.x+=Math.sin(o)*dt*.9;p.z+=Math.cos(o)*dt*.9;v=.5}let df=Math.abs(((a-ry+PI)%(2*PI)+2*PI)%(2*PI)-PI);if(df>.8)v*=.35;v=Math.min(v,Math.max(.35,d*3));h.speed=damp(h.speed,v,6,dt);h.pose=h.speed>.12?'walk':h.carry==='head'?'carry':'idle';p.x+=Math.sin(ry)*h.speed*dt;p.z+=Math.cos(ry)*h.speed*dt;bump(h,h.speed,dt);p.y=damp(p.y,groundAt(p.x,p.z,p.y),12,dt);if((g.tt=(g.tt||0)+dt)>170)return true;return false}
 let clock=0,budget=0;const calm=['walk','idle','talk','cross','sit','squat','wave','throw'];
 export const call={};// people the story needs somewhere: id -> place name
@@ -103,6 +105,7 @@ function live(s,dt){const h=s.h;
   const t=TOD.t;let want=call[h.id]||plan(s,s.off,t<4.5?t+24:t);
   if(!call[h.id]&&TOD.rain>.5&&t>5&&t<21&&!['ghar','so'].includes(want)&&!sheltered(h)&&!(h.bt==='boy'||h.bt==='girl'))want='so';
   if(s.loaded&&!['kaam','so'].includes(want))want=want==='ghar'&&t>17||t<6?'so':'kaam';
+  if(call[h.id]&&h.inn&&want!=='so')s.at='rah';
   if(s.trip){if((s.tl-=1.5)<0||want==='so'){s.trip=null}else return}
   if(want!==s.at){budget--;if(goTo(s,want))return}
   else if(!s.loaded&&!s.brain&&!h.fixed&&want!=='so'&&!call[h.id]&&TOD.rain<.4&&(s.out-=1.5)<0&&t>6.5&&t<19.3){s.out=50+Math.random()*130;if(h.id==='baba'&&s.at==='kaam')return;const O=OUT[h.bt],n=O[Math.floor(Math.random()*O.length)],nn=n==='ghar'?'ghar_'+s.home:n;if(slot(nn,h)){budget--;s.trip=n;s.tl=26+Math.random()*30;goTo(s,nn);s.go&&(s.go.name=want+'~')}}}

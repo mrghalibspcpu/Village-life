@@ -14,7 +14,7 @@ let bad=0;for(const id of (process.env.C||'c1 c2 c3 c4 c5 c6 c7 c8').split(' '))
   if(s.sub&&!s.act){await e(()=>V.run(.9));await e(()=>{V.inp.tap=1;V.run(.15)});continue}
   if(s.act){await e(()=>{for(let i=0;i<20;i++){if(!V.P.act)break;V.inp.tap=1;V.inp.held=i%3<2;V.run(.35)}V.inp.held=false});await wait(700);if(same>(/namaz|sabaq/.test(s.ev)?55:14)&&same%8===0)await e(()=>V.endAct());continue}
   if(s.ev==='parinda'){const r=await e(()=>{const L=V.animals.filter(a=>a.bird||/hen|mor|batakh|rooster|murgh/.test(a.type));const seen=window.bs=window.bs||{};const a=L.find(a=>!seen[a.type]&&a.root.visible);if(!a)return'none';seen[a.type]=1;const p=a.root.position;const r=walk(()=>[p.x,p.z],90,1.6);return a.type+' '+r+' '+tapT()});console.log('    ',r,await press());await wait(900);continue}
-  const near=s.k==='jama'?.7:s.k==='find'?.4:1.25;const r=await e(n=>walk(()=>{const g=V.kaamGuide();return g&&g.q},40,n),near);if(/STUCK/.test(r)){console.log('    ',r,await e(()=>tapT()));if(!tp++)bad++}
+  const near=/haathi|oont|sawari/.test(s.ev)?2.5:s.k==='jama'?.7:s.k==='find'?.4:1.25;const r=await e(n=>walk(()=>{const g=V.kaamGuide();return g&&g.q},40,n),near);if(/STUCK/.test(r)){console.log('    ',r,await e(()=>tapT()));if(!tp++)bad++}
   if(/STUCK|nogoal/.test(r)&&tp>1){await e(()=>{const g=V.kaamGuide();if(g){V.P.p.x=g.q[0]+.8;V.P.p.z=g.q[1]+.5;V.run(.3)}})}
   if(r==='ok'||/STUCK/.test(r)){const t=await press();if(same%12===3)console.log('     pressed:',t,s.p.join());await wait(s.k==='do'?950:120);await e(()=>V.run(.3))}}}
 console.log('bad',bad,await e(()=>JSON.stringify([V.st.kaam.done,V.st.paise,Object.keys(V.st.mem)])))}

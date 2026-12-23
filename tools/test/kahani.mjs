@@ -1,4 +1,4 @@
-// plays the whole story and all jobs by teleporting next to each goal
+// plays the old story (b1..b7) and the ten old jobs by teleporting next to each goal
 export default async(g,snap)=>{const e=(f,a)=>g.evaluate(f,a);
 await e(()=>{V.begin();document.getElementById('help').style.display='none';V.run(3);
 window.tp=(x,z)=>{V.P.p.x=x;V.P.p.z=z};
@@ -6,11 +6,11 @@ window.go=(q,r=.9)=>{for(let k=0;k<12;k++){const a=k*.7,x=q[0]+Math.sin(a)*r,z=q
 window.K=()=>JSON.stringify([V.st.kaam.cur,V.st.kaam.i,V.st.kaam.n]);window.tap=()=>document.getElementById('act').innerText;});
 const press=async()=>{await e(()=>{const b=document.getElementById('act');b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:5}));b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:5}));V.run(.1)})};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-await e(()=>{V.run(8)});await wait(200);
+await e(()=>{V.beginKaam('b1');V.run(8)});await wait(200);
 const seen={};let last='',same=0;
 for(let i=0;i<420;i++){const s=await e(()=>{const k=V.st.kaam,s=k.cur&&V.KAAM[k.cur].st[k.i];return{g:Object.keys(k.got).length,c:k.cur,i:k.i,n:k.n,s,done:Object.keys(k.done),act:!!V.P.act,sub:!document.getElementById('sub').hidden,ch:V.choosing()}});
  const key=s.c+s.i+'/'+s.n+s.g;if(key!==last){console.log(key,s.s?s.s.k+' '+(s.s.who||s.s.ev||''):'',s.done.length);last=key;same=0}else if(++same>26){console.log('STUCK',key,await e(()=>JSON.stringify({near:V.people.filter(h=>Math.hypot(h.root.position.x-V.P.p.x,h.root.position.z-V.P.p.z)<2.3).map(h=>[h.id,h.pose,h.inn,h.root.visible,+(h.root.position.y-V.P.p.y).toFixed(2),!!h.fixed]),got:V.st.kaam.got,sub:document.getElementById('sub').innerText,ch:V.choosing(),p:[V.P.p.x,V.P.p.z],t:tap(),act:V.P.act&&V.P.act.lines})));await snap('stuck');if(process.env.SK!=='1')break;await e(()=>{const k=V.st.kaam;k.i++;k.n=0;if(k.i>=V.KAAM[k.cur].st.length){k.done[k.cur]=1;k.cur=null}});same=0}
- if(!s.c){await wait(700);await e(()=>{const c=document.getElementById('card');if(!c.hidden)c.click();V.run(.2)});await wait(800);const nx=await e(()=>{const k=V.st.kaam;if(k.cur)return 1;const id=Object.keys(V.KAAM).find(id=>!V.KAAM[id].s&&!k.done[id]);if(!id)return 0;if(!k.done.b7)return 2;V.beginKaam(id);return 1});if(!nx){console.log('ALL DONE',s.done.join(' '));break}continue}
+ if(!s.c){await wait(700);await e(()=>{const c=document.getElementById('card');if(!c.hidden)c.click();V.run(.2)});await wait(800);const nx=await e(()=>{const k=V.st.kaam;if(k.cur)return 1;const id='daak memna aynak roti2 pithu ghara murghi laddu daur chupan'.split(' ').find(id=>!k.done[id]);if(!id)return 0;if(!k.done.b7)return 2;V.beginKaam(id);return 1});if(!nx){console.log('ALL DONE',s.done.join(' '));break}continue}
 
  if(s.ch){await e(()=>V.closeChoose())}
  if(s.sub){await e(()=>V.run(1.5));await e(()=>{V.inp.tap=1;V.run(.1)});continue}

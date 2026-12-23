@@ -7,7 +7,7 @@ import {UI} from './text.js';
 import {$,tr,txt,show,say,st,save,journal,settings,panel,closePan,updUI} from './ui.js';
 import {initSound,updSound,suspend,fx,snd} from './sound.js';
 import {people} from './village.js';
-import {setupLife,buildNav,updLife,speak,onHit,who} from './life.js';
+import {setupLife,buildNav,updLife,speak,onHit,who,fillPL} from './life.js';
 import {talkTo,buildKaam,openKaam,enter,ev,kaam,begin as beginKaam,updKaam} from './kaam.js';
 import {buildLoose} from './naya.js';import * as PH from './phys.js';import {initPost,draw as paint,post,stopPost} from './post.js';
 import {KAAM} from "./kahani.js";
@@ -62,5 +62,5 @@ function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000;last=no
   // keep it smooth: drop or raise the render resolution to match the phone
   if(raw<.25){acc+=raw;n++}if(n>=40){const ms=acc/n*1000;acc=n=0;if(ms>27&&pr<=.72&&post.on)stopPost();else if(ms>21.5&&pr>.6){pr=Math.max(.6,pr*(ms>30?.82:.92));ren.setPixelRatio(pr);cool=4}else if(ms<17.4&&pr<PR()&&--cool<0){pr=Math.min(PR(),pr*1.05);ren.setPixelRatio(pr);cool=2}}}
 input();boot().catch(e=>{console.error(e.stack||e);const l=$('load');if(l)l.innerHTML='<b>'+String(e.message||e)+'</b>';window.ready=2});
-if(dbg)window.V={hideFar:()=>{for(let i=0;i<40;i++)hideFar(W.scene,cam,1,alive())},masjid,setPin,navAt,colAt:W.colAt,placedNear:(x,z)=>W.PLACED.filter(q=>Math.hypot(q.x-x,q.z-z)<4).map(q=>[q.n,+q.x.toFixed(1),+q.z.toFixed(1)]),kaamGuide,openNaksha,openKaam,openJhola,leave,stepNow,alag,bag,paisa,route,path,cshow,M:M,talk:talkTo,KAAM,people,who,PH,ev,kaam,enter,beginKaam,closeChoose,choosing,animals,P,inp,W,S,G,THREE,THINGS,WHERE,st,go,start,endAct,toys,spots,cam:()=>cam,ren:()=>ren,begin,setWho,journal,settings,mode:()=>mode,
+if(dbg)window.V={fillPL,hideFar:()=>{for(let i=0;i<40;i++)hideFar(W.scene,cam,1,alive())},masjid,setPin,navAt,colAt:W.colAt,placedNear:(x,z)=>W.PLACED.filter(q=>Math.hypot(q.x-x,q.z-z)<4).map(q=>[q.n,+q.x.toFixed(1),+q.z.toFixed(1)]),kaamGuide,openNaksha,openKaam,openJhola,leave,stepNow,alag,bag,paisa,route,path,cshow,M:M,talk:talkTo,KAAM,people,who,PH,ev,kaam,enter,beginKaam,closeChoose,choosing,animals,P,inp,W,S,G,THREE,THINGS,WHERE,st,go,start,endAct,toys,spots,cam:()=>cam,ren:()=>ren,begin,setWho,journal,settings,mode:()=>mode,
   run(sec,o={}){for(let i=0;i<sec*20;i++){Object.assign(inp,o);frame.draw=false;frame(.05)}},draw(){frame.draw=true;frame(.016);const i=ren.info.render;return[i.calls,i.triangles]},shot(p,q,h){if(h!=null)W.TOD.t=h;frame.draw=false;for(let i=0;i<3;i++)frame(.05);cam.position.set(...p);cam.lookAt(...q);V.hideFar();cam.updateMatrixWorld();W.updTrees(cam,1);W.updCrops(cam.position);updJagah(9,t,cam);G.uPl.value.copy(cam.position);ren.shadowMap.needsUpdate=true;updVillage(.05,t,cam,V3(...p));W.updSky(.01,V3((p[0]+q[0])/2,0,(p[2]+q[2])/2),ren);paint(ren,W.scene,cam);const i=ren.info.render;return[i.calls,i.triangles]}};
