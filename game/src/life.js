@@ -73,7 +73,7 @@ const OUT={baba:['nalka','hatti','karigar','masjid'],man:['nalka','hatti','karig
 const plan=(L,s,t)=>{let a=L.D[L.D.length-1][1];for(const [h,p] of L.D){if(t>=h+s)a=p}return a};
 // ---------------- people ----------------
 export function setupLife(){nav.path=path;places();const L=Object.fromEntries(LOG.map(l=>[l[0],l]));const used={};let n=0;
-  for(const h of people){if(h.lite){lite(h);continue}let id=h.id||h.say;if(!id||used[id])id='x'+(++n);used[id]=1;h.id=id;who[id]=h;const l=L[id],type=h.type||h.ty;const p=h.root.position;
+  for(const h of people){if(h.lite||h.nolife){if(!h.id||who[h.id])h.id='y'+(++n);lite(h);continue}let id=h.id||h.say;if(!id||used[id])id='x'+(++n);used[id]=1;h.id=id;who[id]=h;const l=L[id],type=h.type||h.ty;const p=h.root.position;
     let home=l?l[2]:null;if(!home){let b=1e9;for(const k of['g2','g3','g4','g5','jh','jh2']){const q=HOMES[k],d=Math.hypot(q.x-p.x,q.z-p.z)+R()*25;if(d<b){b=d;home=k}}}
     const role=l&&D[l[3]]?l[3]:{boy:'boy',girl:'girl',woman:'woman',dadi:'dadi',baba:'elder'}[h.bt]||'farmer';h.bv=VOICE[h.bt]||'man';h.pit=l?l[4]:.93+R()*.16;
     const s={h,home,role,D:D[role],off:(R()-.5)*.5,at:'kaam',go:null,wait:0,out:30+R()*90,st:h.stAt||(q=>()=>q)([p.x,p.z,h.root.rotation.y]),y:p.y,pose:h.pose,P:h.P,brain:h.brain,nl:h.noLook,ex:h.extra,sp:h.bt==='dadi'||h.bt==='baba'?.85:h.bt==='boy'||h.bt==='girl'?1.55:1.15,high:p.y>1.6,g0:-99,ro:-99};

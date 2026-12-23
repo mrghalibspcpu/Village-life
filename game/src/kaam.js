@@ -16,7 +16,7 @@ const K=()=>st.kaam||(st.kaam={done:{},cur:'c1',i:0,n:0,got:{},hs:{}});
 export const kaam={};let mv=[];// per-frame helpers of a running step
 const cur=()=>{const k=K();if(k.cur==='mdd'&&!KAAM.mdd&&st.mdd)KAAM.mdd=st.mdd;if(k.cur&&!KAAM[k.cur])k.cur=null;return k.cur?KAAM[k.cur].st[k.i]:null};export const stepNow=()=>cur();const LINES_OF=id=>NAYI_KAHANI.includes(id)?NAYI_KAHANI:STORY;
 const setS=(id)=>KAAM[id]&&KAAM[id].s;
-const nm=id=>TALK[id]?TALK[id][0]:['',''];
+const nm=id=>{if(TALK[id])return TALK[id][0];const h=who[id];return h&&TALK[h.say]?TALK[h.say][0]:['','']};
 // ---------------- running a job ----------------
 let load=null,tmp=[];// load: the thing being carried for a job; tmp: things placed in the world for the step
 function setLoad(s){dropLoad();if(!s||!(s.head||s.hold))return;const h=P.h;let o;if(s.head){o=headPot(h,s.head);h.carry='head'}else{o=inst(s.hold);if(s.hold==='thaal'){h.attach(o,'spine2',0,-.02,.36);h.carry='thaal'}else{h.attach(o,'hR',0,-.09,.03,1.2,0,0);o.scale.setScalar(1.2)}}load={o,s,h}}
