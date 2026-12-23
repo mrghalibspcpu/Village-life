@@ -8,7 +8,7 @@ import {who,sendTo,call,shout} from './life.js';
 import {$,tr,txt,show,say,note,memory,st,save,choose,setAct,closeChoose} from './ui.js';
 import {fx,azanPlay,azanStop} from './sound.js';
 import {TALK} from './text.js';
-import {ev} from './kaam.js';
+import {ev,stepNow} from './kaam.js';
 const PI=Math.PI,F=.362;
 // name, hour of the azan, end of its time, farz rakaat
 export const WAQT=[{n:['Fajr','فجر'],h:4.55,e:5.75,r:2},{n:['Zuhr','ظہر'],h:12.7,e:15.9,r:4},{n:['Asr','عصر'],h:16.1,e:18.7,r:4},{n:['Maghrib','مغرب'],h:19.15,e:20.4,r:3},{n:['Isha','عشاء'],h:20.7,e:28.4,r:4}];
@@ -78,10 +78,13 @@ function sabaq(q,ry){let used=[],n=0,ok=0;const im=who.imam,nm=TALK.imam[0];cons
 export function buildMasjid(){const m=HOMES.masjid,ry=m.ry+PI;
   const wq=mw(-6.45+.45,3.22);WHERE.wuzu=wq;const wz=mw(-6.45+.45,3.7);add(wz[0],wz[1],1.5,T.wuzu,()=>wuzu(wq,ry,.21),{ok:()=>!masjid.wuzu});add(9.2,8.1,1.0,T.wuzu,()=>wuzu([9.2,8.3],0,.05),{ok:()=>!masjid.wuzu});
   const pq=mw(0,SAF[1]+.02),dq=mw(0,1.2);WHERE.namaz=()=>P.h.bt==='woman'||P.h.bt==='girl'?ghar:masjid.wuzu?dq:wq;add(dq[0],dq[1],1.8,T.namaz,()=>P.h.bt==='woman'||P.h.bt==='girl'?say(null,[T.khaw]):pray(0,pq,ry),{y:F,ok:()=>waqtNow()>=0&&!dn.has(waqtNow()),lab:()=>J&&J.s?T.jamaat:T.namaz});
+  // no prayer due: sit and let the time pass until the next azan
+  add(dq[0],dq[1],1.8,['Azan ka intezar karein','اذان کا انتظار کریں'],()=>{const t=TOD.t<4.4?TOD.t+24:TOD.t,w=WAQT.find((x,i)=>x.h>t)||{h:WAQT[0].h+24},A=()=>{if(P.act)endAct()};let g=0;const to=(w.h-.01)%24;start({pos:()=>mw(1.1,1.6),y:F,ry,pose:'cross',P:{act:'tasbih'},dist:3.6,pit:.22,off(){masjid.skip=0},upd(dt){g+=dt;const d=(to-TOD.t+24)%24;if(d<.03||d>23||masjid.azan)return A();masjid.skip=1;TOD.t=(TOD.t+Math.min(d,dt*Math.min(1.3,g*.8)))%24}})},{y:F,ok:()=>!J&&!sab&&!masjid.azan&&!(waqtNow()>=0&&!dn.has(waqtNow()))});
   // a prayer mat in the courtyard at home, facing the same way
   const ghar=HOMES.home.w(-2.4,-1.0>0?0:.9);{const o=inst('jaenamaz',{cast:false});o.position.set(ghar[0],groundAt(ghar[0],ghar[1],.3)+.004,ghar[1]);o.rotation.y=-PI/2+PI;scene.add(o)}add(ghar[0],ghar[1],1.1,T.namaz,()=>pray(1,[ghar[0]+.3,ghar[1]],-PI/2),{ok:()=>waqtNow()>=0&&!dn.has(waqtNow()),y:groundAt(ghar[0],ghar[1],.3)});
   // lesson: the imam faces the children in the courtyard
-  const sq=mw(.0,3.95);WHERE.sabaq=mw(0,4.4);add(...mw(.4,4.2),1.7,T.sabaq,()=>sabaq(sq,ry),{y:F,ok:()=>sab===2});
+  const sq=mw(.0,3.95);WHERE.sabaq=mw(0,4.4);add(...mw(.4,4.2),1.7,T.sabaq,()=>sabaq(sq,ry),{y:F,when:()=>sab===2});
+  add(...mw(.4,4.2),1.7,['Sabaq ka intezar karein','سبق کا انتظار کریں'],()=>{start({pos:()=>mw(1.1,3.4),y:F,ry,pose:'cross',P:{act:'tasbih'},dist:3.6,pit:.22,upd(dt){const t=TOD.t,to=t<6.3||t>17.6?6.3:17,d=(to-t+24)%24;if(sab===2||lesson()&&(this.w=(this.w||0)+dt)>14)return endAct();masjid.skip=!lesson();if(!lesson())TOD.t=(t+Math.min(d,dt*1.2))%24},off(){masjid.skip=0}})},{y:F,when:()=>sab<2&&!J&&stepNow()&&stepNow().ev==='sabaq'});
   for(let i=0;i<6;i++){const o=inst('rehal',{cast:false}),p=mw(-1.75+(i%3)*1.75-(i>2?0:0),i>2?3.35:2.2);o.position.set(p[0],F,p[1]);o.rotation.y=m.ry;o.visible=false;scene.add(o);books.push(o)}
   // sweeping the courtyard
   const jh=mw(-3.2,4.1);WHERE.safai=jh;add(...jh,1.2,T.safai,()=>{let u=0;start({pos:()=>mw(-2.6,3.6),y:F,ry:m.ry+PI/2,pose:'bend',P:{act:'sweep'},dist:4,upd(dt){u+=dt;const a=u/9;const p=mw(-2.6+5.2*(a%1),3.7-1.1*Math.floor(a*2)%2);P.p.set(p[0],F,p[1]);if(Math.floor(u*1.1)!==this.k){this.k=Math.floor(u*1.1);fx('step',.9)}if(u>9){endAct();say(TALK.imam[0],[T.safho],()=>ev('safai'),who.imam)}}})},{y:F,ok:()=>!J&&!sab})}
@@ -91,7 +94,7 @@ function lessonUpd(dt){const im=who.imam;if(lesson()&&!J&&!az&&near()<55){if(!sa
   else if(sab&&(!P.act||J||az||!lesson()||near()>70)&&!(P.act&&P.act.pose==='cross'&&near()<6)){sab=0;books.forEach(b=>b.visible=false);for(const h of[...sab_.L,im]){if(!h)continue;h.held_=0;h.pose='idle';h.P={};h.life.at='rah';h.life.go=null;h.life.wait=1}}}
 const sab_={L:[]};let day=0;
 export function updMasjid(dt){const h=TOD.t;if(last<0)last=h;
-  if(h<last-12){dn.clear();masjid.wuzu=0}for(let i=0;i<5;i++)if(last<WAQT[i].h&&h>=WAQT[i].h&&h-last<.5)callAzan(i);last=h;
+  if(h<last-12){dn.clear();masjid.wuzu=0}if(!masjid.skip)for(let i=0;i<5;i++)if(last<WAQT[i].h&&h>=WAQT[i].h&&h-last<.5)callAzan(i);last=h;
   masjid.slow=damp(masjid.slow,az||J?.1:1,2,dt);
   if(az){az.t+=dt;let k=az.L.length-1;while(k>=0&&az.t<az.T[k])k--;if(k!==az.k&&k>=0){az.k=k;const l=az.L[k];strip(tr(T.azan).replace('{n}',tr(WAQT[az.i].n)),l[0],S.lang==='ur'?l[2]:l[1])}if(az.t>az.T[az.k]+7)show('azn',false);if(!J&&az.t>az.T[az.T.length-1]*.45&&near()<75)gather(az.i);if(az.t>az.T[az.T.length-1]+.6){masjid.azan=0;az=null;show('azn',false)}}
   if(J){J.t+=dt;if(!J.s){const n=J.L.filter(e=>e.ok).length;if(!az&&(n>=J.L.length||J.t>95)){for(const e of J.L)if(!e.ok){e.ok=1;const q=e.h;q.held_=1;q.life.go=null;q.root.position.set(e.q[0],F,e.q[1]);q.root.rotation.set(0,HOMES.masjid.ry+PI,0);q.free=true;q.speed=0}J.s=[...seq(WAQT[J.i].r),{p:'qada',s:6,l:L_.du,r:WAQT[J.i].r,dua:1}];J.k=0;J.u=0;J.L.forEach(e=>e.d=e.im?0:.15+Math.random()*.35)}}

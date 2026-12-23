@@ -9,19 +9,27 @@ import {tr} from './ui.js';
 import {fx,voice} from './sound.js';
 const PI=Math.PI,R=rng(77);
 export const who={};
-// ---------------- finding the way: A* on a 1 m grid ----------------
-const X0=-108,Z0=-110,NX=236,NZ=212;let grid=null;const cx=i=>X0+i+.5,cz=j=>Z0+j+.5;
-export function buildNav(){grid=new Uint8Array(NX*NZ);const p=V3();for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const x=cx(i),z=cz(j);let bad=0;const h=hgt(x,z);if(h<-.5&&Math.min(...BRIDGES.map(b=>Math.abs(x-b)))>1.6)bad=1;else{p.set(x,Math.max(h,groundAt(x,z,.3)),z);const y=p.y;if(y>.75)bad=1;else{collide(p,.3,1.1,0);if(Math.hypot(p.x-x,p.z-z)>.22)bad=1}}
+// ---------------- finding the way: A* on a half metre grid; 1 solid, 2 crops, 3 close to something solid ----------------
+const CS=.5,X0=-108,Z0=-110,NX=472,NZ=424;let grid=null,HH=null;const cx=i=>X0+(i+.5)*CS,cz=j=>Z0+(j+.5)*CS;
+export function buildNav(){grid=new Uint8Array(NX*NZ);HH=new Float32Array(NX*NZ);const p=V3();for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const x=cx(i),z=cz(j);let bad=0;const h=hgt(x,z);if(h<-.5&&Math.min(...BRIDGES.map(b=>Math.abs(x-b)))>1.45)bad=1;else{p.set(x,Math.max(h,groundAt(x,z,.3)),z);const y=HH[j*NX+i]=p.y;if(y>.75)bad=1;else{collide(p,.29,1.1,0);if(Math.hypot(p.x-x,p.z-z)>.07)bad=1}}
     if(!bad&&FIELDS.some(f=>x>f.x0-.6&&x<f.x1+.6&&z>f.z0-.6&&z<f.z1+.6)||!bad&&x>PLOW.x0&&x<PLOW.x1&&z>PLOW.z0&&z<PLOW.z1)bad=2; // through the crops only when there is no other way
-    grid[j*NX+i]=bad}}
-const cell=(x,z)=>[clamp(Math.floor(x-X0),0,NX-1),clamp(Math.floor(z-Z0),0,NZ-1)];
-function open(x,z){const [i,j]=cell(x,z);if(grid[j*NX+i]!==1)return[i,j];for(let r=1;r<6;r++){let b=null,bd=99;for(let a=-r;a<=r;a++)for(let c=-r;c<=r;c++){const q=i+a,s=j+c;if(q<0||s<0||q>=NX||s>=NZ||grid[s*NX+q]===1)continue;const d=Math.hypot(cx(q)-x,cz(s)-z);if(d<bd){bd=d;b=[q,s]}}if(b)return b}return[i,j]}
-const gs=new Float32Array(NX*NZ),from=new Int32Array(NX*NZ),stamp=new Int32Array(NX*NZ);let run=0;
-export function path(ax,az,bx,bz){const [si,sj]=open(ax,az),[ti,tj]=open(bx,bz),t=tj*NX+ti,s=sj*NX+si;run++;const hp=[],push=(k,f)=>{let i=hp.length;hp.push([f,k]);while(i){const p=(i-1)>>1;if(hp[p][0]<=f)break;hp[i]=hp[p];i=p}hp[i]=[f,k]},pop=()=>{const o=hp[0],l=hp.pop();if(hp.length){let i=0;for(;;){let c=i*2+1;if(c>=hp.length)break;if(c+1<hp.length&&hp[c+1][0]<hp[c][0])c++;if(hp[c][0]>=l[0])break;hp[i]=hp[c];i=c}hp[i]=l}return o[1]};
-  gs[s]=0;stamp[s]=run;from[s]=-1;push(s,0);let ok=false,n=0;while(hp.length&&n++<46000){const k=pop();if(k===t){ok=true;break}const i=k%NX,j=(k/NX)|0;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){if(!a&&!b)continue;const q=i+a,r=j+b;if(q<0||r<0||q>=NX||r>=NZ)continue;const m=r*NX+q;if(grid[m]===1||(a&&b&&(grid[j*NX+q]===1||grid[r*NX+i]===1)))continue;const g=gs[k]+(a&&b?1.414:1)*(grid[m]===2?5:1);if(stamp[m]!==run||g<gs[m]-1e-3){stamp[m]=run;gs[m]=g;from[m]=k;push(m,g+Math.hypot(q-ti,r-tj))}}}
+    grid[j*NX+i]=bad}
+  for(let j=1;j<NZ-1;j++)for(let i=1;i<NX-1;i++){const k=j*NX+i;if(!grid[k]&&(grid[k-1]===1||grid[k+1]===1||grid[k-NX]===1||grid[k+NX]===1))grid[k]=3}
+  // everything that cannot be reached from the chaupal is closed, so nobody is sent into a sealed corner
+  reach=new Uint8Array(NX*NZ);const [a,b]=cell(8,8),Q=[b*NX+a];reach[Q[0]]=1;while(Q.length){const k=Q.pop(),i=k%NX;for(const d of[-1,1,-NX,NX]){const m=k+d;if(m<0||m>=NX*NZ||d===-1&&!i||d===1&&i===NX-1||reach[m]||grid[m]===1||Math.abs(HH[m]-HH[k])>.43)continue;reach[m]=1;Q.push(m)}}}
+let reach=null;
+const cell=(x,z)=>[clamp(Math.floor((x-X0)/CS),0,NX-1),clamp(Math.floor((z-Z0)/CS),0,NZ-1)];
+function open(x,z){const [i,j]=cell(x,z);if(reach[j*NX+i])return[i,j];for(let r=1;r<13;r++){let b=null,bd=99;for(let a=-r;a<=r;a++)for(let c=-r;c<=r;c++){if(Math.max(Math.abs(a),Math.abs(c))!==r)continue;const q=i+a,s=j+c;if(q<0||s<0||q>=NX||s>=NZ||!reach[s*NX+q])continue;const d=Math.hypot(cx(q)-x,cz(s)-z);if(d<bd){bd=d;b=[q,s]}}if(b)return b}return[i,j]}
+const gs=new Float32Array(NX*NZ),from=new Int32Array(NX*NZ),stamp=new Int32Array(NX*NZ);let run=0,hn=0;const HF=new Float32Array(400000),HK=new Int32Array(400000),COST=[1,1,5,1.7];
+const push=(k,f)=>{if(hn>=HF.length)return;let i=hn++;while(i){const p=(i-1)>>1;if(HF[p]<=f)break;HF[i]=HF[p];HK[i]=HK[p];i=p}HF[i]=f;HK[i]=k},pop=()=>{const o=HK[0],f=HF[--hn],k=HK[hn];let i=0;for(;;){let c=i*2+1;if(c>=hn)break;if(c+1<hn&&HF[c+1]<HF[c])c++;if(HF[c]>=f)break;HF[i]=HF[c];HK[i]=HK[c];i=c}HF[i]=f;HK[i]=k;return o};
+const see=(a,b)=>{const d=Math.hypot(b[0]-a[0],b[1]-a[1]),m=Math.ceil(d/.2);let k0=-1;for(let i=1;i<m;i++){const x=(a[0]+(b[0]-a[0])*i/m-X0)/CS|0,z=(a[1]+(b[1]-a[1])*i/m-Z0)/CS|0,k=z*NX+x,g=grid[k];if(g===1||g===2||k0>=0&&k!==k0&&Math.abs(HH[k]-HH[k0])>.43)return false;k0=k}return true};
+export const straight=see;
+export function path(ax,az,bx,bz){const [si,sj]=open(ax,az),[ti,tj]=open(bx,bz),t=tj*NX+ti,s=sj*NX+si;run++;hn=0;
+  gs[s]=0;stamp[s]=run;from[s]=-1;push(s,0);let ok=false;while(hn){const k=pop();if(k===t){ok=true;break}const i=k%NX,j=(k/NX)|0,g0=gs[k];for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){if(!a&&!b)continue;const q=i+a,r=j+b;if(q<0||r<0||q>=NX||r>=NZ)continue;const m=r*NX+q;if(grid[m]===1||(a&&b&&(grid[j*NX+q]===1||grid[r*NX+i]===1)))continue;if(Math.abs(HH[m]-HH[k])>.43)continue;const g=g0+(a&&b?1.414:1)*COST[grid[m]];if(stamp[m]!==run||g<gs[m]-1e-3){stamp[m]=run;gs[m]=g;from[m]=k;const dx=Math.abs(q-ti),dz=Math.abs(r-tj);push(m,g+1.08*(Math.max(dx,dz)+.414*Math.min(dx,dz)))}}}
   if(!ok)return null;const P=[];for(let k=t;k>=0;k=from[k])P.push([cx(k%NX),cz((k/NX)|0)]);P.reverse();
   // pull the string tight
-  const see=(a,b)=>{const d=Math.hypot(b[0]-a[0],b[1]-a[1]),m=Math.ceil(d/.4);for(let i=1;i<m;i++){const [q,r]=cell(a[0]+(b[0]-a[0])*i/m,a[1]+(b[1]-a[1])*i/m);if(grid[r*NX+q])return false}return true};const O=[];let i=0;while(i<P.length-1){let j=Math.min(P.length-1,i+14);while(j>i+1&&!see(P[i],P[j]))j--;O.push(P[j]);i=j}O.push([bx,bz]);return O}
+  const O=[];let i=0;while(i<P.length-1){let j=Math.min(P.length-1,i+40);while(j>i+1&&!see(P[i],P[j]))j-=j-i>12?3:1;if(j<=i)j=i+1;O.push(P[j]);i=j}if(Math.hypot(P[P.length-1][0]-bx,P[P.length-1][1]-bz)<.8||!O.length)O.push([bx,bz]);return O}
+export const navAt=(x,z)=>{const [i,j]=cell(x,z);return[grid[j*NX+i],reach[j*NX+i]]};
 // ---------------- places people go to ----------------
 const PL={};const face=(x,z,tx,tz)=>Math.atan2(tx-x,tz-z);
 function places(){const w=(h,x,z)=>HOMES[h].w(x,z);const ring=(n,L,o={})=>PL[n]=L.map(q=>({x:q[0],z:q[1],ry:q[2],pose:q[3]||'idle',P:q[4]||{},y:q[5],free:null,...o}));

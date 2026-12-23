@@ -3,7 +3,7 @@
 import {THREE,V3,S,M,clamp} from './core.js';
 import {scene,ROADX,canalZ,BRIDGES,FIELDS,PLOW,PATHS,BEDS,PLACED,TREES,HOMES,PTS,groundAt} from './world.js';
 import {P,WHERE,setPin,guideNow} from './game.js';
-import {path} from './life.js';
+import {path,straight} from './life.js';
 import {animals,spots} from './village.js';
 import {kaamGuide} from './kaam.js';
 import {$,tr,el,head,panel,closePan,note} from './ui.js';
@@ -46,7 +46,7 @@ export function route(q,dt){rT-=dt;const x=P.p.x,z=P.p.z;const near=()=>{let b=0
   if(!rt||Math.hypot(rt.q[0]-q[0],rt.q[1]-q[1])>2.5&&rT<0||rT<-9||rt.off&&rT<0){rT=1.2;const p=path(x,z,q[0],q[1]);rt={q:[...q],p:[[x,z],...(p||[q])],off:0,bad:!p}}
   const [i,d]=near();rt.off=d>4;rt.i=i;let L=Math.hypot(rt.p[i+1][0]-x,rt.p[i+1][1]-z);for(let j=i+1;j<rt.p.length-1;j++)L+=Math.hypot(rt.p[j+1][0]-rt.p[j][0],rt.p[j+1][1]-rt.p[j][1]);
   // aim a few steps ahead along the line
-  let a=rt.p[i+1],r=Math.hypot(a[0]-x,a[1]-z);for(let j=i+1;r<1.6&&j<rt.p.length-1;j++){a=rt.p[j+1];r=Math.hypot(a[0]-x,a[1]-z)}return{x:a[0],z:a[1],len:L}}
+  let a=rt.p[i+1],r=Math.hypot(a[0]-x,a[1]-z);for(let j=i+1;r<1.6&&j<rt.p.length-1;j++){if(r>.3&&!straight([x,z],rt.p[j+1]))break;a=rt.p[j+1];r=Math.hypot(a[0]-x,a[1]-z)}return{x:a[0],z:a[1],len:L}}
 export const noRoute=()=>{rt=null};
 const m4=new THREE.Matrix4(),qt=new THREE.Quaternion(),up=V3(0,1,0),ps=V3(),sc=V3(1,1,1);let rx=0;
 export function updNaksha(dt,t,on){if(!mini)return;

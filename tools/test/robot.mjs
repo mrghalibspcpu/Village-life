@@ -1,0 +1,20 @@
+// a player who really walks: follows the route on the map with the joystick, presses the button, taps through talks.
+// env C="c1 c2 ..." chapters or jobs to play, T0 hour to start
+export default async(g,snap)=>{const e=(f,a)=>g.evaluate(f,a),wait=ms=>new Promise(r=>setTimeout(r,ms));
+await e(()=>{V.begin();document.getElementById('help').style.display='none';V.run(2);window.tapT=()=>document.getElementById('act').hidden?'':document.getElementById('act').innerText;
+ window.walk=(q,sec,r)=>{const P=V.P;let L=[P.p.x,P.p.z],still=0,t=0;const ox=P.p.x,oz=P.p.z;for(;t<sec;t+=.2){const g=typeof q==='function'?q():q;if(!g){V.run(.6,{jx:0,jy:0});return'nogoal'};if(Math.hypot(g[0]-P.p.x,g[1]-P.p.z)<r){V.run(.1,{jx:0,jy:0});return'ok'}if(P.act||V.choosing()||!document.getElementById('sub').hidden&&0)break;const n=V.route(g,.2),w=Math.atan2(n.x-P.p.x,n.z-P.p.z)-(P.yaw+Math.PI);V.run(.2,{jx:-Math.sin(w),jy:-Math.cos(w)});if(Math.hypot(P.p.x-L[0],P.p.z-L[1])<.12){still+=.2;if(still>2.5){const at=[+P.p.x.toFixed(1),+P.p.z.toFixed(1)];V.run(.1,{jx:0,jy:0});return'STUCK '+at+' -> '+g.map(v=>+v.toFixed(1))}}else still=0;L=[P.p.x,P.p.z]}V.run(.1,{jx:0,jy:0});return'far'}});
+const press=()=>e(()=>{const b=document.getElementById('act');if(b.hidden)return'';const t=b.innerText;for(const k of['pointerdown','pointerup'])b.dispatchEvent(new PointerEvent(k,{bubbles:true,pointerId:5}));V.run(.1);return t});
+if(process.env.T0)await e(h=>{V.W.TOD.t=h},+process.env.T0);
+let bad=0;for(const id of (process.env.C||'c1 c2 c3 c4 c5 c6 c7 c8').split(' ')){console.log('=====',id);await e(id=>{if(V.st.kaam.cur!==id)V.beginKaam(id);V.run(.5)},id);await wait(300);let last='',same=0,t0=Date.now(),tp=0;
+ for(let i=0;i<900;i++){const s=await e(id=>{const k=V.st.kaam;if(k.done[id])return{fin:1};const s=k.cur&&V.KAAM[k.cur]&&V.KAAM[k.cur].st[k.i],q=V.kaamGuide();return{c:k.cur,key:k.cur+k.i+'/'+k.n+Object.keys(k.got).length+JSON.stringify(V.st.jhola),k:s&&s.k,ev:s&&s.ev,who:s&&s.who,q:q&&q.q,l:q&&q.l,act:!!V.P.act,sub:!document.getElementById('sub').hidden,ch:V.choosing(),h:V.W.TOD.t.toFixed(1),p:[+V.P.p.x.toFixed(1),+V.P.p.z.toFixed(1)]}},id);
+  if(s.fin){console.log('  DONE',id,((Date.now()-t0)/1000).toFixed(0)+'s');break}
+  if(s.key!==last){console.log(' ',s.h,s.key,s.k||'',s.ev||s.who||'',s.l||'');last=s.key;same=0;tp=0}else if(++same>70){console.log('  !!! NO PROGRESS',JSON.stringify(s),await e(()=>tapT()+' | '+document.getElementById('sub').innerText));await snap('bad'+id);bad++;await e(()=>{V.endAct();V.leave()});break}
+  if(!s.c){await wait(400);await e(()=>{const c=document.getElementById('card');if(!c.hidden)c.click();V.run(.2)});continue}
+  if(s.ch){await e(()=>{const b=document.querySelector('#ch button');b.click();V.run(.2)});await wait(60);continue}
+  if(s.sub&&!s.act){await e(()=>V.run(.9));await e(()=>{V.inp.tap=1;V.run(.15)});continue}
+  if(s.act){await e(()=>{for(let i=0;i<20;i++){if(!V.P.act)break;V.inp.tap=1;V.inp.held=i%3<2;V.run(.35)}V.inp.held=false});await wait(700);if(same>(/namaz|sabaq/.test(s.ev)?55:14)&&same%8===0)await e(()=>V.endAct());continue}
+  if(s.ev==='parinda'){const r=await e(()=>{const L=V.animals.filter(a=>a.bird||/hen|mor|batakh|rooster|murgh/.test(a.type));const seen=window.bs=window.bs||{};const a=L.find(a=>!seen[a.type]&&a.root.visible);if(!a)return'none';seen[a.type]=1;const p=a.root.position;const r=walk(()=>[p.x,p.z],90,1.6);return a.type+' '+r+' '+tapT()});console.log('    ',r,await press());await wait(900);continue}
+  const near=s.k==='jama'?.7:s.k==='find'?.4:1.25;const r=await e(n=>walk(()=>{const g=V.kaamGuide();return g&&g.q},40,n),near);if(/STUCK/.test(r)){console.log('    ',r,await e(()=>tapT()));if(!tp++)bad++}
+  if(/STUCK|nogoal/.test(r)&&tp>1){await e(()=>{const g=V.kaamGuide();if(g){V.P.p.x=g.q[0]+.8;V.P.p.z=g.q[1]+.5;V.run(.3)}})}
+  if(r==='ok'||/STUCK/.test(r)){const t=await press();if(same%12===3)console.log('     pressed:',t,s.p.join());await wait(s.k==='do'?950:120);await e(()=>V.run(.3))}}}
+console.log('bad',bad,await e(()=>JSON.stringify([V.st.kaam.done,V.st.paise,Object.keys(V.st.mem)])))}

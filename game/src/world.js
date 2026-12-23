@@ -85,6 +85,7 @@ export function collide(p,r,h=1.1,self=null,solid=true){ // push p out of walls
       if(d>1e-4){lx=qx+ex/d*r;lz=qz+ez/d*r}else{const o=[lx-b[0],b[3]-lx,lz-b[2],b[5]-lz],k=o.indexOf(Math.min(...o));if(k===0)lx=b[0]-r;else if(k===1)lx=b[3]+r;else if(k===2)lz=b[2]-r;else lz=b[5]+r}m=true}
     if(m){p.x=c.x+lx*c.c+lz*c.s;p.z=c.z-lx*c.s+lz*c.c}}
   for(const L of self===0?[still.get(Math.floor(p.x/8)*1000+Math.floor(p.z/8))||NONE]:[still.get(Math.floor(p.x/8)*1000+Math.floor(p.z/8))||NONE,blockers])for(const b of L){if(b===self||b.r<=0)continue;const dx=p.x-b.x,dz=p.z-b.z,R=b.r+r;if(dx>R||dx<-R||dz>R||dz<-R)continue;const d=Math.hypot(dx,dz);if(d<R&&d>1e-4&&Math.abs(p.y-(b.y||0))<1.6){p.x=b.x+dx/d*R;p.z=b.z+dz/d*R}}}
+export const colAt=(x,z,R)=>[...near(x,z)].map(c=>['box',c.x,c.z,c.b.length]).concat([...(still.get(Math.floor(x/8)*1000+Math.floor(z/8))||NONE),...blockers].filter(b=>Math.hypot(b.x-x,b.z-z)<b.r+R).map(b=>['c',b.x,b.z,b.r]));
 export function rayHit(o,d,L){ // camera obstruction
   let t=L;for(let s=.4;s<L;s+=.22){const x=o.x+d.x*s,y=o.y+d.y*s,z=o.z+d.z*s;if(y<hgt(x,z)+.18)return s;if(y<3.4)for(const b of BIG){if(Math.hypot(x-b.x,z-b.z)<b.r+.25)return Math.max(.35,s-.3)}for(const c of near(x,z)){const dx=x-c.x,dz=z-c.z,lx=dx*c.c-dz*c.s,lz=dx*c.s+dz*c.c;for(const b of c.b)if(lx>b[0]-.12&&lx<b[3]+.12&&lz>b[2]-.12&&lz<b[5]+.12&&y>c.y+b[1]-.05&&y<c.y+b[4]+.12&&b[4]-b[1]>.5)return Math.max(.35,s-.3)}}return t}
 // ---- placement
