@@ -97,7 +97,7 @@ export function mkMats(){
 }
 export function lmMat(model,kind){const k='lm:'+kind+':'+model;if(mats[k])return mats[k];
   const m=new THREE.MeshLambertMaterial({map:tex[kind],color:kind==='brick'?new THREE.Color(.80,.98,1.02):0xffffff,...(S.Q.normal&&tex[kind+'_n']?{normalMap:tex[kind+'_n'],normalScale:new THREE.Vector2(1.1,1.1)}:{})});
-  return mats[k]=patch(m,'lm',{vsPre:'attribute vec2 uv1;varying vec2 vL;',vs:'vL=uv1;',fsPre:'varying vec2 vL;uniform sampler2D tL;',fs:'diffuseColor.rgb*=texture2D(tL,vec2(vL.x,vL.y)).rgb*1.12;'+(S.q!=='low'?GRAIN:'')+WET},{tL:{value:tex['lm_'+model]}})}
+  return mats[k]=patch(m,'lm',{vsPre:'attribute vec2 uv1;varying vec2 vL;',vs:'vL=uv1;',fsPre:'varying vec2 vL;uniform sampler2D tL;',fs:(kind==='lime'?'{vec3 l_=texture2D(tL,vec2(vL.x,vL.y)).rgb*1.12;diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.333))),vec3(.80,.78,.73),.62)*mix(vec3(.62,.60,.58),vec3(1.),l_);}':'diffuseColor.rgb*=texture2D(tL,vec2(vL.x,vL.y)).rgb*1.12;')+(S.q!=='low'?GRAIN:'')+WET},{tL:{value:tex['lm_'+model]}})}
 // ---- mesh from model parts (dynamic objects)
 export function inst(name,{cast=true,recv=true,skip=[]}={}){const g=new THREE.Group();const m=M[name];if(!m)throw Error('model '+name);
   for(const geo of m.geos){const k=geo.userData.mat;if(skip.includes(k))continue;const q=new THREE.Mesh(geo,k.startsWith('lm:')?lmMat(name,k.slice(3)):mats[k]);if(!q.material)throw Error('mat '+k);q.castShadow=cast&&k!=='motif'&&k!=='glow'&&k!=='ember';q.receiveShadow=recv;g.add(q)}

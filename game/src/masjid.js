@@ -4,7 +4,7 @@ import {scene,HOMES,TOD,groundAt} from './world.js';
 import {people,spots,toys} from './village.js';
 import {SAF} from './jagah.js';
 import {P,add,start,endAct,WHERE} from './game.js';
-import {who,sendTo,call,shout} from './life.js';
+import {who,sendTo,call,shout,hush} from './life.js';
 import {$,tr,txt,show,say,note,memory,st,save,choose,setAct,closeChoose} from './ui.js';
 import {fx,azanPlay,azanStop} from './sound.js';
 import {TALK} from './text.js';
@@ -38,7 +38,7 @@ const dn=new Set();// prayers done today
 // ---- the player prays
 function pray(home,q,ry){const w=waqtNow();if(w<0){const t=TOD.t<4.4?TOD.t+24:TOD.t,n=WAQT.find(x=>x.h>t)||WAQT[0];return say(null,[T.nahi.map((s,i)=>s.replace('{n}',n.n[i]))])}const W=WAQT[w];if(dn.has(w))return say(null,[T.parhli.map((s,i)=>s.replace('{n}',W.n[i]))]);if(!masjid.wuzu){return say(null,[T.pehle])}
   const jam=!home&&J&&J.s&&J.L.length?J:null;let L=null,k=0,u=0,miss=0,md=0,cu=null;if(jam){const c=jam.s[jam.k];miss=c.r-(['takbeer','qiyam','ruku'].includes(c.p)?1:0);md=1}else L=seq(W.r);
-  start({pos:()=>q,y:home?undefined:F,ry,pose:'takbeer',P:{},dist:home?3.4:4.6,pit:.16,yaw:ry+PI+.35,on(){P.h.look=null},off(){show('azn',false)},upd(dt){const h=P.h;h.noLook=true;h.look=null;u+=dt;let s;if(md===1){if(!J||J!==jam||!J.s||J.s[J.k].sl||J.s[J.k].dua){if(miss>0){md=2;L=seq(miss,W.r-miss+1).slice(1);k=0;u=0}else{md=2;L=seq(1).slice(-2);k=0;u=0}return}s=u<1.6?{p:'takbeer',l:L_.tk,r:J.s[J.k].r}:J.s[J.k]}else{s=L[k];if(!s)return fin();if(u>s.s){u=0;k++;s=L[k];if(!s)return fin()}}
+  start({pos:()=>q,y:home?undefined:F,ry,pose:'takbeer',P:{},dist:home?3.4:4.6,pit:.16,yaw:ry+PI+.35,on(){P.h.look=null;masjid.pr=1},off(){masjid.pr=0;show('azn',false)},upd(dt){const h=P.h;h.noLook=true;h.look=null;u+=dt;let s;if(md===1){if(!J||J!==jam||!J.s||J.s[J.k].sl||J.s[J.k].dua){if(miss>0){md=2;L=seq(miss,W.r-miss+1).slice(1);k=0;u=0}else{md=2;L=seq(1).slice(-2);k=0;u=0}return}s=u<1.6?{p:'takbeer',l:L_.tk,r:J.s[J.k].r}:J.s[J.k]}else{s=L[k];if(!s)return fin();if(u>s.s){u=0;k++;s=L[k];if(!s)return fin()}}
      if(s!==cu){cu=s;h.fast=false;apply(h,s);strip(tr(T.rakat).replace('{k}',s.r).replace('{n}',W.r)+' · '+tr(W.n),S.lang==='ur'?s.l[1]:s.l[0],'')}}});
   const fin=()=>{dn.add(w);endAct();fx('ghanti');note(T.qabool,null,2.6);memory('namaz');ev('namaz');st.namaz=(st.namaz||0)+1;save()}}
 const strip=(a,b,c)=>{const e=$('azn');e.innerHTML='';const x=document.createElement('small'),y=document.createElement('b');x.textContent=a;y.textContent=b;if(/[\u0600-\u06ff]/.test(b))y.className='ur';e.append(x,y);if(c){const z=document.createElement('span');z.textContent=c;if(S.lang==='ur')z.className='ur';e.append(z)}show('azn',true)};
@@ -95,8 +95,8 @@ function lessonUpd(dt){const im=who.imam;if(lesson()&&!J&&!az&&near()<55){if(!sa
 const sab_={L:[]};let day=0;
 export function updMasjid(dt){const h=TOD.t;if(last<0)last=h;
   if(h<last-12){dn.clear();masjid.wuzu=0}if(!masjid.skip)for(let i=0;i<5;i++)if(last<WAQT[i].h&&h>=WAQT[i].h&&h-last<.5)callAzan(i);last=h;
-  masjid.slow=damp(masjid.slow,az||J?.1:1,2,dt);
-  if(az){az.t+=dt;let k=az.L.length-1;while(k>=0&&az.t<az.T[k])k--;if(k!==az.k&&k>=0){az.k=k;const l=az.L[k];strip(tr(T.azan).replace('{n}',tr(WAQT[az.i].n)),l[0],S.lang==='ur'?l[2]:l[1])}if(az.t>az.T[az.k]+7)show('azn',false);if(!J&&az.t>az.T[az.T.length-1]*.45&&near()<75)gather(az.i);if(az.t>az.T[az.T.length-1]+.6){masjid.azan=0;az=null;show('azn',false)}}
+  hush.on=!!(az||J);if(!hush.x){const m=mw(0,1);hush.x=m[0];hush.z=m[1]}masjid.slow=damp(masjid.slow,az||J?.1:1,2,dt);
+  if(az){az.t+=dt;let k=az.L.length-1;while(k>=0&&az.t<az.T[k])k--;if(k!==az.k&&k>=0){az.k=k;if(!masjid.pr){const l=az.L[k];strip(tr(T.azan).replace('{n}',tr(WAQT[az.i].n)),l[0],S.lang==='ur'?l[2]:l[1])}}if(az.t>az.T[az.k]+7&&!masjid.pr)show('azn',false);if(!J&&az.t>az.T[az.T.length-1]*.45&&near()<75)gather(az.i);if(az.t>az.T[az.T.length-1]+.6){masjid.azan=0;az=null;if(!masjid.pr)show('azn',false)}}
   if(J){J.t+=dt;if(!J.s){const n=J.L.filter(e=>e.ok).length;if(!az&&(n>=J.L.length||J.t>95)){for(const e of J.L)if(!e.ok){e.ok=1;const q=e.h;q.held_=1;q.life.go=null;q.root.position.set(e.q[0],F,e.q[1]);q.root.rotation.set(0,HOMES.masjid.ry+PI,0);q.free=true;q.speed=0}J.s=[...seq(WAQT[J.i].r),{p:'qada',s:6,l:L_.du,r:WAQT[J.i].r,dua:1}];J.k=0;J.u=0;J.L.forEach(e=>e.d=e.im?0:.15+Math.random()*.35)}}
     else{J.u+=dt;const s=J.s[J.k];for(const e of J.L)if(J.u>e.d&&e.c!==s){e.c=s;apply(e.h,s)}if(J.u>s.s){J.u=0;if(++J.k>=J.s.length)release()}}if(J&&near()>90&&J.t>20)release()}
   lessonUpd(dt)}

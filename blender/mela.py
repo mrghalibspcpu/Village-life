@@ -93,7 +93,7 @@ for i in range(N*2):
     a0=i*PI/N;a1=a0+PI/N*.97;c=(.62+.12*(i%3)/2,.46+.10*((i*7)%3)/2,.32);q=grid(np.array([[pl(a,RI-.45*(1-y/TY)**2,y) for a in(a0,a1)] for y in np.linspace(.0,TY+.35,7)]));k=grid(np.array([[pl(a,RI+.07,y) for a in(a0,a1)] for y in(0,TY+.35)]))
     if (normals(q)*q.V*[1,0,1]).sum()>0:q.F=q.F[:,::-1]
     if (normals(k)*k.V*[1,0,1]).sum()<0:k.F=k.F[:,::-1]
-    m.add('wood',q,c,uvs=.8);m.add('wood',k,np.array(c)*.8,uvs=.8)
+    m.add('wood',q,c,uvs=.8);m.add('plaster',k,[(.16,.42,.52),(.86,.60,.16),(.70,.16,.14),(.88,.84,.74)][i//4%4],uvs=.8)
 m.add('cloth',ring(RI-.02,.05,56,5,TY+.35),RED);m.add('cloth',ring(RI-.03,.045,56,5,2.6),WHT)
 for i in range(N):
     a0=i*2*PI/N;a1=a0+2*PI/N;d=grid(np.array([[pl(a,r,TY) for a in(a0,a1)] for r in(RI+.05,5.2)]));
@@ -153,7 +153,7 @@ for i in range(22): a=i*2*PI/22;m.add('ember',lathe([(0,-.04),(.06,.03),(.03,.14
 m=model('stool_c');m.add('wood',lathe([(.36,0),(.24,.45),(.30,.47),(.30,.52),(0,.53)],12),RED);m.add('wood',ring(.29,.025,16,5,.12),YEL);m.coll(-.3,0,-.3,.3,.52,.3)
 # ---------------- mela gate
 m=model('mela_gate')
-for x in(-2.7,2.7): m.add('wood',box(x-.32,0,-.32,x+.32,4.0,.32),RED,uvs=1);m.add('wood',box(x-.38,0,-.38,x+.38,.4,.38),YEL,uvs=1);m.add('wood',box(x-.38,3.6,-.38,x+.38,4.05,.38),YEL,uvs=1);m.coll(x-.36,0,-.36,x+.36,4,.36);m.add('metal',lathe([(.3,4.05),(.36,4.3),(.2,4.6),(.04,4.75),(0,5.0)],12,(x,0,0)),BRASS)
+for x in(-2.7,2.7): m.add('plaster',box(x-.32,0,-.32,x+.32,4.0,.32),(.72,.10,.08),uvs=1);[m.add('plaster',box(x-.335,y,-.335,x+.335,y+.16,.335),c,uvs=1) for y,c in((.9,(.88,.84,.74)),(1.5,(.12,.46,.44)),(2.1,(.88,.84,.74)),(2.7,(.12,.46,.44)),(3.2,(.88,.84,.74)))];m.add('wood',box(x-.38,0,-.38,x+.38,.4,.38),YEL,uvs=1);m.add('wood',box(x-.38,3.6,-.38,x+.38,4.05,.38),YEL,uvs=1);m.coll(x-.36,0,-.36,x+.36,4,.36);m.add('metal',lathe([(.3,4.05),(.36,4.3),(.2,4.6),(.04,4.75),(0,5.0)],12,(x,0,0)),BRASS)
 m.add('wood',box(-2.4,3.05,-.14,2.4,4.15,.14),(.10,.34,.24),uvs=1);G=np.linspace(-2.4,2.4,25)
 m.add('wood',sheet(np.array([[(x,3.05-.0*x,.12) for x in G],[(x,2.98-.55*(abs(x)/2.4)**2-.05*abs(np.sin(x*6)),.12) for x in G]])),YEL)
 bulbs(m,[(x,4.25,.12) for x in np.linspace(-2.3,2.3,15)]+[(x,y,.36) for x in(-2.7,2.7) for y in np.arange(.7,3.6,.5)],r=.06)

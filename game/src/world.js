@@ -97,7 +97,8 @@ const PI=Math.PI;
 export const LAMPS=[];
 const TREES=[];
 export const tree=(k,x,z,s=1,r=Math.random()*6)=>{TREES.push({k,x,z,s,r,y:hgt(x,z)-.05});occr.push([x,z,k==='bohar'?3.4:1.7*s,k==='bohar'?.5:.4]);if(k!=='kela')blockers.push({x,z,r:k==='bohar'?1.25:.26*s,y:0})};
-export const lamp=(x,y,z)=>LAMPS.push(V3(x,y,z));
+const PTD=11;
+export const lamp=(x,y,z,k)=>{const v=V3(x,y,z);v.k=k;LAMPS.push(v)};
 export const PTS={};
 export function layout(more){
   const R=rng(7);
@@ -259,5 +260,5 @@ export function updSky(dt,center,ren){
   const mv=new THREE.Matrix4().lookAt(sun.position,sun.target.position,V3(0,1,0)),inv=mv.clone().transpose(),q=sp.clone().applyMatrix4(inv);q.x=Math.round(q.x/tx)*tx;q.y=Math.round(q.y/tx)*tx;q.applyMatrix4(mv);sun.position.copy(q).addScaledVector(sunDir,60);sun.target.position.copy(q);
   if(S.water){const u=S.water.uniforms;u.uSkyT.value.copy(c[3]);u.uSkyH.value.copy(c[4]);u.uFog.value.copy(c[4]);u.uFogD.value=scene.fog.density}
   // nearest lamp light
-  let bd=1e9,bl=null;for(const l of LAMPS){const d=l.distanceToSquared(center);if(d<bd){bd=d;bl=l}}if(bl){pt.position.copy(bl);pt.intensity=G.uNight.value*9*(1+.06*Math.sin(G.uTime.value*13))*ss(400,120,bd)}
+  let bd=1e9,bl=null;for(const l of LAMPS){const d=l.distanceToSquared(center);if(d<bd){bd=d;bl=l}}if(bl){pt.position.copy(bl);pt.distance=bl.k?20:PTD;pt.intensity=G.uNight.value*9*(bl.k||1)*(1+.06*Math.sin(G.uTime.value*13))*ss(400,120,bd)}
   return night}
