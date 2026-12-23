@@ -1,1 +1,1 @@
-{"name":"village-life","version":"1.0.3","private":true,"type":"module","scripts":{"build":"esbuild src/main.js --bundle --minify --format=iife --target=chrome70 --outfile=www/game.js"},"dependencies":{"three":"0.170.0","cannon-es":"0.20.0"},"devDependencies":{"esbuild":"^0.24.0"}}
+{"name":"village-life","version":"1.0.4","private":true,"type":"module","scripts":{"build":"esbuild src/main.js --bundle --minify --format=iife --target=chrome70 --outfile=www/game.js"},"dependencies":{"three":"0.170.0","cannon-es":"0.20.0"},"devDependencies":{"esbuild":"^0.24.0"}}

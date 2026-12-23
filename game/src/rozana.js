@@ -1,5 +1,5 @@
 // something new every real day: three small wishes, a saying, old things lying about, a kitchen bed that grows by the clock, and the season outside your own window
-import {THREE,S,inst,clamp,rng} from './core.js';
+import {THREE,S,inst,clamp,rng,tex} from './core.js';
 import {scene,HOMES,groundAt,hgt,TOD} from './world.js';
 import {P,add,start,endAct,WHERE} from './game.js';
 import {$,tr,say,note,el,head,st,save,xp,hooks,bigCard,level,darja,need,choose} from './ui.js';
@@ -41,13 +41,13 @@ const BEEJ=['tamatar','baingan','gobi','gajar','mirch','kaddu','palak','bhindi']
 const upg=q=>{const n=Date.now();if(q.w>q.l){q.g+=Math.min(n,q.w)-q.l}q.l=n;return q};
 const grown=q=>clamp(q.g/(26*GH),0,1);
 function kyari(){const h=HOMES.home;ky=st.ky||(st.ky=[]);const g=new THREE.BoxGeometry(1.25,.2,1.25,8,1,8),p=g.attributes.position;for(let i=0;i<p.count;i++)if(p.getY(i)>0){const x=p.getX(i),z=p.getZ(i);p.setY(i,.06+.05*Math.cos(x*17)-(Math.max(Math.abs(x),Math.abs(z))>.6?.09:0));}g.computeVertexNormals();
-  const c=[-29.6,24.6];for(let i=0;i<6;i++){const x=c[0]+(i%2)*1.75,z=c[1]+Math.floor(i/2)*1.75,m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:'#6b4a30'}));m.receiveShadow=true;m.position.set(x,hgt(x,z)+.03,z);scene.add(m);PITS.push({x,z,i,m,o:null,s:0})}
+  const c=[-29.6,24.6];for(let i=0;i<6;i++){const x=c[0]+(i%2)*1.75,z=c[1]+Math.floor(i/2)*1.75,m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:'#6b4a30',map:tex.soil||null}));m.receiveShadow=true;m.position.set(x,hgt(x,z)+.03,z);scene.add(m);PITS.push({x,z,i,m,o:null,s:0})}
   WHERE.kyari=[c[0]+.9,c[1]+2.6];const pit=()=>{let b=null,d=1.15;for(const q of PITS){const e=D2(q.x,q.z);if(e<d){d=e;b=q}}return b};
   const kaam=(o,on)=>{const q=pit();let u=0;start({pos:()=>[P.p.x,P.p.z],ry:Math.atan2(q.x-P.p.x,q.z-P.p.z),pose:o?'bend':'squat',P:o?{}:{act:'dana'},noex:1,on(){if(o)hold(P.h,'R',o,(w,h)=>w.rotation.set(1.1,h.root.rotation.y,0,'YXZ'))},off(){if(o)drop(P.h,o)},upd(dt){u+=dt;if(u>.8&&!this.b){this.b=1;fx(o?'paani':'pluck')}if(u>2.1){endAct();on(q)}}})};
   add(0,0,0,T.beej,()=>{const q=pit(),s=ky[q.i];if(!s)return choose(T.kaunsa,BEEJ.map(k=>[fill(['{x} (2)','{x} (2)'],{x:MAAL[k]}),()=>{if(kiraya(2))kaam(null,q=>{ky[q.i]={k,g:0,l:Date.now(),w:Date.now()+3*GH};save();dress(q);note(fill(T.lag,{x:MAAL[k]}),null,4.5)})}]));
     upg(s);if(grown(s)>=1)return kaam(null,q=>{if(bag.put(s.k,4)){ky[q.i]=null;save();dress(q);xp(15);fx('cheer');hooks.ev('fasal')}});
     if(s.w-Date.now()>3*GH)return note(fill(T.geela,{n:Math.ceil((s.w-Date.now())/GH)-3}),null,3);kaam(inst('lota'),q=>{s.w=Date.now()+12*GH;save();dress(q);hooks.ev('pani')})},{at:()=>{const q=pit();return q&&P.p.y<1.5?[P.p.x+.3,P.p.z]:null},lab:()=>{const q=pit(),s=q&&ky[q.i];return!s?T.beej:grown(s)>=1?fill(T.kaat,{x:MAAL[s.k]}):T.pani}});PITS.forEach(dress)}
-function dress(q){const s=ky[q.i];if(q.o){scene.remove(q.o);q.o=null}q.m.material.color.set(s&&s.w>Date.now()?'#4a3020':'#7a5a3c');if(!s)return;upg(s);const g=grown(s),o=q.o=new THREE.Group();for(const [x,z] of[[-.3,-.3],[.3,-.28],[-.28,.3],[.3,.32]]){const p=inst('s_'+s.k);p.position.set(x,.05,z);p.rotation.y=x*9+z*4;p.scale.setScalar((.16+.84*g)*(s.k==='kaddu'?.5:.8));o.add(p)}o.position.set(q.x,hgt(q.x,q.z)+.04,q.z);scene.add(o)}
+function dress(q){const s=ky[q.i];if(q.o){scene.remove(q.o);q.o=null}q.m.material.color.set(s&&s.w>Date.now()?'#8a6f5c':'#e0c4a6');if(!s)return;upg(s);const g=grown(s),o=q.o=new THREE.Group();for(const [x,z] of[[-.3,-.3],[.3,-.28],[-.28,.3],[.3,.32]]){const p=inst('s_'+s.k);p.position.set(x,.05,z);p.rotation.y=x*9+z*4;p.scale.setScalar((.16+.84*g)*(s.k==='kaddu'?.5:.8));o.add(p)}o.position.set(q.x,hgt(q.x,q.z)+.04,q.z);scene.add(o)}
 let sl=0,built=0,hint=0;
 export function updRoz(dt,t){if(!built){built=1;today();lay();kyari()}
   if((sl-=dt)<0){sl=60;PITS.forEach(dress);if(D&&D.d!==day())today()}

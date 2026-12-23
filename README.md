@@ -1,6 +1,6 @@
 # Vil Age (وِل ایج)
 
-1960s ke Punjab ka aik gaon, Android ke liye. Version 1.0.3, tayyar APK: [`release/VilAge-1.0.3.apk`](release/VilAge-1.0.3.apk) (Android 7+, internet ki zaroorat nahi).
+1960s ke Punjab ka aik gaon, Android ke liye. Version 1.0.4, tayyar APK: [`release/VilAge-1.0.4.apk`](release/VilAge-1.0.4.apk) (Android 7+, internet ki zaroorat nahi).
 
 ## Design prompt
 
@@ -10,7 +10,16 @@
 
 > **1.0.3 "Aakhri mela":** Naher paar mela laga hai: bara jhoola, chakkar, kashti, circus, maut ka kuwan, putli tamasha aur khanon ke thele. Magar mele walon ko lagta hai ke yeh un ka aakhri mela hai. Aap gaon ko dobara jorte hain, aur baad mein phir baagh, sabzi ke khet aur masjid ki zindagi mein lout aate hain.
 
-## 1.0.3 mein kya hai
+## 1.0.4 mein kya naya hai
+
+- **Khel:** bachon ka maidan aur nau khel, record ke saath: rassi, stapu, lattu, ghulel, kabaddi, baraf pani, rassa kashi, pithu garam, bori daur
+- **Asli kaam:** kuwen se pani khud kheenchein aur matka sar par ghar le jayein, doodh ki dhaar, kabootar, janwaron ki sawari, charpai par baithna ya letna
+- **Mela kahani se khulta hai:** pehle "Dada ka sandook" ke 7 baab, phir mela lagta hai
+- **Aaj ke teen kaam:** har roz naye kaam, chhupi cheezein, mandi ka bhaao, aur ghar ki kyariyan jin mein sabzi asli waqt se ugti hai
+- **Awazein:** 379 naye jumle bolte hain, har shakhs apni umar aur jins ki awaz mein
+- **Grafics:** naye gandum, sarson, sheesham aur aam ke patte, door tak darakhton ke jhund
+
+## 1.0.3 mein kya tha
 
 - **Mela:** jhoola, chakkar, kashti, haathi aur oont ki sawari, circus (sher, haathi, bandar, bhaaloo, rassi, joker), maut ka kuwan, putli tamasha, khanon ke thele, ghubaray. Raat 11 se subah 6:30 tak band
 - **Phal baagh:** 31 phal, **sabzi ka khet:** 30 sabziyan. Torein, khayein, paani dein, mandi mein bechein ya khareedein
