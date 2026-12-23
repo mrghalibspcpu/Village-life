@@ -5,14 +5,14 @@ import {people,animals,spots,toys,hold,drop,handPos,headPot,an} from './village.
 import {P,inp,THINGS,WHERE,add,start,endAct,setSit,LK,setWho} from './game.js';
 import {T,KAAM,STORY,NOMORE,EPI} from './kahani.js';
 import {UI,ACT,MEM,TALK,QISSA,LINES} from './text.js';
-import {$,tr,txt,show,say,note,meter,meterPos,setAct,memory,onMem,st,save,fade,panel,head,el,choose,closeChoose,bigCard} from './ui.js';
+import {$,tr,txt,show,say,note,meter,meterPos,setAct,memory,onMem,st,save,fade,panel,head,el,choose,closeChoose,bigCard,hooks,xp} from './ui.js';
 import {who,shout,bol,react,setFollow,hurry,sendTo,call,speak} from './life.js';
 import {NAYI_KAHANI,KHATM,T3} from './kahani3.js';import {naya,GUP,BAAT,PAHELI,HAAN,NAH,MADAD} from './guftagu.js';import {MAAL} from './mal.js';import {PLANTS,shutNow} from './jagah.js';import {bag,paisa} from './jhola.js';
 import * as PH from './phys.js';
 import {fruit} from './naya.js';
 import {fx} from './sound.js';
 const PI=Math.PI,D2=(x,z)=>Math.hypot(P.p.x-x,P.p.z-z);
-const K=()=>st.kaam||(st.kaam={done:{},cur:'c1',i:0,n:0,got:{},hs:{}});
+const K=()=>st.kaam||(st.kaam={done:{},cur:null,i:0,n:0,got:{},hs:{}});
 export const kaam={};let mv=[];// per-frame helpers of a running step
 const cur=()=>{const k=K();if(k.cur==='mdd'&&!KAAM.mdd&&st.mdd)KAAM.mdd=st.mdd;if(k.cur&&!KAAM[k.cur])k.cur=null;return k.cur?KAAM[k.cur].st[k.i]:null};export const stepNow=()=>cur();const LINES_OF=id=>NAYI_KAHANI.includes(id)?NAYI_KAHANI:STORY;
 const setS=(id)=>KAAM[id]&&KAAM[id].s;
@@ -26,14 +26,14 @@ const temp=(o,x,z,y)=>{o.position.set(x,y??groundAt(x,z,.6),z);scene.add(o);tmp.
 export function enter(){clear();for(const k in call)delete call[k];const s=cur();if(!s)return dropLoad();setLoad(s);if(s.k==='find'){const o=temp(inst(s.item),s.at[0],s.at[1]);o.scale.setScalar(s.s||1.5);mv.push((dt,t)=>{o.rotation.y=t;o.position.y=groundAt(...s.at,.6)+.12+Math.sin(t*2)*.05;if(!o.got&&!P.act&&D2(...s.at)<.9){o.got=1;note(T.mili);fx('memory');next()}})}
   if(s.k==='do'&&SET[s.ev])SET[s.ev](s);}
 function next(){const k=K();if(!k.cur)return;k.i++;k.n=0;k.got={};const M_=KAAM[k.cur];if(k.i>=M_.st.length){done(k.cur)}else{save();setTimeout(enter,0)}}
-function done(id){const k=K();k.done[id]=1;k.cur=null;k.i=0;k.n=0;k.got={};clear();dropLoad();const J=KAAM[id];const LL=LINES_OF(id),nx=J.s?LL[LL.indexOf(id)+1]:null,pay=J.in??15,pv=k.prev;if(!J.s)k.prev=null;if(id==='mdd'){delete k.done.mdd;k.madad=(k.madad||0)+1;st.mdd=null}if(pay)paisa(pay);save();bigCard(tr(T.pura)+(pay?'  ·  '+tr(T3.inaam).replace('{n}',pay):''),J.t,id==='b7'?EPI:id==='c8'?KHATM:J.d,()=>{if(id==='mdd')delete KAAM.mdd;if(K().cur)return;if(nx){if(!K().done[nx])begin(nx)}else if(J.s)note(T.khatam,null,4);else if(pv&&!K().done[pv])begin(pv)})}
+function done(id){const k=K();k.done[id]=1;k.cur=null;k.i=0;k.n=0;k.got={};clear();dropLoad();const J=KAAM[id];const LL=LINES_OF(id),nx=J.s?LL[LL.indexOf(id)+1]:null,pay=J.in??15,pv=k.prev;if(!J.s)k.prev=null;if(id==='mdd'){delete k.done.mdd;k.madad=(k.madad||0)+1;st.mdd=null}if(pay)paisa(pay);xp(J.s?60:35);save();bigCard(tr(T.pura)+(pay?'  ·  '+tr(T3.inaam).replace('{n}',pay):''),J.t,id==='b7'?EPI:id==='c8'?KHATM:J.d,()=>{if(id==='mdd')delete KAAM.mdd;if(K().cur)return;if(nx){if(!K().done[nx])note(T3.agla||T.khatam,null,4)}else if(J.s)note(T.khatam,null,4);else if(pv&&!K().done[pv])begin(pv)})}
 /** put the job down; a story chapter or a job can be taken up again at the same step */
 export function leave(){const k=K();if(!k.cur)return;if(P.act)endAct();const id=k.cur;(k.hs=k.hs||{})[id]={i:k.i,n:k.n,got:k.got};if(id==='mdd'){delete k.hs.mdd;st.mdd=null;delete KAAM.mdd}k.cur=null;k.prev=null;k.i=0;k.n=0;k.got={};kaam.pt=null;clear();dropLoad();txt('ktm','');save();note(T3.chhora,null,3)}
 export function begin(id){const k=K();k.hs=k.hs||{};if(k.hold){k.hs[k.hold.id]=k.hold;k.hold=null}if(k.cur&&k.cur!==id&&KAAM[k.cur]){if(k.cur!=='mdd')k.hs[k.cur]={i:k.i,n:k.n,got:k.got};if(KAAM[k.cur].s)k.prev=k.cur}if(KAAM[id].s)k.prev=null;kaam.pt=null;txt('ktm','');const h_=k.hs[id];delete k.hs[id];if(h_&&h_.i<KAAM[id].st.length){Object.assign(k,{cur:id,i:h_.i,n:h_.n||0,got:h_.got||{}})}else Object.assign(k,{cur:id,i:0,n:0,got:{}});save();fx('ui');note(KAAM[id].t,null,2.4);enter()}
 const unlocked=id=>{const k=K(),A=LINES_OF(id),i=A.indexOf(id);return i<=0||k.done[A[i-1]]};
 /** something happened in the world */
 let pend=0;
-export function ev(name){const s=cur();if(pend||!s||s.k!=='do'||s.ev!==name)return;const k=K();k.n++;if(s.n>1)note(T.mile,{n:k.n});save();if(k.n>=(s.n||1)){pend=1;setTimeout(()=>{pend=0;if(cur()===s)next()},name==='luddi'?600:900)}}
+export function ev(name){if(hooks.ev)hooks.ev(name);const s=cur();if(pend||!s||s.k!=='do'||s.ev!==name)return;const k=K();k.n++;if(s.n>1)note(T.mile,{n:k.n});save();if(k.n>=(s.n||1)){pend=1;setTimeout(()=>{pend=0;if(cur()===s)next()},name==='luddi'?600:900)}}
 onMem(ev);
 /** player speaks to a person: story lines come first */
 export function talkTo(h){const s=cur(),k=K();h.life&&(h.life.g0=1e9);setTimeout(()=>{if(h.life)h.life.g0=-99},90000);react(h,'talk',5);
@@ -122,7 +122,7 @@ export function buildKaam(){WHERE.memna=MEMNA;WHERE.pithu=PITHU;WHERE.murghi=()=
   // mela
   add(54.2,-4.7,1.1,ACT.choori,()=>{fx('choori');say(nm('choori'),L('choori'),mem('mela'),who.choori)});WHERE.mela=[53,-4.5];
   add(51.8,-4.6,1.1,ACT.phirki,()=>{if(P.h.phirki){drop(P.h,P.h.phirki);P.h.phirki=null;return}const o=new THREE.Group(),w=new THREE.Group();const s=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.5,5).translate(0,.2,0),new THREE.MeshLambertMaterial({color:'#8a5a34'}));['#d3232f','#f2b632','#1f7a4d','#d8508a'].forEach((c,i)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array([0,0,.02,.15,.02,.02,.09,.12,.05]),3));g.computeVertexNormals();const q=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:c,side:THREE.DoubleSide}));q.rotation.z=i*PI/2;w.add(q)});w.position.set(0,.44,.02);o.add(s,w);hold(P.h,'R',o,(q,h)=>{q.rotation.set(.25,h.root.rotation.y,0,'YXZ');w.rotation.z-=.02+h.speed*.12});P.h.phirki=o;fx('pluck');say(nm('khilona'),L('phirki'),mem('mela'),who.khilona)});
-  const cq=spots.chandol;WHERE.chandol=cq;add(...cq,1.9,ACT.chandol,()=>{const g=toys.chandol;let up=0;start({free:1,pose:'sit',P:{h:0,hang:1,tuck:.05},dist:5.4,lines:'chandol',on(){g.ride=P.h},off(){g.ride=null;P.h.root.rotation.set(0,P.ry,0);P.p.set(cq[0]-.6,groundAt(cq[0]-.6,cq[1]+.5,.4),cq[1]+.5)},upd(dt){P.p.copy(P.h.root.position);P.ry=g.rotation.y;up+=dt;if(up>8)memory('chandol')}})});
+  const cq=spots.chandol;if(cq){WHERE.chandol=cq;add(...cq,1.9,ACT.chandol,()=>{const g=toys.chandol;let up=0;start({free:1,pose:'sit',P:{h:0,hang:1,tuck:.05},dist:5.4,lines:'chandol',on(){g.ride=P.h},off(){g.ride=null;P.h.root.rotation.set(0,P.ry,0);P.p.set(cq[0]-.6,groundAt(cq[0]-.6,cq[1]+.5,.4),cq[1]+.5)},upd(dt){P.p.copy(P.h.root.position);P.ry=g.rotation.y;up+=dt;if(up>8)memory('chandol')}})})}
   // tonga
   WHERE.tonga=()=>[toys.tonga.position.x,toys.tonga.position.z];add(0,0,2.5,ACT.tonga,()=>{const g=toys.tonga;let d=0;start({free:1,pose:'sit',P:{h:1.12,tuck:.02,hang:1},dist:5.5,lines:'tonga',on(){toys.tride=true},off(){toys.tride=false;const r=g.rotation.y;P.p.set(g.position.x-Math.cos(r)*1.5,0,g.position.z+Math.sin(r)*1.5);P.p.y=groundAt(P.p.x,P.p.z,.9)},upd(dt){const r=g.rotation.y,x=.28,z=.34;P.p.set(g.position.x+x*Math.cos(r)+z*Math.sin(r),g.position.y,g.position.z-x*Math.sin(r)+z*Math.cos(r));setSit(r);d+=toys.tv()*dt;if(d>45)memory('tonga')}})},{at:()=>{const p=toys.tonga.position;return[p.x,p.z]}});
   // gramophone

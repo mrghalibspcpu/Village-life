@@ -4,7 +4,7 @@ let rt,qa,qb,sc,cam,mesh,mB,mL,mC,w=0,h=0;export const post={on:false};
 const VS='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}';
 export function initPost(ren){if(S.q==='low'||!ren.capabilities.isWebGL2)return;const o={minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,generateMipmaps:false};
   // the scene is written exactly as it would be on screen (tone mapped, display colours), so every material stays the same
-  rt=new THREE.WebGLRenderTarget(4,4,{...o,samples:S.q==='high'?4:2});rt.isXRRenderTarget=true;rt.texture.colorSpace=THREE.SRGBColorSpace;rt.texture.internalFormat='RGBA8';
+  rt=new THREE.WebGLRenderTarget(4,4,{...o,samples:S.q==='med'?2:4});rt.isXRRenderTarget=true;rt.texture.colorSpace=THREE.SRGBColorSpace;rt.texture.internalFormat='RGBA8';
   qa=new THREE.WebGLRenderTarget(4,4,{...o,depthBuffer:false});qb=qa.clone();
   const M=(u,f)=>new THREE.ShaderMaterial({uniforms:u,vertexShader:VS,fragmentShader:f,depthTest:false,depthWrite:false,toneMapped:false});
   mB=M({t:{value:rt.texture},p:{value:new THREE.Vector2()}},'varying vec2 v;uniform sampler2D t;uniform vec2 p;void main(){vec3 c=(texture2D(t,v+p*vec2(-1.,-1.)).rgb+texture2D(t,v+p*vec2(1.,-1.)).rgb+texture2D(t,v+p*vec2(-1.,1.)).rgb+texture2D(t,v+p).rgb)*.25;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(.70,1.,l),smoothstep(.62,.95,dot(c,vec3(.3,.55,.15))));}');

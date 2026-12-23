@@ -6,7 +6,7 @@ import {P,WHERE,setPin,guideNow} from './game.js';
 import {path,straight} from './life.js';
 import {animals,spots} from './village.js';
 import {kaamGuide} from './kaam.js';
-import {$,tr,el,head,panel,closePan,note} from './ui.js';
+import {$,tr,el,head,panel,closePan,note,st} from './ui.js';
 import {fx} from './sound.js';
 const X0=-140,Z0=-128,W=300,H=250,K=4,PI=Math.PI,A=s=>s.split('|');
 let base=null,mini=null,mc=null;const N3={naksha:A('Naksha|نقشہ'),jao:A('Rasta banayein|راستہ بنائیں'),band:A('Rasta band|راستہ بند'),pin:A('Nishan|نشان'),aap:A('Aap|آپ'),kaam:A('Kaam|کام'),aagaye:A('Pahunch gaye|پہنچ گئے'),chhu:A('Jagah chunein, ya naqshe par haath rakhein|جگہ چنیں، یا نقشے پر ہاتھ رکھیں')};
@@ -14,10 +14,10 @@ const px=x=>(x-X0)*K,pz=z=>(z-Z0)*K;
 // [label, icon kind, where]
 let JAGAH=[];
 function places(){const h=(n,x=0,z=4)=>HOMES[n].w(x,z);JAGAH=[[A('Ghar|گھر'),'ghar',h('home')],[A('Bohar ki chaupal|بوہڑ کی چوپال'),'per',[3.4,3.4]],[A('Masjid|مسجد'),'masjid',h('masjid',0,5.6)],[A('Kuwan|کنواں'),'pani',WHERE.kuwan],[A('Hatti|ہٹی'),'hatti',h('hatti',0,3)],[A('Haveli|حویلی'),'ghar',h('haveli',0,6)],[A('School|سکول'),'kitab',[-9,-12.6]],[A('Lohar|لوہار'),'kaam',WHERE.lohar],[A('Kumhar|کمہار'),'kaam',WHERE.chaak],[A('Trinjan|ترنجن'),'per',[-10,11]],
- [A('Bara mela|بڑا میلہ'),'mela',[79,3.6]],[A('Bara jhoola|بڑا جھولا'),'mela',[82,-6]],[A('Circus|سرکس'),'mela',[106,-11.4]],[A('Maut ka kuwan|موت کا کنواں'),'mela',[86.4,-20.2]],[A('Sabzi mandi|سبزی منڈی'),'hatti',spots.s_mandi],[A('Purana mela|پرانا میلہ'),'mela',[53,-3]],
+ ...(st.mela?[[A('Bara mela|بڑا میلہ'),'mela',[79,3.6]],[A('Bara jhoola|بڑا جھولا'),'mela',[82,-6]],[A('Circus|سرکس'),'mela',[106,-11.4]],[A('Maut ka kuwan|موت کا کنواں'),'mela',[86.4,-20.2]],[A('Chandol jhoola|چنڈول جھولا'),'mela',[55.4,3.4]]]:[]),[A('Sabzi mandi|سبزی منڈی'),'hatti',spots.s_mandi],[A('Choori aur khilonay|چوڑی اور کھلونے'),'hatti',[53,-3]],[A('Bachon ka maidan|بچوں کا میدان'),'khel',[24,50]],[A('Kabootar khana|کبوتر خانہ'),'per',HOMES.g3.w(3.4,4.6)],
  [A('Phalon ka baagh|پھلوں کا باغ'),'per',[90,-61]],[A('Aamon ka baagh|آموں کا باغ'),'per',[34,-61]],[A('Sabziyon ka khet|سبزیوں کا کھیت'),'khet',[-81.8,30.6]],[A('Gandum ka khet|گندم کا کھیت'),'khet',WHERE.katai],[A('Rahat|رہٹ'),'pani',[-38,46]],[A('Naher ka pul|نہر کا پل'),'pani',[ROADX,-37.6]],[A('Maweshi ka baara|مویشی کا باڑہ'),'khet',[-57,-32]]].filter(a=>a[2]&&typeof a[2]!=='function')}
-const ICON={ghar:'M3 11l9-8 9 8v10h-6v-6H9v6H3z',per:'M12 2a7 7 0 0 1 3 13v7H9v-7a7 7 0 0 1 3-13z',masjid:'M12 2c1 3 6 4 6 9H6c0-5 5-6 6-9zM5 12h14v9h-5v-4a2 2 0 0 0-4 0v4H5zM2 7h2v14H2zM20 7h2v14h-2z',pani:'M12 2c4 6 7 9 7 13a7 7 0 0 1-14 0c0-4 3-7 7-13z',hatti:'M3 4h18l1 6h-2v11H4V10H2zM8 13v5h8v-5z',kitab:'M12 5c-3-2-6-2-10-1v15c4-1 7-1 10 1 3-2 6-2 10-1V4c-4-1-7-1-10 1z',kaam:'M4 4h10v5h-3v12H7V9H4zM16 4h3v5h-3z',mela:'M12 1l2 3-2 2zM12 5l10 8h-2v8h-5v-5H9v5H4v-8H2z',khet:'M11 22V11C6 11 4 8 4 4c4 0 7 2 8 5 1-3 4-5 8-5 0 4-2 7-7 7v11z'};
-const COL={ghar:'#a33222',per:'#3f6f34',masjid:'#1f6b5a',pani:'#1f5d8a',hatti:'#9a5a10',kitab:'#5b3f8a',kaam:'#5a3a28',mela:'#c2306a',khet:'#7a7a1c'};
+const ICON={ghar:'M3 11l9-8 9 8v10h-6v-6H9v6H3z',per:'M12 2a7 7 0 0 1 3 13v7H9v-7a7 7 0 0 1 3-13z',masjid:'M12 2c1 3 6 4 6 9H6c0-5 5-6 6-9zM5 12h14v9h-5v-4a2 2 0 0 0-4 0v4H5zM2 7h2v14H2zM20 7h2v14h-2z',pani:'M12 2c4 6 7 9 7 13a7 7 0 0 1-14 0c0-4 3-7 7-13z',hatti:'M3 4h18l1 6h-2v11H4V10H2zM8 13v5h8v-5z',kitab:'M12 5c-3-2-6-2-10-1v15c4-1 7-1 10 1 3-2 6-2 10-1V4c-4-1-7-1-10 1z',kaam:'M4 4h10v5h-3v12H7V9H4zM16 4h3v5h-3z',khel:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM5 9c4 1 10 1 14 0v3c-4 1.500-10 1.500-14 0z',mela:'M12 1l2 3-2 2zM12 5l10 8h-2v8h-5v-5H9v5H4v-8H2z',khet:'M11 22V11C6 11 4 8 4 4c4 0 7 2 8 5 1-3 4-5 8-5 0 4-2 7-7 7v11z'};
+const COL={ghar:'#a33222',per:'#3f6f34',masjid:'#1f6b5a',pani:'#1f5d8a',hatti:'#9a5a10',kitab:'#5b3f8a',kaam:'#5a3a28',mela:'#c2306a',khel:'#d0661a',khet:'#7a7a1c'};
 export function buildNaksha(){places();const c=base=document.createElement('canvas');c.width=W*K;c.height=H*K;const g=c.getContext('2d');g.fillStyle='#b9bf7d';g.fillRect(0,0,c.width,c.height);
   let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<2600;i++){g.fillStyle=R()<.5?'rgba(120,140,60,.16)':'rgba(238,228,180,.16)';g.beginPath();g.ellipse(R()*c.width,R()*c.height,6+R()*26,4+R()*14,R()*3,0,7);g.fill()}
   const rect=(x0,x1,z0,z1,f)=>{g.fillStyle=f;g.fillRect(px(x0),pz(z0),(x1-x0)*K,(z1-z0)*K)};
@@ -35,10 +35,8 @@ export function buildNaksha(){places();const c=base=document.createElement('canv
   for(const q of PLACED){if(!RO[q.n]&&!BX[q.n])continue;const b=new THREE.Box3();for(const e of M[q.n].geos){if(!e.boundingBox)e.computeBoundingBox();b.union(e.boundingBox)}g.save();g.translate(px(q.x),pz(q.z));g.rotate(-q.ry);const k=K*(q.s||1);
     if(RO[q.n]){const r=Math.min(b.max.x-b.min.x,b.max.z-b.min.z)/2*k;g.fillStyle='rgba(40,24,8,.3)';g.beginPath();g.arc(4,4,r,0,7);g.fill();g.fillStyle=RO[q.n];g.beginPath();g.arc(0,0,r,0,7);g.fill();g.strokeStyle='#4a2412';g.lineWidth=2;g.stroke();if(q.n==='circus')for(let i=0;i<8;i++){g.fillStyle='#fff1d8';g.beginPath();g.moveTo(0,0);g.arc(0,0,r-2,i*PI/4,i*PI/4+PI/8);g.fill()}}
     else{const C=M[q.n].col,mud=/ghar|jhonpri|chappar|deewar/.test(q.n);g.fillStyle='rgba(40,24,8,.26)';g.fillRect(b.min.x*k+4,b.min.z*k+4,(b.max.x-b.min.x)*k,(b.max.z-b.min.z)*k);if(/ghar|haveli|masjid/.test(q.n)){g.fillStyle=mud?'#d9b184':'#d7c3a4';g.fillRect(b.min.x*k,b.min.z*k,(b.max.x-b.min.x)*k,(b.max.z-b.min.z)*k)}else{g.fillStyle=q.n==='deewar'?'#a9764a':/jhonpri|chappar|chhappar/.test(q.n)?'#c39a4c':'#b9563a';g.fillRect(b.min.x*k,b.min.z*k,(b.max.x-b.min.x)*k,(b.max.z-b.min.z)*k)}if(C&&/ghar|haveli|masjid/.test(q.n)){g.fillStyle=q.n==='masjid'?'#1f6b5a':'#7d4326';for(const w of C)if(w[4]-w[1]>.8)g.fillRect(w[0]*k,w[2]*k,Math.max(1.5,(w[3]-w[0])*k),Math.max(1.5,(w[5]-w[2])*k))}}g.restore()}
-  mini=$('mm');const D=Math.min(2,devicePixelRatio||1);mini.width=mini.height=Math.round(124*D);mc=mini.getContext('2d');mc.D=D;mini.onclick=()=>{fx('ui');openNaksha()};
-  // little arrows on the ground along the next stretch of the route
-  const sh=new THREE.Shape();sh.moveTo(0,.34);sh.lineTo(.27,-.02);sh.lineTo(.27,-.24);sh.lineTo(0,.10);sh.lineTo(-.27,-.24);sh.lineTo(-.27,-.02);const ge=new THREE.ShapeGeometry(sh);ge.rotateX(PI/2);arrows=new THREE.InstancedMesh(ge,new THREE.MeshBasicMaterial({color:0xffc53a,transparent:true,opacity:.78,depthWrite:false,side:THREE.DoubleSide,fog:false,polygonOffset:true,polygonOffsetFactor:-2}),NA);arrows.frustumCulled=false;arrows.visible=false;scene.add(arrows)}
-const NA=12;let arrows=null;
+  mini=$('mm');const D=Math.min(2,devicePixelRatio||1);mini.width=mini.height=Math.round(124*D);mc=mini.getContext('2d');mc.D=D;mini.onclick=()=>{fx('ui');openNaksha()};}
+
 // ---------------- the route
 let rt=null,rT=0;
 /** next point to walk to and the true walking distance; q: goal */
@@ -48,9 +46,8 @@ export function route(q,dt){rT-=dt;const x=P.p.x,z=P.p.z;const near=()=>{let b=0
   // aim a few steps ahead along the line
   let a=rt.p[i+1],r=Math.hypot(a[0]-x,a[1]-z);for(let j=i+1;r<1.6&&j<rt.p.length-1;j++){if(r>.3&&!straight([x,z],rt.p[j+1]))break;a=rt.p[j+1];r=Math.hypot(a[0]-x,a[1]-z)}return{x:a[0],z:a[1],len:L}}
 export const noRoute=()=>{rt=null};
-const m4=new THREE.Matrix4(),qt=new THREE.Quaternion(),up=V3(0,1,0),ps=V3(),sc=V3(1,1,1);let rx=0;
-export function updNaksha(dt,t,on){if(!mini)return;
-  arrows.visible=!!(rt&&on&&!P.act&&P.p.y<2.5);if(arrows.visible){let n=0,s=1.4+(t*1.1)%1.25,acc=0,i=rt.i||0,a=[P.p.x,P.p.z];while(n<NA&&i<rt.p.length-1){const b=rt.p[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]);while(n<NA&&s<acc+l&&l>.01){const f=(s-acc)/l,X=a[0]+(b[0]-a[0])*f,Z=a[1]+(b[1]-a[1])*f;ps.set(X,groundAt(X,Z,P.p.y+.35)+.045,Z);qt.setFromAxisAngle(up,Math.atan2(b[0]-a[0],b[1]-a[1]));const k=clamp((s-1.1)/1.2)*clamp((NA*1.25+1.6-s)/3);sc.setScalar(.35+.65*k);m4.compose(ps,qt,sc);arrows.setMatrixAt(n++,m4);s+=1.25}acc+=l;a=b;i++}arrows.count=n;arrows.instanceMatrix.needsUpdate=true}
+let rx=0;
+export function updNaksha(dt,t,on){if(!mini||mini.hidden)return;
   if((rx-=dt)>0)return;rx=.07;const g=mc,D=g.D,s=mini.width,c=s/2,z=1.75*D;g.save();g.clearRect(0,0,s,s);g.beginPath();g.arc(c,c,c-1,0,7);g.clip();g.fillStyle='#b9bf7d';g.fillRect(0,0,s,s);g.translate(c,c*1.18);g.rotate(P.yaw);const k=z/K;g.save();g.scale(k,k);const r=c*1.5/k,X=px(P.p.x),Y=pz(P.p.z);g.drawImage(base,X-r,Y-r,2*r,2*r,-r,-r,2*r,2*r);g.restore();
   const at=(x,y)=>[(x-P.p.x)*z,(y-P.p.z)*z];if(rt&&on){line(g,at,4*D);}
   const gd=on&&rt?rt.q:null;for(const j of JAGAH){const [x,y]=at(...j[2]);if(Math.hypot(x,y)<c*1.3)dot(g,x,y,j[1],7.5*D,-P.yaw)}

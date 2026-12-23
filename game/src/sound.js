@@ -1,12 +1,15 @@
 // all sound is synthesised here: birds, water, wheels, flute, dholak
 import {clamp,lerp,ss,S} from './core.js';
-let C,master,rev,amb,mus,nz;const R=Math.random;
+let C,master,rev,amb,mus,nz,vb;const V={vol:1,bol:1,fx:1,mus:1,azan:1};
+/** the sliders of the settings page */
+export function volumes(o){for(const k in V)if(o[k]!=null)V[k]=+o[k];if(C){master.gain.setTargetAtTime(S.sound?.9*V.vol:0,C.currentTime,.1);amb.gain.value=V.fx;vb.gain.value=V.bol}}
+const R=Math.random;
 export const snd={ok:false};
-export function initSound(){if(C){C.resume();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;C=new A();master=C.createGain();const cmp=C.createDynamicsCompressor();cmp.threshold.value=-16;cmp.ratio.value=5;master.connect(cmp);cmp.connect(C.destination);master.gain.value=S.sound?.9:0;
+export function initSound(){if(C){C.resume();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;C=new A();master=C.createGain();const cmp=C.createDynamicsCompressor();cmp.threshold.value=-16;cmp.ratio.value=5;master.connect(cmp);cmp.connect(C.destination);master.gain.value=S.sound?.9*V.vol:0;vb=C.createGain();vb.gain.value=V.bol;vb.connect(master);
   const L=C.sampleRate*2,b=C.createBuffer(1,L,C.sampleRate),d=b.getChannelData(0);for(let i=0;i<L;i++)d[i]=R()*2-1;nz=b;const ir=C.createBuffer(2,C.sampleRate*2.4,C.sampleRate);for(let c=0;c<2;c++){const q=ir.getChannelData(c);for(let i=0;i<q.length;i++)q[i]=(R()*2-1)*Math.pow(1-i/q.length,3.2)}const cv=C.createConvolver();cv.buffer=ir;rev=C.createGain();rev.gain.value=.5;rev.connect(cv);cv.connect(master);
-  amb=C.createGain();amb.gain.value=1;amb.connect(master);amb.connect(rev);mus=C.createGain();mus.gain.value=.55;mus.connect(master);const ms=C.createGain();ms.gain.value=.9;mus.connect(ms);ms.connect(rev);
+  amb=C.createGain();amb.gain.value=V.fx;amb.connect(master);amb.connect(rev);mus=C.createGain();mus.gain.value=.55;mus.connect(master);const ms=C.createGain();ms.gain.value=.9;mus.connect(ms);ms.connect(rev);
   snd.ok=true;loops();snd.next=C.currentTime+3}
-export function setSound(on){S.sound=on;if(C)master.gain.setTargetAtTime(on?.9:0,C.currentTime,.15)}
+export function setSound(on){S.sound=on;if(C)master.gain.setTargetAtTime(on?.9*V.vol:0,C.currentTime,.15)}
 export function suspend(v){if(C)v?C.suspend():C.resume()}
 const noise=(type,f,q,g)=>{const s=C.createBufferSource();s.buffer=nz;s.loop=true;s.start(0,R()*1.5);const F=C.createBiquadFilter();F.type=type;F.frequency.value=f;F.Q.value=q;const G=C.createGain();G.gain.value=g;s.connect(F);F.connect(G);G.connect(master);return{G,F}};
 let lp={};
@@ -32,7 +35,7 @@ const FX={
 // ---- recorded voices of the village
 const VB=new Map();let vNow=null;snd.ear={x:0,z:0,yaw:0};
 function vget(f){let p=VB.get(f);if(!p){p=fetch('assets/awaz/'+f+'.ogg').then(r=>r.arrayBuffer()).then(a=>new Promise((o,n)=>C.decodeAudioData(a,o,n))).catch(()=>null);VB.set(f,p);if(VB.size>48)VB.delete(VB.keys().next().value)}return p}
-export function voice(f,pitch,pos,vol=1){if(!snd.ok||!S.sound)return;const p=pos?{x:pos.x,z:pos.z}:null;vget(f).then(b=>{if(!b)return;const s=C.createBufferSource(),g=C.createGain();s.buffer=b;s.playbackRate.value=pitch;const e=snd.ear,d=p?Math.hypot(p.x-e.x,p.z-e.z):0;g.gain.value=1.25*vol*clamp(1.15-d/17,.0,1);let n=g;if(p&&C.createStereoPanner&&d>.6){const q=C.createStereoPanner(),a=Math.atan2(p.x-e.x,p.z-e.z)-(e.yaw+Math.PI);q.pan.value=clamp(-Math.sin(a)*Math.min(1,d/5)*.7,-1,1);g.connect(q);n=q}if(vol>=1&&vNow){try{vNow.stop()}catch(e){}}if(vol>=1)vNow=s;const w=C.createGain();w.gain.value=.10;s.connect(g);n.connect(master);n.connect(w);w.connect(rev);s.start();snd.duck=C.currentTime+b.duration/pitch})}
+export function voice(f,pitch,pos,vol=1){if(!snd.ok||!S.sound)return;const p=pos?{x:pos.x,z:pos.z}:null;vget(f).then(b=>{if(!b)return;const s=C.createBufferSource(),g=C.createGain();s.buffer=b;s.playbackRate.value=pitch;const e=snd.ear,d=p?Math.hypot(p.x-e.x,p.z-e.z):0;g.gain.value=1.25*vol*clamp(1.15-d/17,.0,1);let n=g;if(p&&C.createStereoPanner&&d>.6){const q=C.createStereoPanner(),a=Math.atan2(p.x-e.x,p.z-e.z)-(e.yaw+Math.PI);q.pan.value=clamp(-Math.sin(a)*Math.min(1,d/5)*.7,-1,1);g.connect(q);n=q}if(vol>=1&&vNow){try{vNow.stop()}catch(e){}}if(vol>=1)vNow=s;const w=C.createGain();w.gain.value=.10;s.connect(g);n.connect(vb);n.connect(w);w.connect(vb.r||(vb.r=(()=>{const g=C.createGain();g.gain.value=1;g.connect(rev);return g})()));s.start();snd.duck=C.currentTime+b.duration/pitch})}
 Object.assign(FX,{bounce:(g=1)=>{tone('sine',230,120,.11,.30*g,{att:.003});burst(500,.05,.10*g)},thud:(g=1)=>{tone('sine',130,60,.16,.34*g,{att:.003});burst(240,.10,.22*g,{type:'lowpass'})},smash:()=>{for(let i=0;i<7;i++){burst(1300+R()*2600,.10+R()*.12,.28,{at:i*.035*R()*3,q:3});tone('triangle',900+R()*1500,500,.09,.07,{at:R()*.2})}},
  anvil:(g=1)=>{for(const [m,a] of[[1,.13],[2.76,.09],[5.4,.05]])tone('sine',1150*m,1146*m,1.1/m**.4,a*g,{att:.002});burst(3800,.03,.25*g)},hoof:(g=1)=>{tone('triangle',420+R()*90,190,.06,.26*g,{att:.002});burst(900,.04,.12*g)},khat:()=>{burst(700,.06,.4,{q:2});tone('triangle',240,140,.08,.2,{att:.003})},choori:()=>{for(let i=0;i<9;i++)tone('sine',3200+R()*2400,3000+R()*1500,.35,.045,{at:i*.05+R()*.04,att:.002})},
  munch:()=>{for(let i=0;i<4;i++)burst(1700+R()*900,.07,.16,{at:i*.24,q:1.5})},snore:()=>{const t=C.currentTime;tone('sawtooth',74,58,1.1,.07,{ff:300,q:1.2,att:.35});burst(520,.9,.05,{at:1.25,q:1.5})},taala:()=>{burst(3000,.03,.3);tone('square',1300,900,.04,.05,{at:.14});burst(2200,.05,.3,{at:.3})},creak:()=>tone('sawtooth',150,330,1.2,.05,{ff:1100,q:8,att:.2}),kenchi:()=>{for(let i=0;i<5;i++)burst(5200,.045,.22,{at:i*.2,q:2})},tali:()=>burst(1500,.05,.42,{q:.9}),khee:()=>{for(let i=0;i<5;i++)tone('triangle',760+R()*120,620,.09,.06,{at:i*.13,ff:1500,q:1.5,pan:R()*1.4-.7})}});
@@ -51,10 +54,10 @@ export function updSound(dt,o){if(!snd.ok||C.state!=='running')return;const day=
   ta-=dt;if(ta<0){ta=4+R()*8;const n=o.near;const k=n[Math.floor(R()*n.length)];if(k){const g=clamp(1.2-k.d/26);({cow:'moo',buffalo:'moo',goat:'bleat',goat2:'bleat',kid:'bleat',hen:'cluck',hen2:'cluck',rooster:R()<.5||o.h>9?'cluck':'rooster',dog:'bark',crow:'crow'})[k.t]&&fx(({cow:'moo',buffalo:'moo',goat:'bleat',goat2:'bleat',kid:'bleat',hen:'cluck',hen2:'cluck',rooster:o.h>9||R()<.4?'cluck':'rooster',dog:'bark',crow:'crow'})[k.t],g)}if(o.h>4.8&&o.h<7.5&&R()<.5)fx('rooster',.35)}
   if(o.moving&&o.dGaari<16&&R()<dt*2.2)fx('bell',nr(o.dGaari,16));
   tm-=dt;if(tm<0){const d=flute(o.radio);tm=d+(o.radio?.8:lerp(5,16,R()))}
-  T(mus.gain,(o.radio?.8:.5)*(snd.duck>C.currentTime?.32:1),.2);
+  T(mus.gain,V.mus*(o.radio?.8:.5)*(snd.duck>C.currentTime?.32:1),.2);
   if(o.dhol){if(C.currentTime>td-.15)td=Math.max(td,C.currentTime+.05),td+=dholak(td,o.dhol)}}
 
 // ---- azan from the masjid: the whole call as one recording, heard across the village
 let az=null;export function azanPlay(f){azanStop();if(!snd.ok||!S.sound)return;const me=az={};fetch('assets/azan/'+f+'.ogg').then(r=>r.arrayBuffer()).then(a=>new Promise((o,n)=>C.decodeAudioData(a,o,n))).then(b=>{if(az!==me)return;const s=C.createBufferSource(),g=C.createGain(),w=C.createGain();s.buffer=b;g.gain.value=.5;w.gain.value=.16;s.connect(g);g.connect(master);g.connect(w);w.connect(rev);s.start();me.s=s;me.g=g;s.onended=()=>{if(az===me)az=null}}).catch(()=>{})}
 export function azanStop(){if(az&&az.s)try{az.s.stop()}catch(e){}az=null}
-export function azanVol(d){if(az&&az.g)az.g.gain.setTargetAtTime(clamp(1.0-d/130,.22,1)*.95,C.currentTime,.2)}
+export function azanVol(d){if(az&&az.g)az.g.gain.setTargetAtTime(clamp(1.0-d/130,.22,1)*.95*V.azan,C.currentTime,.2)}

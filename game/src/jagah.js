@@ -3,23 +3,25 @@ import {THREE,V3,S,G,M,mats,inst,clamp,lerp,ss,damp,dampAng,rng} from './core.js
 import {scene,HOMES,PTS,BEDS,PHAL,tree,put,lamp,hgt,groundAt,blockers,addCol} from './world.js';
 import {people,animals,movers,spots,toys,add as npc,an,walker,hold,Loop} from './village.js';
 import {PHALON,SABZI} from './mal.js';
-import {fx} from './sound.js';
+import {fx} from './sound.js';import {st} from './ui.js';
 const PI=Math.PI,R=rng(41);
 export const SX={x:80,z:-11},CH={x:101.4,z:-1.6},KS={x:113,z:-1.6},MK={x:80,z:-25},CC={x:106,z:-20};
 export const PLANTS=[];// {k,x,z,r,veg}: everything that can be picked
 export const STALL=[// id, model, x, z, ry
  ['golgappa','thela_golgappa',88.3,-2.6,PI/2],['chaat','thela_chaat',88.3,-9.6,PI/2],['kabab','thela_kabab',88.3,-13.4,PI/2],['ganna','thela_ganna',95.7,-10.2,-PI/2],
- ['kulfi','thela_kulfi',84.6,7.0,PI],['jalebi2','thela_jalebi',89.4,7.0,PI],['mandi','thela_sabzi',107.6,7.0,PI],['ghubare','ghubare',98.6,6.7,PI]];
+ ['kulfi','thela_kulfi',84.6,7.0,PI],['jalebi2','thela_jalebi',89.4,7.0,PI],['mandi','thela_sabzi',31.2,8.6,0],['ghubare','ghubare',98.6,6.7,PI]];
 const label=[];// signs waiting for their letters
 const sign=(x,z,ry,t)=>{put('takhti_nishan',x,z,ry);label.push([x,z,ry,t])};
 /** the part that never moves; called while the world is being laid out */
 export function plan(){
   // ------------ mela
-  put('mela_gate',75.6,4.2,PI/2);put('jhoola_stand',SX.x,SX.z,0);put('maut_kuan',MK.x,MK.z,0);put('chakkar_base',CH.x,CH.z,0);put('kashti_stand',KS.x,KS.z,0);put('circus',CC.x,CC.z,0);put('putli_stage',85,-1.9,0);
-  for(const [id,n,x,z,ry] of STALL)put(n,x,z,ry);
+  const MD=STALL.find(s=>s[0]==='mandi');put(MD[1],MD[2],MD[3],MD[4]);put('petticrate',29.4,8.2,.3);put('petticrate',33.2,8.0,1.1);put('petticrate',33.4,8.9,.2);put('tokri_sabzi',29.6,9.4,0);put('tokri_aam',33.9,9.9,0);
+  if(st.mela){put('mela_gate',75.6,4.2,PI/2);put('jhoola_stand',SX.x,SX.z,0);put('maut_kuan',MK.x,MK.z,0);put('chakkar_base',CH.x,CH.z,0);put('kashti_stand',KS.x,KS.z,0);put('circus',CC.x,CC.z,0);put('putli_stage',85,-1.9,0);
+  for(const [id,n,x,z,ry] of STALL)if(id!=='mandi')put(n,x,z,ry);
   for(const [x,z,ry] of[[82.6,7.6,PI],[93.2,7.7,PI],[103.4,7.6,PI],[111.4,7.4,PI],[97.6,-6.9+2.2,PI],[90.2,-17.6,PI/2],[116.6,3.2,-PI/2]])put('bench',x,z,ry);
-  put('petticrate',106.2,6.3,.3);put('petticrate',109.3,6.4,1.1);put('tokri_sabzi',105.9,7.4,0);
-  for(const [x,z] of[[78.5,1.6],[86.6,1.7],[95.6,1.4],[104.8,2.4],[118,2.4],[78.8,7],[96.4,7.6],[113.6,7],[90.1,-6.4],[94.3,-14.6],[88.4,-19],[99.5,-8.2],[112.4,-8.4],[84,-7.6],[75.4,-17]]){LP.push([x,z]);blockers.push({x,z,r:.08,y:0})}
+  
+  for(const [x,z] of[[78.5,1.6],[86.6,1.7],[95.6,1.4],[104.8,2.4],[118,2.4],[78.8,7],[96.4,7.6],[113.6,7],[90.1,-6.4],[94.3,-14.6],[88.4,-19],[99.5,-8.2],[112.4,-8.4],[84,-7.6],[75.4,-17]]){LP.push([x,z]);blockers.push({x,z,r:.08,y:0})}}
+  else{for(const [x,z,r] of[[79,-6,.4],[79.6,-5.2,1.2],[98,-14,2]])put('parali',x,z,r,.7);put('seerhi',84,-12.6,.3)}
   // ------------ garden of every fruit
   put('phatak',90,-58.6,0);const T=[...PHAL,'aam'],cx=[67,73.6,80.2,95.2,101.8,108.4],rz=[-63,-69.6,-85.6,-92.2];
   T.forEach((k,i)=>{const c=cx[i%6],z=rz[Math.floor(i/6)];const s={nariyal:1,papita:1.1,falsa:1.15,imli:.95}[k]||1.05;for(const d of[0,1]){const x=c+(d?2.4:-1.2)*(i%2?1:-1)+(R()-.5)*.4,Z=z+(d?-1.7:1.5)+(R()-.5)*.4;tree(k,x,Z,s*(.94+R()*.14),R()*6);PLANTS.push({k,x,z:Z,r:2.3})}sign(c+(i%2?-1.7:1.7),z+(i<12?3.1:3.1),0,PHALON[k])});
@@ -54,10 +56,14 @@ const SELL={golgappa:['man',['Golgappay wala','گول گپے والا']],chaat:[
 export const NAAM={};// names for people who have no line in the big book
 export function buildJagah(){letters();beds();const n0=people.length;
   for(const [x,z] of LP){lamp(x,hgt(x,z)+2.1,z);const o=inst('laltain',{cast:false});o.position.set(x+.05,hgt(x,z)+1.85,z);o.scale.setScalar(1.2);scene.add(o)}
-  {const q=new THREE.InstancedMesh(new THREE.CylinderGeometry(.045,.06,2.5,7).translate(0,1.2,0),new THREE.MeshLambertMaterial({color:'#7a4a26'}),LP.length),m=new THREE.Matrix4();LP.forEach(([x,z],i)=>q.setMatrixAt(i,m.makeTranslation(x,hgt(x,z),z)));q.castShadow=true;q.computeBoundingSphere();scene.add(q)}
-  lamp(CC.x,4.4,CC.z,5);lamp(SX.x,2.2,SX.z+4);lamp(MK.x,5,MK.z);
+  if(LP.length){const q=new THREE.InstancedMesh(new THREE.CylinderGeometry(.045,.06,2.5,7).translate(0,1.2,0),new THREE.MeshLambertMaterial({color:'#7a4a26'}),LP.length),m=new THREE.Matrix4();LP.forEach(([x,z],i)=>q.setMatrixAt(i,m.makeTranslation(x,hgt(x,z),z)));q.castShadow=true;q.computeBoundingSphere();scene.add(q)}
+  if(st.mela){lamp(CC.x,4.4,CC.z,5);lamp(SX.x,2.2,SX.z+4);lamp(MK.x,5,MK.z)}
   // ---- sellers behind their carts
-  for(const [id,n,x,z,ry] of STALL){const s=SELL[id],b=id==='ghubare'?.7:.95;const h=mela(s[0],x-Math.sin(ry)*b,z-Math.cos(ry)*b,ry,'talk',{},{id:'s_'+id,say:'s_'+id});NAAM['s_'+id]=s[1];spots['s_'+id]=[x+Math.sin(ry)*1.15,z+Math.cos(ry)*1.15,ry+PI]}
+  for(const [id,n,x,z,ry] of STALL){if(!st.mela&&id!=='mandi')continue;const s=SELL[id],b=id==='ghubare'?.7:.95;const h=mela(s[0],x-Math.sin(ry)*b,z-Math.cos(ry)*b,ry,'talk',{},{id:'s_'+id,say:'s_'+id});NAAM['s_'+id]=s[1];spots['s_'+id]=[x+Math.sin(ry)*1.15,z+Math.cos(ry)*1.15,ry+PI]}
+  if(st.mela)rides();
+  animalsAll();
+  for(let i=n0;i<people.length;i++)people[i].lite=1}
+function rides(){
   // ---- the big wheel
   {const {x,z}=SX,y=hgt(x,z)+7.2,g=toys.jhoola=new THREE.Group(),w=inst('jhoola_ghera');g.position.set(x,y,z);g.add(w);scene.add(g);g.a=0;g.v=.22;const D=[...Array(10)].map((_,i)=>{const o=inst('jhoola_dabba'+i%2);g.add(o);return o});const kd=[];for(const i of lowN()?[1,4,7]:[1,2,4,5,7,8]){const h=mela(anyone(),x,z,0,'sit',{h:0,hang:1,tuck:.08,act:i%3?'':'tali'},{nob:1,id:'jh'+i,say:'jh',far:60});h.noLook=true;h.seat=i;h.sx=i%2?.22:-.2;kd.push(h)}
    const place=(h,i,sx)=>{const a=-g.a+i*PI/5;h.root.position.set(x+sx,y+Math.cos(a)*6-1.35+.02,z-Math.sin(a)*6-.12);h.root.rotation.set(0,0,0)};
@@ -83,11 +89,9 @@ export function buildJagah(){letters();beds();const n0=people.length;
   // ---- elephant and camel rides
   const ride=(type,pts,sp,key,who,nm,sh)=>{const a=an(type,pts[0][0],pts[0][1],0,{mode:'pull'}),L=new Loop(pts,300),p=V3(),q=V3();let s=0,v=0;const h=mela(who,pts[0][0],pts[0][1],0,'walk',{},{id:key+'w',say:key+'w'});h.noLook=true;NAAM[key+'w']=nm;const o=toys[key]={a,h,get x(){return a.root.position.x},get z(){return a.root.position.z},seat:sh};movers.push(dt=>{const pl=G.uPl.value,x=a.root.position.x+Math.sin(a.root.rotation.y)*2.4,z=a.root.position.z+Math.cos(a.root.rotation.y)*2.4,ho=!o.ride&&Math.hypot(pl.x-x,pl.z-z)<2.0||shutNow()&&!o.ride||h.life&&h.life.re>0;v=damp(v,ho?0:sp*(o.ride?1.25:1),1.6,dt);s+=v*dt;L.at(s,p);L.at(s+1.6,q);const ry=Math.atan2(q.x-p.x,q.z-p.z);a.root.position.set(p.x,groundAt(p.x,p.z,.4),p.z);a.root.rotation.y=ry;a.v=v;L.at(s+2.5,q);const X=q.x+Math.cos(ry)*.7,Z=q.z-Math.sin(ry)*.7;h.root.position.set(X,groundAt(X,Z,.4),Z);if(!(h.life&&h.life.re>0)){h.root.rotation.y=ry;h.speed=v;h.pose=v>.12?'walk':'idle'}});return o};
   ride('haathi',[[72,-15],[76.4,-17],[76.6,-21],[74,-28],[70,-28],[68.4,-22]],.75,'haathi','kisan',['Mahawat Karim','مہاوت کریم'],2.35);ride('oont',[[69,-1],[73,-3],[74.6,-8],[72,-12.4],[68,-11],[66.6,-5]],.95,'oont','man',['Oont wala Malang','اونٹ والا ملنگ'],1.62);
-  circus();
-  animalsAll();
-  for(let i=n0;i<people.length;i++)people[i].lite=1}
+  circus()}
 /** mela sleeps between eleven and six */
-let TODr=null;export const setTOD=t=>{TODr=t};export const shutNow=()=>{const t=TODr?TODr.t:12;return t>23||t<6.4};
+let TODr=null;export const setTOD=t=>{TODr=t};export const shutNow=()=>{if(!st.mela)return false;const t=TODr?TODr.t:12;return t>23||t<6.4};
 // ---------------- circus: a show that goes round and round
 export const show={act:'',t:0};
 function circus(){const {x,z}=CC,y=hgt(x,z)+.02;const A=(t,o)=>{const a=an(t,x,z,0,{mode:'pull',...o});a.show=1;return a};
