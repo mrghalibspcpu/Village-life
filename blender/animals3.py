@@ -3,15 +3,15 @@ import animals as A,sys,shutil
 from animals import *
 pk=Pack();colour=A.colour
 want=sys.argv[1:]
-def four(name,h,L,r,neck,hd,mz,col,ear=(),tail=(),extra=(),leg=(.5,.24),foot=1.,sp=.02,tris=2000,belly=1.,hip=1.,scale=1.,eye=None,er=.012,k=.05,w=None):
+def four(name,h,L,r,neck,hd,mz,col,ear=(),tail=(),extra=(),leg=(.5,.24),foot=1.,sp=.02,tris=2000,belly=1.,hip=1.,scale=1.,eye=None,er=.012,k=.05,w=None,toe=.7,lw=.82):
     """h hip/shoulder height, L half length, r body radius, neck end (y,z), hd/mz head and muzzle (y,z,r); legs thickness as part of r"""
     if want and name not in want:return
     w=w or r*.58;kn=h*.52;a,b=leg[0]*r,leg[1]*r;by=h+r*.12
     C=[('body',(0,by,L*.72),(0,by+r*.05,-L*.72),r,r*1.02*hip,'b',k*1.6),('body',(0,by-r*.28*belly,L*.25),(0,by-r*.28*belly,-L*.4),r*.95,r*.98*belly,'b',k*2),
      ('neck',(0,by+r*.25,L*.85),(0,neck[0],neck[1]),r*.68,r*.42,'b',k*1.4),
      ('head',(0,hd[0],hd[1]),(0,(hd[0]*2+mz[0])/3,(hd[1]*2+mz[1])/3),hd[2],hd[2]*.92,'h',k*.7),('head',(0,(hd[0]+mz[0])/2,(hd[1]+mz[1])/2),(0,mz[0],mz[1]),(hd[2]+mz[2])/2,mz[2],'h',k*.6),('head',(0,mz[0]+mz[2]*.25,mz[1]+mz[2]*.75),(0,mz[0]+mz[2]*.2,mz[1]+mz[2]*.8),mz[2]*.45,mz[2]*.4,'m',k*.2),
-     ('fl',(w,h*.95,L*.72),(w*.95,kn,L*.74),a,b*1.1,'b',k*.8),('fl2',(w*.95,kn,L*.74),(w*.95,h*.09,L*.73),b,b*.82,'l',k*.4),('fl2',(w*.95,b*.7*foot,L*.74),(w*.95,b*.62*foot,L*.74+b*.7),b*1.12*foot,b*foot,'o',k*.25),
-     ('bl',(w,h*1.0,-L*.78),(w,kn*1.08,-L*.62),a*1.25*hip,b*1.4,'b',k),('bl2',(w,kn*1.05,-L*.64),(w*.95,h*.36,-L*.9),b*1.2,b*.92,'l',k*.4),('bl2',(w*.95,h*.36,-L*.9),(w*.95,h*.09,-L*.84),b*.9,b*.8,'l',k*.3),('bl2',(w*.95,b*.7*foot,-L*.83),(w*.95,b*.62*foot,-L*.83+b*.7),b*1.12*foot,b*foot,'o',k*.25)]
+     ('fl',(w,h*.95,L*.72),(w*.95,kn,L*.74),a,b*1.1,'b',k*.8),('fl2',(w*.95,kn,L*.74),(w*.95,h*.09,L*.73),b,b*lw,'l',k*.4),('fl2',(w*.95,b*.7*foot,L*.74),(w*.95,b*.62*foot,L*.74+b*toe),b*1.12*foot,b*foot,'o',k*.25),
+     ('bl',(w,h*1.0,-L*.78),(w,kn*1.08,-L*.62),a*1.25*hip,b*1.4,'b',k),('bl2',(w,kn*1.05,-L*.64),(w*.95,h*.36,-L*.9),b*1.2,b*.92,'l',k*.4),('bl2',(w*.95,h*.36,-L*.9),(w*.95,h*.09,-L*.84),b*.9,b*(lw-.02),'l',k*.3),('bl2',(w*.95,b*.7*foot,-L*.83),(w*.95,b*.62*foot,-L*.83+b*toe),b*1.12*foot,b*foot,'o',k*.25)]
     C+=list(ear)+list(tail)+list(extra)
     tj=tail[0][1] if tail else (0,by+r*.4,-L)
     J=[(0,by,0),(0,by+r*.3,L*.8),(0,(neck[0]+hd[0])/2,(neck[1]+hd[1])/2),tj,(w,h*.95,L*.72),(w*.95,kn,L*.74),(-w,h*.95,L*.72),(-w*.95,kn,L*.74),(w,h,-L*.78),(w,kn*1.05,-L*.64),(-w,h,-L*.78),(-w,kn*1.05,-L*.64)]
@@ -46,7 +46,7 @@ def rab(n,c): four(n,.115,.085,.068,(.19,.105),(.205,.135,.038),(.192,.165,.02),
 rab('khargosh',colour((.94,.92,.88),muzzle=(.85,.55,.52),hoof=(.9,.88,.84),ear=(.92,.78,.74)));rab('khargosh2',colour((.46,.34,.22),(.80,.74,.66),.62,10.,muzzle=(.4,.25,.2),hoof=(.7,.62,.52),ear=(.55,.42,.3)))
 # haathi for the circus
 four('haathi',1.72,.80,.68,(2.30,1.22),(2.46,1.42,.36),(2.12,1.68,.2),colour((.30,.28,.27),(.36,.32,.30),.6,1.5,muzzle=(.28,.26,.25),hoof=(.42,.38,.33),leg=(.27,.25,.24),ear=(.33,.28,.27),horn=(.92,.88,.78)),ear=[('head',(.30,2.58,1.26),(.58,2.22,1.10),.26,.24,'e',.06,(1,1,.22))],tail=[('tail',(0,1.95,-1.18),(0,1.18,-1.36),.045,.03,'b',.04),('tail',(0,1.16,-1.36),(0,.98,-1.36),.05,.02,'t',.02)],
- extra=[('head',(0,2.12,1.70),(0,1.45,1.90),.19,.125,'h',.10),('head',(0,1.45,1.90),(0,.80,1.88),.125,.085,'h',.06),('head',(0,.80,1.88),(0,.50,2.04),.085,.065,'h',.05),('head',(.15,2.04,1.66),(.21,1.80,2.02),.055,.04,'n',.02),('head',(.21,1.80,2.02),(.20,1.88,2.28),.04,.012,'n',.02)],leg=(.42,.30),foot=.92,sp=.055,tris=3400,k=.13,er=.032,eye=(.285,2.52,1.62))
+ extra=[('head',(0,2.12,1.70),(0,1.45,1.90),.19,.125,'h',.10),('head',(0,1.45,1.90),(0,.80,1.88),.125,.085,'h',.06),('head',(0,.80,1.88),(0,.50,2.04),.085,.065,'h',.05),('head',(.15,2.04,1.66),(.21,1.80,2.02),.055,.04,'n',.02),('head',(.21,1.80,2.02),(.20,1.88,2.28),.04,.012,'n',.02)],leg=(.42,.29),foot=.93,toe=.10,lw=.97,sp=.055,tris=3400,k=.13,er=.032,eye=(.285,2.52,1.62))
 # sher (lion)
 four('sher',.86,.60,.255,(1.16,.80),(1.24,.93,.15),(1.17,1.10,.082),colour((.74,.52,.27),muzzle=(.12,.07,.05),hoof=(.70,.52,.3),leg=(.76,.56,.32),horn=(.36,.19,.08),ear=(.5,.32,.15)),ear=[('head',(.10,1.38,.88),(.13,1.42,.87),.04,.028,'e',.02)],tail=[('tail',(0,.98,-.64),(0,.62,-1.0),.04,.03,'b',.03),('tail',(0,.62,-1.0),(0,.52,-1.22),.032,.028,'b',.02),('tail',(0,.53,-1.24),(0,.56,-1.32),.045,.03,'n',.02)],
  extra=[('neck',(0,1.20,.74),(0,1.10,.66),.27,.25,'n',.06),('neck',(0,.96,.70),(0,.88,.62),.19,.16,'n',.06)],leg=(.44,.25),foot=1.2,sp=.028,tris=2800,k=.06,er=.018,eye=(.075,1.295,1.045))
@@ -60,7 +60,7 @@ if not want or 'bachhra' in want:
     for q in(m.V,):q*=.56
     q=m.V;q[:,1]*=1.08;finish(pk,'bachhra',m,Wt,col,[(a*.56,b*.605,c*.56) for a,b,c in J],[((.118*.56,1.46*.605,1.17*.56),.018,'head')])
 # ---- birds: rounded bodies, layered feathers, folded or spread wings
-def bird3(name,s,body,wing,head,beak,leg,L=.17,r=.095,h=.22,nk=(.13,.10),hr=.042,bill=(.05,.014,.014),tail=.2,tw=.06,up=0.,fly=False,comb=None,ring=None,belly=None,sick=0,tris=600):
+def bird3(name,s,body,wing,head,beak,leg,L=.17,r=.095,h=.22,nk=(.13,.10),hr=.042,bill=(.05,.014,.014),tail=.2,tw=.06,up=0.,fly=False,comb=None,ring=None,belly=None,sick=0,tris=600,train=0,crest=0):
     if want and name not in want:return
     JNb=['body','neck','head','tail','wl','wr','ll','lr'];P_=[-1,0,1,0,0,0,0,0];y=h+r
     nx=(y+nk[0],L*.55+nk[1]);C=[('body',(0,y,L*.35),(0,y+.01+up*.1,-L*.55),r,r*.72,'b',.04),('body',(0,y-.012,L*.1),(0,y-.01,-L*.1),r*1.02,r,'b',.05),('body',(0,y+up*.12,-L*.6),(0,y+.02+up*.25,-L*1.15),r*.62,r*.22,'t',.04,(1,.7,1)),('neck',(0,y+.03,L*.5),(0,nx[0]-.02,nx[1]-.01),r*.66,hr*.85,'h',.035),('head',(0,nx[0],nx[1]),(0,nx[0],nx[1]+hr*.35),hr,hr*.9,'h',.02)]
@@ -99,6 +99,16 @@ def bird3(name,s,body,wing,head,beak,leg,L=.17,r=.095,h=.22,nk=(.13,.10),hr=.042
         a=(i-(sick-1)/2)*.028;c=np.array([.03,.10+.02*(i%3),.07]);P=[]
         for q in np.linspace(0,1,7):an=q*2.3+.2;R1=tail*(1.05-.06*(i%4));P.append([(a-.012*(1-q*.8),y+.15+R1*np.sin(an)*.8,-L*.95-R1*(1-np.cos(an))*.62),(a+.012*(1-q*.8),y+.15+R1*np.sin(an)*.8,-L*.95-R1*(1-np.cos(an))*.62)])
         sh(P,c,'tail')
+    if train: # the peacock's train: long loose feathers, each with its eye
+        for i in range(train):
+            a=(i-(train-1)/2)/((train-1)/2);lay=i%3;l_=L*(7.6-1.0*lay-1.3*abs(a)**2);o=np.array([a*r*.55,y+.045-.012*lay,-L*.85]);d=np.array([a*.44,-.05,-1.]);d/=np.linalg.norm(d);sd=np.array([d[2],0,-d[0]])*-1
+            def at(q):return o+d*l_*q-np.array([0,1,0])*((y+.02)*q**1.6*.93-.012*lay)+np.array([0,.035*np.sin(q*3.1),0])
+            G_=[(.02,.10),(.12,.10),(.09,.24)][lay];qs=np.linspace(0,1,6);sh([[at(q)-sd*w_,at(q)+np.array([0,.006,0]),at(q)+sd*w_] for q,w_ in zip(qs,np.array([.012,.020,.024,.028,.030,.012])*(L/.17))],np.array([[.05,.30,.13],[.10,.36,.12],[.04,.26,.20]][lay])*(.8+.3*((i*7)%5)/4),'tail')
+            for R1,c,up2 in((.034,(.42,.36,.08),.008),(.024,(.02,.42,.50),.011),(.013,(.03,.05,.30),.014)):
+                p=at(.93)+np.array([0,up2,0]);sh([[p-sd*R1*L/.17*np.sin(t)+d*R1*1.25*L/.17*np.cos(t),p+sd*R1*L/.17*np.sin(t)+d*R1*1.25*L/.17*np.cos(t)] for t in np.linspace(.02,3.12,6)],c,'tail')
+    if crest:
+        for i in range(crest):
+            a=(i-(crest-1)/2)/((crest-1)/2);hy_,hz_=nx;p=np.array([0,hy_+hr*.8,hz_+hr*.1]);q=p+np.array([a*.022,.062-.01*abs(a),-.012-.02*abs(a)]);sh([[p-[.0012,0,0],p+[.0012,0,0]],[q-[.0014,0,0],q+[.0014,0,0]]],np.array(head)*.8,'head');sh([[q+[-.007,.0,0],q+[.007,0,0]],[q+[-.008,.012,0],q+[.008,.012,0]],[q+[-.002,.020,0],q+[.002,.020,0]]],np.array(head)*1.2,'head')
     hy,hz=nx;bl,bw,bh=bill
     for sg,c in((1,1.),(-1,.8)):
         sh([[(-bw,hy-.004,hz+hr*.95),(0,hy-.004+sg*bh,hz+hr*.95),(bw,hy-.004,hz+hr*.95)],[(-bw*.75,hy-.008,hz+hr+bl*.55),(0,hy-.008+sg*bh*.7,hz+hr+bl*.55),(bw*.75,hy-.008,hz+hr+bl*.55)],[(-bw*.12,hy-.013,hz+hr+bl),(0,hy-.012,hz+hr+bl),(bw*.12,hy-.013,hz+hr+bl)]] if name[:6]!='batakh' else [[(-bw*.8,hy-.004,hz+hr*.9),(0,hy+sg*bh,hz+hr*.9),(bw*.8,hy-.004,hz+hr*.9)],[(-bw*.9,hy-.016,hz+hr+bl*.6),(0,hy-.014+sg*bh*.5,hz+hr+bl*.6),(bw*.9,hy-.016,hz+hr+bl*.6)],[(-bw*.8,hy-.018,hz+hr+bl),(0,hy-.016,hz+hr+bl*1.12),(bw*.8,hy-.018,hz+hr+bl)]],np.array(beak)*c,'head')
@@ -117,6 +127,8 @@ def bird3(name,s,body,wing,head,beak,leg,L=.17,r=.095,h=.22,nk=(.13,.10),hr=.042
     for e in ex:e[0].V*=s
     return finish(pk,name,m,W,col,J,[((hr*.88*s,(nx[0]+hr*.22)*s,(nx[1]+hr*.42)*s),hr*.17*s,'head')],ex,JNb,P_)
 yl=(.80,.58,.18)
+bird3('mornar',1.55,(.02,.16,.34),(.46,.38,.24),(.02,.12,.46),(.42,.38,.30),(.34,.29,.24),L=.19,r=.105,h=.25,nk=(.25,.11),hr=.036,bill=(.035,.010,.010),tail=.18,tw=.05,up=.1,ring=(.02,.30,.34),tris=900,train=27,crest=7)
+bird3('morni',1.25,(.42,.32,.21),(.36,.27,.17),(.44,.34,.24),(.42,.38,.30),(.34,.29,.24),L=.18,r=.10,h=.23,nk=(.22,.10),hr=.036,bill=(.033,.010,.010),tail=.24,tw=.05,up=.1,ring=(.10,.34,.20),belly=(.80,.74,.62),tris=700,crest=5)
 bird3('murgha',1.06,(.30,.06,.03),(.48,.12,.03),(.86,.42,.07),(.75,.6,.3),yl,L=.17,r=.105,h=.23,nk=(.21,.10),hr=.038,bill=(.035,.012,.012),tail=.30,tw=.05,up=1.0,comb=.055,sick=9,tris=900)
 bird3('murghi',.92,(.48,.24,.10),(.36,.16,.06),(.60,.34,.14),(.75,.6,.3),yl,L=.165,r=.108,h=.17,nk=(.15,.09),hr=.036,bill=(.03,.011,.011),tail=.15,tw=.06,up=.9,comb=.022,belly=(.62,.38,.2),tris=800)
 bird3('murghi2',.9,(.90,.86,.78),(.80,.75,.66),(.92,.88,.80),(.75,.6,.3),yl,L=.165,r=.108,h=.17,nk=(.15,.09),hr=.036,bill=(.03,.011,.011),tail=.15,tw=.06,up=.9,comb=.024,tris=800)

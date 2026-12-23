@@ -135,7 +135,7 @@ function cluster(g,s){const p=g.attributes.position,c=g.attributes.color,ix=g.in
 const T_mul=(a,b)=>a.multiply(b);
 // --------- animals ----------
 const animMat=()=>animMat.m||(animMat.m=(()=>{const m=new THREE.MeshLambertMaterial({vertexColors:true});return patch(m,'animal',{fsPre:'varying vec2 vF;uniform sampler2D uNoise;',vsPre:'varying vec2 vF;',vs:'vF=uv;',fs:'{float f_=texture2D(uNoise,vF*vec2(.9,1.1)).r,f2_=texture2D(uNoise,vF*vec2(13.,3.6)).g;diffuseColor.rgb*=.78+.20*f_+.20*f2_;}'})})());
-const ALT={hen:'murghi',hen2:'murghi2',rooster:'murgha',chick:'chooza',dove:'kabootar'};// better bodies for the old names
+const ALT={hen:'murghi',hen2:'murghi2',rooster:'murgha',chick:'chooza',dove:'kabootar',mor:'mornar'};// better bodies for the old names
 /** how much room a body needs */
 export const ROOM={haathi:1.35,oont:.75,gadha:.5,ghora:.7,sher:.5,reechh:.5,bher:.42,bher2:.42,memna2:.25,bachhra:.45,billi:.16,billi2:.16,khargosh:.14,khargosh2:.14,bandar:.2,dog:.28,kid:.25,goat:.36,goat2:.36};
 export class Animal{

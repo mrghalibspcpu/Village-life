@@ -5,6 +5,11 @@ WD=(.75,.62,.5);DK=(.5,.40,.33);RED=(.72,.10,.08);IRON=(.17,.16,.16);BRASS=(.80,
 P6=[RED,YEL,GRN,PNK,BLU,(.93,.42,.10)]
 pk=Pack();MO={};PI=np.pi
 def model(n): m=Model(n);MO[n]=m;return m
+_add=Model.add
+def add_(self,mat,mesh,col=(1,1,1),**k): # painted wood is a coat of paint, not dark grain
+    if mat=='wood' and ((max(col)-min(col))/max(col)>.62 or min(col)>.78): mat='plaster';col=tuple(min(1,c*1.12+.02) for c in col)
+    return _add(self,mat,mesh,col,**k)
+Model.add=add_
 def ring(r,t,n=20,k=6,y=0): return out2(grid(np.array([[[(r+t*np.cos(b))*np.cos(a),y+t*np.sin(b),(r+t*np.cos(b))*np.sin(a)] for b in np.linspace(0,2*PI,k,endpoint=False)] for a in np.linspace(0,2*PI,n+1)]),True),r)
 def out2(m,r):
     c=m.V.copy();h=np.hypot(c[:,0],c[:,2])[:,None]+1e-9;c=np.stack([m.V[:,0]/h[:,0]*r,0*h[:,0],m.V[:,2]/h[:,0]*r],1)

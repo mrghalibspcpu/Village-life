@@ -104,12 +104,13 @@ export function inst(name,{cast=true,recv=true,skip=[]}={}){const g=new THREE.Gr
   return g}
 // ---- static batching by material and cell
 const buckets=new Map(),_m=new THREE.Matrix4(),_v=V3(),_n=new THREE.Matrix3();
+const radOf=m=>{if(m.rad)return m.rad;let r=0;for(const g of m.geos){if(!g.boundingBox)g.computeBoundingBox();const b=g.boundingBox;r=Math.max(r,b.max.y-b.min.y,b.max.x-b.min.x,b.max.z-b.min.z)}return m.rad=r/2};
 export function place(name,x,z,ry=0,s=1,y=0,cell=44){
-  const m=M[name];if(!m)throw Error('model '+name);const mx=new THREE.Matrix4().compose(V3(x,y,z),new THREE.Quaternion().setFromAxisAngle(V3(0,1,0),ry),V3(s,s,s));
+  const m=M[name];if(!m)throw Error('model '+name);const rd=radOf(m)*s,cl=rd<.5?'a':rd<1.5?'b':'c';const mx=new THREE.Matrix4().compose(V3(x,y,z),new THREE.Quaternion().setFromAxisAngle(V3(0,1,0),ry),V3(s,s,s));
   const lms=[];
   for(const geo of m.geos){const k=geo.userData.mat;
     if(k.startsWith('lm:')){const q=new THREE.Mesh(geo,lmMat(name,k.slice(3)));q.matrixAutoUpdate=false;q.matrix.copy(mx);q.castShadow=q.receiveShadow=true;lms.push(q);continue}
-    const key=k+'|'+Math.floor(x/cell)+'|'+Math.floor(z/cell);if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push([geo,mx])}
+    const key=k+'|'+Math.floor(x/cell)+'|'+Math.floor(z/cell)+'|'+(k==='fruit'||k==='glass'||k==='motif'?'a':cl);if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push([geo,mx])}
   return lms}
 export function flushStatic(scene){
   for(const [key,L] of buckets){const k=key.split('|')[0];let nv=0,ni=0;for(const [g] of L){nv+=g.attributes.position.count;ni+=g.index.count}
@@ -118,5 +119,10 @@ export function flushStatic(scene){
       for(let i=0;i<ct;i++){_v.fromBufferAttribute(p,i).applyMatrix4(mx);P[(o+i)*3]=_v.x;P[(o+i)*3+1]=_v.y;P[(o+i)*3+2]=_v.z;_v.fromBufferAttribute(n,i).applyMatrix3(_n).normalize();N[(o+i)*3]=_v.x*127;N[(o+i)*3+1]=_v.y*127;N[(o+i)*3+2]=_v.z*127}
       if(u)U.set(u.array,o*2);if(c)C.set(c.array,o*4);const ix=g.index.array;for(let i=0;i<ix.length;i++)I[io+i]=ix[i]+o;io+=ix.length;o+=ct}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3,true));g.setAttribute('uv',new THREE.BufferAttribute(U,2));g.setAttribute('color',new THREE.BufferAttribute(C,4,true));g.setIndex(new THREE.BufferAttribute(I,1));
-    const q=new THREE.Mesh(g,mats[k]);q.matrixAutoUpdate=false;q.receiveShadow=true;q.castShadow=!['motif','glow','ember','water','dirt'].includes(k);if(k==='motif')q.renderOrder=1;scene.add(q)}
+    const q=new THREE.Mesh(g,mats[k]);q.matrixAutoUpdate=false;q.receiveShadow=true;q.castShadow=!['motif','glow','ember','water','dirt'].includes(k);if(k==='motif')q.renderOrder=1;q.userData.sz={a:.42,b:1.2,c:9}[key.slice(-1)];scene.add(q)}
   buckets.clear()}
+
+// ---- things too small on the screen to be seen are not drawn (shadows neither); far cells of the village cost nothing
+const FINE={low:95,med:150,high:240},LT=[];let li=0,lt=0;const _b=new THREE.Box3(),_sc=new THREE.Sphere();
+export function hideFar(scene,cam,dt,skip){lt-=dt;if(lt<0){lt=2.5;LT.length=0;for(const o of scene.children){if(o.isLight||o.isInstancedMesh||o.isPoints||o.isSprite||o.frustumCulled===false||skip.has(o))continue;let u=o.userData.far;if(!u){if(o.isMesh){const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();_sc.copy(g.boundingSphere).applyMatrix4(o.matrix)}else{_b.setFromObject(o);if(_b.isEmpty())continue;_b.getBoundingSphere(_sc)}const M_=[];o.traverse(q=>{if(q.isMesh||q.isPoints)M_.push(q)});if(!M_.length||M_.some(q=>q.frustumCulled===false))continue;u=o.userData.far={c:o.isMesh&&!o.matrixAutoUpdate?_sc.center.clone():null,r:_sc.radius,sz:o.userData.sz??_sc.radius,M:M_,on:1}}else if(!o.isMesh){u.M.length=0;o.traverse(q=>{if(q.isMesh||q.isPoints)u.M.push(q)});for(const q of u.M)q.layers.mask=u.on}LT.push(o)}}
+  const F=FINE[S.q]||150,c=cam.position;for(let n=Math.min(LT.length,60);n--;){const o=LT[li=(li+1)%LT.length],u=o.userData.far,p=u.c||o.position,d=Math.hypot(p.x-c.x,p.z-c.z)-(u.c?u.r*.8:0),on=d<u.sz*F*(u.on?1.06:1)?1:0;if(on!==u.on){u.on=on;for(const q of u.M)q.layers.mask=on}}}
