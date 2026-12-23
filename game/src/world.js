@@ -15,14 +15,14 @@ export const FIELDS=[
  {k:'wheat',x0:-58,x1:9,z0:47,z1:92,s:1.15},{k:'sarson',x0:19.5,x1:72,z0:44,z1:92,s:1.2},{k:'ganna',x0:78,x1:104,z0:8,z1:70,s:1.9},
  {k:'sarson',x0:-62,x1:5,z0:-88,z1:-58,s:1.15},{k:'wheat',x0:-108,x1:-66,z0:-30,z1:14,s:1.15}];
 export const PLOW={x0:-104,x1:-64,z0:46,z1:86};
-const paths=[[[ROADX,-150],[ROADX,-50],[ROADX,-36],[13,-26],[14,-8],[14,12],[14,40],[14,150]],[[-62,13],[-40,13.5],[-18,12.5],[0,13],[14,12],[30,13],[46,12],[60,13],[76,4],[150,2]],[[0,12],[0,-14]],[[14,-10],[24,-12],[24,2],[14,8]],[[-12,12],[-13,3]],[[-22,-12],[-8,-14],[0,-14],[13,-14]],[[-62,13],[-62,45],[-63,95]],[[40,-12],[24,-12]],[[ROADX,-52],[26,-62],[40,-66]],[[-40,13],[-42,40]]];
+const paths=[[[ROADX,-150],[ROADX,-50],[ROADX,-36],[13,-26],[14,-8],[14,12],[14,40],[14,150]],[[-62,13],[-40,13.5],[-18,12.5],[0,13],[14,12],[30,13],[46,12],[60,13],[76,4],[150,2]],[[0,12],[0,-14]],[[14,-10],[24,-12],[24,2],[14,8]],[[-12,12],[-13,3]],[[-22,-12],[-8,-14],[0,-14],[13,-14]],[[-62,13],[-62,45],[-63,95]],[[40,-12],[24,-12]],[[ROADX,-52],[26,-62],[40,-66]],[[-40,13],[-42,40]],[[46,12],[53,2]],[[-46,12],[-50,8]],[[56,14],[60,28]]];
 function buildSplat(){ // R dirt, G tilled soil, B occlusion/dark, A unused
   const N=1024,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d',{willReadFrequently:true});const X=x=>(x/SZ+.5)*N,W=w=>w/SZ*N;
   g.fillStyle='#000';g.fillRect(0,0,N,N);g.globalCompositeOperation='lighter';
   const blob=(x,z,r,col,a=1)=>{const q=g.createRadialGradient(X(x),X(z),0,X(x),X(z),W(r));q.addColorStop(0,col+a+')');q.addColorStop(.62,col+a*.9+')');q.addColorStop(1,col+'0)');g.fillStyle=q;g.beginPath();g.arc(X(x),X(z),W(r),0,7);g.fill()};
   const R='rgba(255,0,0,',B='rgba(0,0,255,';
   // village ground
-  for(const [x,z,r,a] of[[0,0,19,1],[0,-14,14,1],[-14,4,12,1],[14,-10,12,1],[50,-14,20,1],[-26,-12,13,1],[-34,20,15,.9],[30,-12,13,.9],[38,6,11,1],[14,14,10,1],[-3,12,14,1],[-20,24,13,1],[0,26,11,1],[27,24,12,1],[-42,42,7,1]])blob(x,z,r,R,a);
+  for(const [x,z,r,a] of[[0,0,19,1],[0,-14,14,1],[-14,4,12,1],[14,-10,12,1],[50,-14,20,1],[-26,-12,13,1],[-34,20,15,.9],[30,-12,13,.9],[38,6,11,1],[14,14,10,1],[-3,12,14,1],[-20,24,13,1],[0,26,11,1],[27,24,12,1],[-42,42,7,1],[-50,7,8,1],[24,-3,6,1],[53,-2,10,1],[61,28,7,.95],[29,15,6,1],[21,-13,5,1]])blob(x,z,r,R,a);
   g.lineCap=g.lineJoin='round';
   for(const p of paths)for(const [w,a] of[[6.4,.25],[5,.4],[3.8,.8]]){g.strokeStyle=R+a+')';g.lineWidth=W(w);g.beginPath();p.forEach(([x,z],i)=>i?g.lineTo(X(x),X(z)):g.moveTo(X(x),X(z)));g.stroke()}
   g.fillStyle='rgba(0,255,0,1)';for(const f of[...FIELDS,PLOW])g.fillRect(X(f.x0-.5),X(f.z0-.5),W(f.x1-f.x0+1),W(f.z1-f.z0+1));
@@ -63,7 +63,7 @@ function terrain(){
   const N=256,H=new Uint16Array(N*N);for(let j=0;j<N;j++)for(let i=0;i<N;i++)H[j*N+i]=THREE.DataUtils.toHalfFloat(hgt(((i+.5)/N-.5)*SZ,((j+.5)/N-.5)*SZ));
   const t=new THREE.DataTexture(H,N,N,THREE.RedFormat,THREE.HalfFloatType);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;G.uHeight.value=t}
 // ---- colliders
-const cols=[],hash=new Map();
+export const cols=[];const hash=new Map();
 export const blockers=[],BIG=[];
 export function addCol(boxes,x,z,ry,y=0,s=1){let r=0;for(const b of boxes)r=Math.max(r,Math.hypot(Math.max(Math.abs(b[0]),Math.abs(b[3])),Math.max(Math.abs(b[2]),Math.abs(b[5]))));
   const c={x,z,y,c:Math.cos(ry),s:Math.sin(ry),b:boxes.map(b=>b.map(v=>v*s)),r:r*s};cols.push(c);for(let i=Math.floor((x-c.r-1)/8);i<=Math.floor((x+c.r+1)/8);i++)for(let j=Math.floor((z-c.r-1)/8);j<=Math.floor((z+c.r+1)/8);j++){const k=i*1000+j;if(!hash.has(k))hash.set(k,[]);hash.get(k).push(c)}return c}
@@ -81,7 +81,7 @@ export function rayHit(o,d,L){ // camera obstruction
   let t=L;for(let s=.4;s<L;s+=.22){const x=o.x+d.x*s,y=o.y+d.y*s,z=o.z+d.z*s;if(y<hgt(x,z)+.18)return s;if(y<3.4)for(const b of BIG){if(Math.hypot(x-b.x,z-b.z)<b.r+.25)return Math.max(.35,s-.3)}for(const c of near(x,z)){const dx=x-c.x,dz=z-c.z,lx=dx*c.c-dz*c.s,lz=dx*c.s+dz*c.c;for(const b of c.b)if(lx>b[0]-.12&&lx<b[3]+.12&&lz>b[2]-.12&&lz<b[5]+.12&&y>c.y+b[1]-.05&&y<c.y+b[4]+.12&&b[4]-b[1]>.5)return Math.max(.35,s-.3)}}return t}
 // ---- placement
 export const HOMES={};
-function put(n,x,z,ry=0,s=1,y=null){y=y??(M[n].geos.some(g=>g.userData.mat.startsWith('lm:'))?0:hgt(x,z));for(const q of place(n,x,z,ry,s,y))scene.add(q);if(M[n].col)addCol(M[n].col,x,z,ry,y,s);return{x,z,ry,y,w:(lx,lz)=>[x+lx*Math.cos(ry)+lz*Math.sin(ry),z-lx*Math.sin(ry)+lz*Math.cos(ry)]}}
+export function put(n,x,z,ry=0,s=1,y=null){y=y??(M[n].geos.some(g=>g.userData.mat.startsWith('lm:'))?0:hgt(x,z));for(const q of place(n,x,z,ry,s,y))scene.add(q);if(M[n].col)addCol(M[n].col,x,z,ry,y,s);return{x,z,ry,y,w:(lx,lz)=>[x+lx*Math.cos(ry)+lz*Math.sin(ry),z-lx*Math.sin(ry)+lz*Math.cos(ry)]}}
 const FP={ghar1:[12.5,12],ghar2:[10.5,10.5],ghar3:[11,10],jhonpri:[6.6,5.2],haveli:[14,9],masjid:[8.4,8],hatti:[5.4,4.4],chappar:[10,5],deewar:[5,.3]};
 function bld(id,n,x,z,ry){const h=put(n,x,z,ry);HOMES[id]=h;const f=FP[n],inner=n.startsWith('ghar');if(!inner)occl.push([x,z,f[0],f[1],ry]);else{const e=.4;for(const [a,b,w,d] of[[0,f[1]/2,f[0],e],[0,-f[1]/2,f[0],e],[f[0]/2,0,e,f[1]],[-f[0]/2,0,e,f[1]]]){const p=h.w(a,b);occl.push([p[0],p[1],w,d,ry])}}return h}
 const PI=Math.PI;
@@ -141,8 +141,10 @@ export function layout(){
   for(let i=0;i<115;i++){const a=R()*6.28,r=128+R()*130;const x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x-ROADX)<6||Math.abs(z-canalZ(x))<5)continue;TREES.push({k:['sheesham','aam','sheesham2','aam2','khajoor'][Math.floor(R()*5)],x,z,s:1.1+R()*.8,r:R()*6,y:hgt(x,z)-.1})}
   for(const f of FIELDS)for(const [x,z] of[[f.x0-1.5,f.z0-1.5],[f.x1+1.5,f.z1+1.5]])if(Math.abs(x-ROADX)>4&&R()<.8)tree(R()<.5?'sheesham':'sheesham2',x,z,1.1,R()*6);
   for(const p of [[4,2],[-13,3.2]])occr.push([p[0],p[1],3,.12]);
-  buildSplat();terrain();flushStatic(scene);
+  buildSplat();terrain();
 }
+export const flush=()=>flushStatic(scene);
+export {place};
 // ---- trees with impostor LOD
 const TL={};let impMesh;
 const KIND=['sheesham','sheesham2','aam','aam2','malta','khajoor','khajoor2','bohar'];

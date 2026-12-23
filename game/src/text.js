@@ -1,6 +1,6 @@
 // every line is [Roman Urdu, Urdu]
 export const UI={
- title:['Gaon Ki Yaadein','گاؤں کی یادیں'],sub:['Woh zamana, woh log, woh raunaq','وہ زمانہ، وہ لوگ، وہ رونق'],
+ title:['Vil Age','وِل ایج'],sub:['Gaon ki yaadein: woh zamana, woh log, woh raunaq','گاؤں کی یادیں: وہ زمانہ، وہ لوگ، وہ رونق'],
  start:['Gaon chalein','گاؤں چلیں'],who:['Aap kaun hain?','آپ کون ہیں؟'],man:['Jawan','جوان'],woman:['Baji','باجی'],boy:['Larka','لڑکا'],girl:['Larki','لڑکی'],
  loading:['Gaon jaag raha hai','گاؤں جاگ رہا ہے'],journal:['Yaadein','یادیں'],settings:['Settings','ترتیبات'],
  quality:['Graphics','گرافکس'],low:['Halki','ہلکی'],med:['Darmiyani','درمیانی'],high:['Aala','اعلیٰ'],sound:['Awaz','آواز'],on:['On','کھلی'],off:['Off','بند'],lang:['Zaban','زبان'],
@@ -12,6 +12,9 @@ export const UI={
  arrive:['Aap apne gaon pahunch gaye hain. Chaupal, kuwan, khet, baagh, naher: jahan dil kare ghoomein.','آپ اپنے گاؤں پہنچ گئے ہیں۔ چوپال، کنواں، کھیت، باغ، نہر: جہاں دل کرے گھومیں۔'],
  meters:['{n} qadam','{n} قدم']};
 export const ACT={
+ uthao:['Uthayein','اٹھائیں'],phenk:['Phenkein','پھینکیں'],rakh:['Rakh dein','رکھ دیں'],chaak:['Chaak par bartan banayein','چاک پر برتن بنائیں'],dabao:['Daba kar rakhein','دبا کر رکھیں'],khaddi:['Khaddi chalayein','کھڈی چلائیں'],khat:['Khat khat','کھٹ کھٹ'],ahran:['Loha peetein','لوہا پیٹیں'],
+ jalebi:['Garam jalebi khayein','گرم جلیبی کھائیں'],bhatti:['Bhunay daane khayein','بھنے دانے کھائیں'],gurr:['Garam gurr chakhein','گرم گڑ چکھیں'],choori:['Choorian dekhein','چوڑیاں دیکھیں'],phirki:['Phirki lein','پھرکی لیں'],chandol:['Chandol par baithein','چنڈول پر بیٹھیں'],tonga:['Tongay par baithein','تانگے پر بیٹھیں'],
+ baja:['Baaja chalayein','باجا چلائیں'],okhli:['Okhli mein kootein','اوکھلی میں کوٹیں'],naai:['Hajamat banwayein','حجامت بنوائیں'],taal:['Taali maarein','تالی ماریں'],
  sit:['Manji par baithein','منجی پر بیٹھیں'],qissa:['Baba ji se qissa sunein','بابا جی سے قصہ سنیں'],well:['Pani bharein','پانی بھریں'],pour:['Matka rakh dein','مٹکا رکھ دیں'],roti:['Tandoor ki roti khayein','تندور کی روٹی کھائیں'],
  trin:['Trinjan mein baithein','ترنجن میں بیٹھیں'],peengh:['Peengh jhoolein','پینگ جھولیں'],push:['Zor lagayein','زور لگائیں'],gulli:['Gulli danda khelein','گلی ڈنڈا کھیلیں'],hit:['Maarein','ماریں'],kanche:['Kanche khelein','کنچے کھیلیں'],shoot:['Nishana','نشانہ'],
  patang:['Patang urayein','پتنگ اڑائیں'],pull:['Kheenchein','کھینچیں'],tyre:['Tyre chalayein','ٹائر چلائیں'],katai:['Gandum kaatein','گندم کاٹیں'],hal:['Hal chalayein','ہل چلائیں'],rahat:['Rahat ki gaadhi par baithein','رہٹ کی گادھی پر بیٹھیں'],
@@ -19,6 +22,18 @@ export const ACT={
  hatti:['Hatti se cheez lein','ہٹی سے چیز لیں'],school:['Takhti likhein','تختی لکھیں'],radio:['Radio sunein','ریڈیو سنیں'],nalka:['Nalka geerein','نلکا گیڑیں'],masjid:['Chabutre par baithein','چبوترے پر بیٹھیں'],swim:['Tairein','تیریں']};
 // memories: title, line, where to go
 export const MEM={
+ chaak:[['Kumhar Ka Chaak','کمہار کا چاک'],['Geeli mitti, ghoomta chaak, aur do haath. Har ghar ka ghara isi chaak se utra tha.','گیلی مٹی، گھومتا چاک، اور دو ہاتھ۔ ہر گھر کا گھڑا اسی چاک سے اترا تھا۔']],
+ lohar:[['Lohar Ki Bhatti','لوہار کی بھٹی'],['Than than ki awaz door tak jati thi. Daranti ho ya chaabi, sab yahin banti thi.','ٹھن ٹھن کی آواز دور تک جاتی تھی۔ درانتی ہو یا چابی، سب یہیں بنتی تھی۔']],
+ khaddi:[['Khaddi','کھڈی'],['Khat khat ki taal par khes bunte the. Aik khes, teen naslein.','کھٹ کھٹ کی تال پر کھیس بنتے تھے۔ ایک کھیس، تین نسلیں۔']],
+ jalebi:[['Garam Jalebi','گرم جلیبی'],['Kaghaz mein lipti jalebi, ungliyon par sheera, aur mela abhi baqi.','کاغذ میں لپٹی جلیبی، انگلیوں پر شیرہ، اور میلہ ابھی باقی۔']],
+ bhatti:[['Daano Ki Bhatti','دانوں کی بھٹی'],['Jholi mein garam chanay, sard shaam, aur bhatti ke gird saari duniya ki baatein.','جھولی میں گرم چنے، سرد شام، اور بھٹی کے گرد ساری دنیا کی باتیں۔']],
+ gurr:[['Taaza Gurr','تازہ گڑ'],['Belnay ki choon choon, karah ki bhaap, aur ungli par lagta garam gurr.','بیلنے کی چوں چوں، کڑاہ کی بھاپ، اور انگلی پر لگتا گرم گڑ۔']],
+ mela:[['Gaon Ka Mela','گاؤں کا میلہ'],['Kaanch ki choorian, kaghaz ki phirki, aur do aanay mein poori duniya.','کانچ کی چوڑیاں، کاغذ کی پھرکی، اور دو آنے میں پوری دنیا۔']],
+ chandol:[['Chandol','چنڈول'],['Upar se poora gaon nazar aata tha, aur neeche se Ammi ki awaz.','اوپر سے پورا گاؤں نظر آتا تھا، اور نیچے سے امی کی آواز۔']],
+ tonga:[['Tongay Ki Sawari','تانگے کی سواری'],['Taap taap taap. Rasta lamba tha, par kisi ko pahunchne ki jaldi nahi thi.','ٹاپ ٹاپ ٹاپ۔ راستہ لمبا تھا، پر کسی کو پہنچنے کی جلدی نہیں تھی۔']],
+ luddi:[['Dhol Aur Luddi','ڈھول اور لڈی'],['Dhol bajta to paon khud uthte. Kisi ko aana zaroori nahi tha, bas saath hona kaafi tha.','ڈھول بجتا تو پاؤں خود اٹھتے۔ کسی کو آنا ضروری نہیں تھا، بس ساتھ ہونا کافی تھا۔']],
+ sandook:[['Dada Ka Sandook','دادا کا صندوق'],['Taala khula to sona nahi nikla, poora aik zamana nikla.','تالا کھلا تو سونا نہیں نکلا، پورا ایک زمانہ نکلا۔']],
+ laltain:[['Dada Ki Laltain','دادا کی لالٹین'],['Aik laltain jali, aur saara gaon us ki roshni mein aa baitha.','ایک لالٹین جلی، اور سارا گاؤں اس کی روشنی میں آ بیٹھا۔']],
  baithak:[['Bohar Ki Chaupal','بوہڑ کی چوپال'],['Bohar ki chhaon, huqqe ki gur-gur, aur baton mein dhalti shaam. Koi ghari nahi dekhta tha.','بوہڑ کی چھاؤں، حقے کی گڑگڑ، اور باتوں میں ڈھلتی شام۔ کوئی گھڑی نہیں دیکھتا تھا۔']],
  kuwan:[['Kuwen Ka Pani','کنویں کا پانی'],['Sar par matka, saath saheliyan, aur ghar tak khatam na hone wali baatein.','سر پر مٹکا، ساتھ سہیلیاں، اور گھر تک ختم نہ ہونے والی باتیں۔']],
  roti:[['Tandoor Ki Roti','تندور کی روٹی'],['Garam roti par makkhan, saath lassi. Maa pehle sab ko khilati, phir khud khati.','گرم روٹی پر مکھن، ساتھ لسی۔ ماں پہلے سب کو کھلاتی، پھر خود کھاتی۔']],
@@ -42,6 +57,8 @@ export const MEM={
  radio:[['Chaupal Ka Radio','چوپال کا ریڈیو'],['Poore gaon ka aik radio. Khabrein sab sunte, aur gaane par sab chup ho jate.','پورے گاؤں کا ایک ریڈیو۔ خبریں سب سنتے، اور گانے پر سب چپ ہو جاتے۔']],
  barish:[['Pehli Barish','پہلی بارش'],['Mitti se uthti khushbu, parnale ka shor, aur galiyon mein bhaagte bachay.','مٹی سے اٹھتی خوشبو، پرنالے کا شور، اور گلیوں میں بھاگتے بچے۔']]};
 export const TALK={
+ khilona:[['Khilonay Wala','کھلونے والا'],[['Phirki lo, latoo lo! Hawa muft hai, phirki do aanay ki.','پھرکی لو، لٹو لو! ہوا مفت ہے، پھرکی دو آنے کی۔']]],tanga:[['Tangay Wala','تانگے والا'],[['Baitho ji! Moti ko raasta zabani yaad hai.','بیٹھو جی! موتی کو راستہ زبانی یاد ہے۔']]],
+ gurr:[['Rehmat Ali','رحمت علی'],[['Gurr thanda ho to meetha, garam ho to jannat.','گڑ ٹھنڈا ہو تو میٹھا، گرم ہو تو جنت۔']]],mela:[['Bachay','بچے'],[['Aur ooncha! Aur ooncha!','اور اونچا! اور اونچا!']]],
  baba:[['Baba Rehmat','بابا رحمت'],[['Aao puttar, baitho. Shehar se kab aaye?','آؤ پتر، بیٹھو۔ شہر سے کب آئے؟'],['Huqqa taaza hai, chhaon gehri hai. Jaldi kis baat ki?','حقہ تازہ ہے، چھاؤں گہری ہے۔ جلدی کس بات کی؟']]],
  elder1:[['Chacha Fazal','چاچا فضل'],[['Is saal gandum achi hui hai. Allah ka shukar.','اس سال گندم اچھی ہوئی ہے۔ اللہ کا شکر۔'],['Akele ka khet kab kat-ta hai? Kal sab mil kar mera kaatenge, parson tumhara.','اکیلے کا کھیت کب کٹتا ہے؟ کل سب مل کر میرا کاٹیں گے، پرسوں تمہارا۔']]],
  elder2:[['Baba Karam Din','بابا کرم دین'],[['Yeh bohar mere dada ne lagaya tha. Teen naslein is ki chhaon mein baithi hain.','یہ بوہڑ میرے دادا نے لگایا تھا۔ تین نسلیں اس کی چھاؤں میں بیٹھی ہیں۔'],['Faisla kachehri mein nahi, yahin hota tha. Aur sab maante the.','فیصلہ کچہری میں نہیں، یہیں ہوتا تھا۔ اور سب مانتے تھے۔']]],
@@ -92,6 +109,10 @@ export const QISSA=[[
  ['Yeh un dinon ki baat hai jab gaon mein aik hi laltain thi.','یہ ان دنوں کی بات ہے جب گاؤں میں ایک ہی لالٹین تھی۔'],['Jis ghar mein mehman aata, woh laltain us ghar mein jalti.','جس گھر میں مہمان آتا، وہ لالٹین اس گھر میں جلتی۔'],['Aik raat toofan aaya. Teen musafir raasta bhool gaye.','ایک رات طوفان آیا۔ تین مسافر راستہ بھول گئے۔'],['Mere abba laltain le kar is bohar ke neeche saari raat kharay rahe.','میرے ابا لالٹین لے کر اس بوہڑ کے نیچے ساری رات کھڑے رہے۔'],['Subah teeno musafir isi roshni ko dekh kar pahunche.','صبح تینوں مسافر اسی روشنی کو دیکھ کر پہنچے۔'],['Puttar, roshni laltain mein nahi hoti. Logon mein hoti hai.','پتر، روشنی لالٹین میں نہیں ہوتی۔ لوگوں میں ہوتی ہے۔']],[
  ['Mere dada ke paas aik bail tha, naam tha Sultan.','میرے دادا کے پاس ایک بیل تھا، نام تھا سلطان۔'],['Aik saal qeht para. Dada Sultan ko mandi le gaye.','ایک سال قحط پڑا۔ دادا سلطان کو منڈی لے گئے۔'],['Bech diya, magar raat bhar so na sake.','بیچ دیا، مگر رات بھر سو نہ سکے۔'],['Fajr ke waqt darwaze par dastak hui. Sultan rassi tura kar laut aaya tha.','فجر کے وقت دروازے پر دستک ہوئی۔ سلطان رسی تڑا کر لوٹ آیا تھا۔'],['Us din gaon walon ne chanda kar ke mandi wale ke paise lauta diye.','اس دن گاؤں والوں نے چندہ کر کے منڈی والے کے پیسے لوٹا دیے۔'],['Jo apna ho, woh laut aata hai. Tum bhi to laut aaye ho.','جو اپنا ہو، وہ لوٹ آتا ہے۔ تم بھی تو لوٹ آئے ہو۔']]];
 export const LINES={
+ chaak:[['Daba kar rakhein, mitti uthti jaye gi. Zyada mat dabayein.','دبا کر رکھیں، مٹی اٹھتی جائے گی۔ زیادہ مت دبائیں۔']],gir:[['Mitti baith gayi!','مٹی بیٹھ گئی!']],khaddi:[['Taana khuda ka, baana bande ka. Kapra dono se banta hai.','تانا خدا کا، بانا بندے کا۔ کپڑا دونوں سے بنتا ہے۔']],
+ jalebi:[['Garma garam jalebi! Pehli muft, doosri bhi muft, teesri par baat karenge.','گرما گرم جلیبی! پہلی مفت، دوسری بھی مفت، تیسری پر بات کریں گے۔']],bhatti:[['Bhatti ke gird jo baatein hoti hain, woh kisi kitaab mein nahi.','بھٹی کے گرد جو باتیں ہوتی ہیں، وہ کسی کتاب میں نہیں۔']],gurr:[['Gurr thanda ho to meetha, garam ho to jannat.','گڑ ٹھنڈا ہو تو میٹھا، گرم ہو تو جنت۔']],
+ choori:[['Choorian le lo, choorian! Hari, laal, peeli, kaanch ki choorian!','چوڑیاں لے لو، چوڑیاں! ہری، لال، پیلی، کانچ کی چوڑیاں!']],phirki:[['Yeh lo! Jitna tez bhaago ge, utna tez ghoomay gi.','یہ لو! جتنا تیز بھاگو گے، اتنا تیز گھومے گی۔']],chandol:[['Chandol chal pari. Upar se poora gaon dekhein.','چنڈول چل پڑی۔ اوپر سے پورا گاؤں دیکھیں۔']],
+ tonga:[['Tonga naher ke paar baagh tak jata hai.','تانگا نہر کے پار باغ تک جاتا ہے۔']],baja:[['Chaabi bharo, sui rakho, aur poora mohalla khirki mein.','چابی بھرو، سوئی رکھو، اور پورا محلہ کھڑکی میں۔']],okhli:[['Okhli ki dhamak se har ghar jaan leta tha, aaj masala taaza hai.','اوکھلی کی دھمک سے ہر گھر جان لیتا تھا، آج مصالحہ تازہ ہے۔']],naai:[['Hajamat bhi, rishte bhi, aur poore gaon ki khabrein bhi!','حجامت بھی، رشتے بھی، اور پورے گاؤں کی خبریں بھی!']],
  trin:[['Charkha gharr-gharr karta hai...','چرخہ گھرر گھرر کرتا ہے...'],['"Ambiyan de booteyan te lag gaya boor ni..."','"امبیاں دے بوٹیاں تے لگ گیا بور نی..."'],['Sab hans parti hain. Kisi ne phir Zainab ka naam liya hai.','سب ہنس پڑتی ہیں۔ کسی نے پھر زینب کا نام لیا ہے۔'],['Dhaaga lamba hota jata hai, aur dopehr chhoti.','دھاگا لمبا ہوتا جاتا ہے، اور دوپہر چھوٹی۔']],
  roti:[['Ammi: Yeh lo, pehli roti tumhari.','امی: یہ لو، پہلی روٹی تمہاری۔'],['Garam roti par makkhan pighal raha hai...','گرم روٹی پر مکھن پگھل رہا ہے...'],['Ammi: Aik aur. Nahi, baat na karo, aik aur.','امی: ایک اور۔ نہیں، بات نہ کرو، ایک اور۔']],
  sit:[['Huqqa ghoom raha hai, baat se baat nikal rahi hai.','حقہ گھوم رہا ہے، بات سے بات نکل رہی ہے۔'],['Kisi ne poocha: is baar mela kab lagega?','کسی نے پوچھا: اس بار میلہ کب لگے گا؟'],['Hawa chali, bohar ke patte bole.','ہوا چلی، بوہڑ کے پتے بولے۔']],
@@ -104,3 +125,6 @@ export const LINES={
  hal:[['Heera! Moti! Seedhe chalo...','ہیرا! موتی! سیدھے چلو...'],['Peeche siyah mitti khul rahi hai, bagle utar rahe hain.','پیچھے سیاہ مٹی کھل رہی ہے، بگلے اتر رہے ہیں۔']],rahat:[['Tindein bhar kar aati hain, khaali ho kar jati hain.','ٹنڈیں بھر کر آتی ہیں، خالی ہو کر جاتی ہیں۔'],['Bail ki ghanti, pani ki awaz, aur neend.','بیل کی گھنٹی، پانی کی آواز، اور نیند۔']],gaari:[['Pahiye ki choon-choon, bailon ki ghantiyan.','پہیے کی چوں چوں، بیلوں کی گھنٹیاں۔'],['Gaari ban ne mahiya chher diya hai.','گاڑی بان نے ماہیا چھیڑ دیا ہے۔']],
  matka:[['Matka bhar gaya. Ab ghar le chalein.','مٹکا بھر گیا۔ اب گھر لے چلیں۔']],full:[['Aik matka hi kaafi hai.','ایک مٹکا ہی کافی ہے۔']],
  bokata:[['Bo kata!','بو کاٹا!']],aam:[['{n} aam','{n} آم']],gan:[['{n} pooley','{n} پولے']],kan:[['{n} kanche nikle','{n} کنچے نکلے']],gul:[['{n} qadam door!','{n} قدم دور!']],miss:[['Chook gaye!','چوک گئے!']],again:[['Phir se','پھر سے']]};
+
+import {TALK2} from './log.js';
+for(const k in TALK2){const [n,l]=TALK2[k];if(TALK[k]){if(n)TALK[k][0]=n;TALK[k][1]=k==='sleep'?l:[...TALK[k][1],...l]}else TALK[k]=[n,l]}

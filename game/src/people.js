@@ -27,7 +27,7 @@ function humanMat(type,L){
 const _a=V3(),_b=V3(),_c=V3(),_q=Q(),_q2=Q(),UP=V3(0,1,0);
 const D=(x,y,z)=>V3(x,y,z).normalize();
 export class Human{
-  constructor(type,L={},x=0,z=0,ry=0){this.type=type;const m=M[type];const root=this.root=new THREE.Group();this.scale=(L.s||1);root.scale.setScalar(this.scale);
+  constructor(type,L={},x=0,z=0,ry=0){this.type=this.bt=type;const m=M[type];const root=this.root=new THREE.Group();this.scale=(L.s||1);root.scale.setScalar(this.scale);
     const jp=m.joints;this.B=jp.map((p,i)=>{const b=new THREE.Bone();b.name=N[i];const q=PAR[i]<0?[0,0,0]:jp[PAR[i]];b.position.set(p[0]-q[0],p[1]-q[1],p[2]-q[2]);return b});PAR.forEach((p,i)=>{if(p>=0)this.B[p].add(this.B[i])});
     this.b={};N.forEach((n,i)=>this.b[n]=this.B[i]);this.T=this.B.map(()=>Q());this.jp=jp.map(p=>V3(...p));const inv=jp.map(p=>new THREE.Matrix4().makeTranslation(-p[0],-p[1],-p[2]));
     const mesh=this.mesh=new THREE.SkinnedMesh(m.geos[0],humanMat(type,L));mesh.add(this.B[0]);mesh.bind(new THREE.Skeleton(this.B,inv),new THREE.Matrix4());mesh.castShadow=true;mesh.receiveShadow=true;mesh.boundingSphere=new THREE.Sphere(V3(0,m.height/2,0),m.height*.95);root.add(mesh);
@@ -61,14 +61,17 @@ export class Human{
     if(this.carry==='head'){this.limb('R','a',D(-.75,.55,.25),D(.35,1,.02));const a=Math.sin(g+PI)*.3;this.limb('L','a',D(.16,-1,a),D(.05,-1,a+.2))}
     else if(this.carry==='tyre'){const a=Math.sin(g*2)*.2;this.limb('R','a',D(-.12,-1,.35+a),D(0,-.75,1));this.limb('L','a',D(.2,-1,-Math.sin(g)*.6),D(0,-.6,.7))}
     else if(this.carry==='bundle'){this.limb('R','a',D(-.7,.6,.2),D(.3,1,0));this.limb('L','a',D(.7,.6,.2),D(-.3,1,0))}
+    else if(this.carry==='cycle'){this.limb('L','a',D(.55,-.62,.62),D(.3,-.3,1));this.limb('R','a',D(-.15,-1,Math.sin(g)*.4),D(-.02,-1,Math.sin(g)*.4+.2))}
+    else if(this.carry==='thaal'){this.limb('L','a',D(.12,-1,.35),D(-.12,-.1,1));this.limb('R','a',D(-.12,-1,.35),D(.12,-.1,1))}
     else if(this.carry==='plough'){this.limb('R','a',D(-.05,-.8,.7),D(.12,-.35,1));this.limb('L','a',D(.2,-1,.1),D(0,-.7,.7));this.set('spine1',.25)}}
-  p_carry(t,dt,k,p,arms,br){this.p_idle(t,dt,k,p,arms,br);this.limb('R','a',D(-.75,.55,.25),D(.35,1,.02));this.set('head',0,0,0)}
+  p_carry(t,dt,k,p,arms,br){this.p_idle(t,dt,k,p,arms,br);if(this.carry!=='head')return;this.limb('R','a',D(-.75,.55,.25),D(.35,1,.02));this.set('head',0,0,0)}
   sitBase(k,h,back=0){this.pelT.y=h+.11*k;this.pelT.z+=back}
   p_sit(t,dt,k,p,arms,br){const h=(p.h??.44)/this.scale;this.sitBase(k,h);const s=Math.sin(t*.3);for(const [sd,x] of[['L',1],['R',-1]])this.footIK(sd,x*(.13+.02*s)*k,Math.max(.07*k,p.hang?h-.40*k:0),this.pelT.z+(.46-(p.tuck||0))*k,V3(x*.25,.6,1));this.set('spine1',.10+br+(p.lean||0));this.set('spine2',.06,s*.06);this.set('head',Math.sin(t*.8)*.05-.05,Math.sin(t*.43)*.25);
     this.reach('L',.13*k,h+.27*k,this.pelT.z+.30*k);this.reach('R',-.13*k,h+.27*k,this.pelT.z+.30*k);
     if(p.act==='hookah'){const u=ss(-.2,.5,Math.sin(t*.45));this.reach('R',lerp(-.14,-.02,u)*k,h+lerp(.42,.60,u)*k,this.pelT.z+lerp(.42,.26,u)*k)}
     if(p.act==='talk'){const g=Math.sin(t*2.1),u=ss(-.1,.4,Math.sin(t*.5));this.reach('R',-.22*k,h+(.42+.10*g*u)*k,this.pelT.z+(.38+.05*g)*k)}
     if(p.act==='chai'){const u=ss(.3,.8,Math.sin(t*.6));this.reach('R',lerp(-.12,-.02,u)*k,h+lerp(.36,.60,u)*k,this.pelT.z+lerp(.34,.24,u)*k)}
+    if(p.act==='khaddi'){const g=Math.sin(t*2.4);this.reach('L',(.22+.12*g)*k,h+.30*k,this.pelT.z+.50*k);this.reach('R',(-.22+.12*g)*k,h+.30*k,this.pelT.z+.50*k);this.set('spine1',.28+.05*Math.sin(t*4.8));this.set('head',.25,.2*g)}
     if(p.act==='stick'){this.reach('R',-.10*k,h+.42*k,this.pelT.z+.42*k);this.reach('L',.02*k,h+.45*k,this.pelT.z+.42*k)}}
   p_cross(t,dt,k,p,arms,br){const h=(p.h||0)/this.scale;this.pelT.y=h+.085*k;for(const [s,x] of[['L',1],['R',-1]])this.limb(s,'l',D(x*.85,-.02,.72),D(-x*1.,-.10,x>0?.18:.32));this.set('spine1',.12+br);this.set('spine2',.06);this.set('head',.04*Math.sin(t*.8),.2*Math.sin(t*.33));
     this.reach('L',.26*k,h+.24*k,this.pelT.z+.28*k);this.reach('R',-.26*k,h+.24*k,this.pelT.z+.28*k);
@@ -81,6 +84,7 @@ export class Human{
     if(!p.act){this.reach('L',.15*k,h+.46*k,.34*k);this.reach('R',-.15*k,h+.46*k,.34*k)}
     if(p.act==='cook'){const g=t*2.2;this.reach('R',(-.06+.06*Math.sin(g))*k,h+.34*k,(.52+.06*Math.cos(g))*k);this.reach('L',.16*k,h+.44*k,.36*k)}
     if(p.act==='wash'){const g=Math.sin(t*5);this.reach('R',-.07*k,h+(.16+.10*Math.max(0,g))*k,(.48+.05*g)*k);this.reach('L',.07*k,h+.13*k,.50*k)}
+    if(p.act==='chaak'){const g=Math.sin(t*1.1)*.03;this.reach('L',.10*k,h+(.36+g)*k,.62*k);this.reach('R',-.10*k,h+(.36+g)*k,.62*k);this.set('spine1',.55);this.set('head',.12,.05*g)}
     if(p.act==='kanche'){const u=ss(.4,.95,Math.sin(t*.8));this.reach('R',-.05*k,h+.10*k,(.42+.10*u)*k);this.reach('L',.05*k,h+.09*k,.44*k);this.set('spine1',.62);this.set('head',-.1)}
     if(p.act==='milk'){const g=Math.sin(t*5);this.reach('R',-.06*k,h+(.42+.07*g)*k,.50*k);this.reach('L',.06*k,h+(.42-.07*g)*k,.50*k)}
     if(p.act==='cut'){const g=Math.sin(t*3);this.reach('L',.06*k,h+.34*k,.50*k);this.reach('R',(-.22+.18*g)*k,h+.14*k,(.42-.06*g)*k)}
@@ -100,6 +104,9 @@ export class Human{
   p_kikli(t,dt,k,p,arms,br){this.limb('L','a',D(-.05,-.35,1),D(-.35,.1,1));this.limb('R','a',D(.05,-.35,1),D(.35,.0,1));this.set('spine1',-.16);this.set('spine2',-.10);this.set('head',-.1);const g=t*9;const s=Math.sin(g);this.limb('L','l',D(.05,-1,.28+.12*s),D(.0,-1,.05-.2*Math.max(0,s)));this.limb('R','l',D(-.05,-1,.28-.12*s),D(0,-1,.05-.2*Math.max(0,-s)));this.pelT.y-=.03}
   p_hop(t,dt,k,p,arms,br){const u=Math.sin((p.u||0)*PI);arms(.55,.1,.3);this.limb('L','l',D(.03,-1,.1+.2*u),D(.02,-1,-.12+.1*u));this.limb('R','l',D(-.05,-1,.35),D(-.02,-.35,-1));this.set('spine1',.12);this.pelT.y-=.02+.03*(1-u)}
   p_chatai(t,dt,k,p,arms,br){this.p_cross(t,dt,k,p,arms,br)}
+  p_hathora(t,dt,k,p,arms,br){const s=p.s||0;this.p_idle(t,dt,k,p,arms,br);this.set('spine1',.18+.22*s);this.set('head',.28);this.limb('R','a',D(-.25,lerp(.35,-.75,s),lerp(.25,.75,s)),D(0,lerp(1,-.25,s),lerp(.15,1,s)));this.limb('L','a',D(.1,-.9,.45),D(-.12,-.35,1))}
+  p_dhol(t,dt,k,p,arms,br){this.p_idle(t,dt,k,p,arms,br);const f=p.v??.35,g=Math.sin(t*7.4)*f,q=Math.sin(t*14.8)*f;this.limb('R','a',D(-.55,-.8,.32),D(.15,-.25+.6*g,.8));this.limb('L','a',D(.55,-.8,.32),D(-.15,-.25+.6*q,.8));this.set('pelvis',0,.12*g,.05*g);this.set('spine2',.05,.1*g)}
+  p_nach(t,dt,k,p,arms,br){const b=t*2*PI*1.19,s=Math.sin(b),c=Math.sin(b*.5),u=Math.max(0,s);this.pelT.y-=(.05-.05*Math.abs(s))*k;this.pelT.x=c*.05;this.limb('L','l',D(.08,-1,c>0?.35*u:.05),D(.03,-1,c>0?-.4*u:-.08));this.limb('R','l',D(-.08,-1,c<0?.35*u:.05),D(-.03,-1,c<0?-.4*u:-.08));const m=p.m||0;if(m===0){this.limb('L','a',D(.5,.45+.3*s,.3),D(-.1,1,.15*c));this.limb('R','a',D(-.5,.45+.3*s,.3),D(.1,1,.15*c))}else{const v=.5+.5*c;this.limb('L','a',D(.6,lerp(-.4,.7,v),.4),D(-.25,.7,.4));this.limb('R','a',D(-.6,lerp(.7,-.4,v),.4),D(.25,.7,.4))}this.set('pelvis',0,.18*c,.07*c);this.set('spine2',0,-.15*c,-.06*c);this.set('head',0,.15*c,.08*s)}
   p_wave(t,dt,k,p,arms,br){this.p_idle(t,dt,k,p,arms,br);this.limb('R','a',D(-.7,.45,.2),D(-.15+.4*Math.sin(t*7),1,.15))}
   p_drive(t,dt,k,p,arms,br){this.p_sit(t,dt,k,{h:p.h,tuck:.02,hang:1},arms,br);const h=p.h/this.scale;this.reach('R',-.10*k,h+(.40+.03*Math.sin(t*2))*k,this.pelT.z+.42*k);this.reach('L',.10*k,h+.38*k,this.pelT.z+.42*k)}
 }
@@ -107,7 +114,7 @@ export class Human{
 function cluster(g,s){const p=g.attributes.position,c=g.attributes.color,ix=g.index.array,rep=new Map(),r=new Uint32Array(p.count);for(let i=0;i<p.count;i++){const id=c.getW(i)*255|0,k=Math.round(p.getX(i)/s)+','+Math.round(p.getY(i)/s)+','+Math.round(p.getZ(i)/s)+','+id;if(!rep.has(k))rep.set(k,i);r[i]=rep.get(k)}const o=[],seen=new Set();for(let i=0;i<ix.length;i+=3){const a=r[ix[i]],b=r[ix[i+1]],d=r[ix[i+2]];if(a===b||b===d||a===d)continue;o.push(a,b,d)}const q=new THREE.BufferGeometry();for(const k in g.attributes)q.setAttribute(k,g.attributes[k]);q.setIndex(new THREE.BufferAttribute(new Uint16Array(o),1));return q}
 const T_mul=(a,b)=>a.multiply(b);
 // --------- animals ----------
-const animMat=()=>animMat.m||(animMat.m=(()=>{const m=new THREE.MeshLambertMaterial({vertexColors:true});return patch(m,'animal',{fsPre:'varying vec2 vF;uniform sampler2D uNoise;',vsPre:'varying vec2 vF;',vs:'vF=uv;',fs:'{float f_=texture2D(uNoise,vF*vec2(2.2,.7)).b,f2_=texture2D(uNoise,vF*vec2(7.,2.2)).g;diffuseColor.rgb*=.70+.38*f_+.26*f2_;}'})})());
+const animMat=()=>animMat.m||(animMat.m=(()=>{const m=new THREE.MeshLambertMaterial({vertexColors:true});return patch(m,'animal',{fsPre:'varying vec2 vF;uniform sampler2D uNoise;',vsPre:'varying vec2 vF;',vs:'vF=uv;',fs:'{float f_=texture2D(uNoise,vF*vec2(.9,1.1)).r,f2_=texture2D(uNoise,vF*vec2(13.,3.6)).g;diffuseColor.rgb*=.78+.20*f_+.20*f2_;}'})})());
 export class Animal{
   constructor(type,x,z,ry=0,o={}){const m=M[type];this.type=type;const g=this.root=new THREE.Group();const s=o.s||1;g.scale.setScalar(s);this.B=m.joints.map((p,i)=>{const b=new THREE.Bone(),q=m.parents[i]<0?[0,0,0]:m.joints[m.parents[i]];b.position.set(p[0]-q[0],p[1]-q[1],p[2]-q[2]);return b});m.parents.forEach((p,i)=>{if(p>=0)this.B[p].add(this.B[i])});this.b={};m.names.forEach((n,i)=>this.b[n]=this.B[i]);this.y0=m.joints[0][1];
     const q=this.mesh=new THREE.SkinnedMesh(m.geos[0],animMat());q.add(this.B[0]);q.bind(new THREE.Skeleton(this.B,m.joints.map(p=>new THREE.Matrix4().makeTranslation(-p[0],-p[1],-p[2]))),new THREE.Matrix4());q.castShadow=true;q.receiveShadow=true;const R=m.geos[0].boundingSphere||(m.geos[0].computeBoundingSphere(),m.geos[0].boundingSphere);q.boundingSphere=new THREE.Sphere(R.center.clone(),R.radius*1.2);g.add(q);

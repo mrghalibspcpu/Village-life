@@ -6,23 +6,26 @@ import {people,animals,talkers,spots,toys,seatOf,handPos,hold,drop,updHolds,head
 import {UI,ACT,MEM,TALK,QISSA,LINES} from './text.js';
 import {$,tr,txt,show,say,clearSay,nextLine,talking,note,meter,meterPos,setAct,memory,st,save,fade,panel} from './ui.js';
 import {fx} from './sound.js';
+import {talkTo,updKaam,kaamGuide,kaamWho,kaam,openKaam} from './kaam.js';
+import {who,setFollow} from './life.js';
+import {choosing,talkH} from './ui.js';const AAGE=['Aage','آگے'];
 const PI=Math.PI;
 export const P={h:null,p:V3(1.6,0,15.6),vy:0,yaw:.02,pit:.2,dist:3.7,cd:3.7,fp:false,act:null,ry:PI,swim:0,wetT:0,runT:0,radio:0};
 export const inp={x:0,y:0,run:0,tap:0,held:false,ex:0};
-const LK={man:{kameez:'#cdbb93',shalwar:'#cdbb93',tone:[1,1,1]},woman:{kameez:'#0f7f6c',shalwar:'#f2b632',dupatta:'#d7263d',trim:'#f6c945',c2:'#ffe6a0',kp:'phul',hem:1},boy:{kameez:'#3e6fa8',shalwar:'#e8dfc8'},girl:{kameez:'#d43d6a',shalwar:'#f3c63f',kp:'phul',c2:'#ffe6a0',hem:1}};
-export function setWho(w){const o=P.h;if(o&&P.act)endAct();if(P.carry)dropPot();const h=new Human(w,LK[w],P.p.x,P.p.z,P.ry);if(o)scene.remove(o.root);P.h=h;h.eyeH=h.H*.93;st.who=w;save();h.noLook=false;return h}
+export const LK={man:{kameez:'#cdbb93',shalwar:'#cdbb93',tone:[1,1,1]},woman:{kameez:'#0f7f6c',shalwar:'#f2b632',dupatta:'#d7263d',trim:'#f6c945',c2:'#ffe6a0',kp:'phul',hem:1},boy:{kameez:'#3e6fa8',shalwar:'#e8dfc8'},girl:{kameez:'#d43d6a',shalwar:'#f3c63f',kp:'phul',c2:'#ffe6a0',hem:1}};
+export function setWho(w){const o=P.h;if(o&&P.act)endAct();if(P.carry)dropPot();const h=new Human(w,LK[w],P.p.x,P.p.z,P.ry);if(o)scene.remove(o.root);P.h=h;h.eyeH=h.H*.93;st.who=w;save();kaamWho();h.noLook=false;return h}
 const D2=(x,z)=>Math.hypot(P.p.x-x,P.p.z-z);
 // ------------- things you can do ----------------
 const line=k=>LINES[k];
 function sitAt(o){return()=>start({k:o.k,pos:()=>o.pos,ry:o.ry,y:o.y,pose:o.pose||'cross',P:o.P||{},lines:o.lines,mem:o.mem,on:o.on,off:o.off,upd:o.upd,pit:o.pit,dist:o.dist})}
-export const THINGS=[];const add=(x,z,r,label,go,o={})=>{THINGS.push({x,z,r,label,go,...o})};
+export const THINGS=[];export const add=(x,z,r,label,go,o={})=>{THINGS.push({x,z,r,label,go,...o})};
 export const WHERE={};
 export function buildGame(){
   const hm=HOMES.home,w=(h,x,z)=>h.w(x,z);
   // baithak
   const q1=spots.sit;add(q1[0],q1[1],1.3,ACT.sit,sitAt({pos:[q1[0],q1[1]],ry:q1[2],pose:'sit',P:{},lines:'sit',mem:'baithak'}));WHERE.baithak=[q1[0],q1[1]];
   const q2=spots.sit2;add(q2[0],q2[1],1.25,ACT.radio,sitAt({k:'radio',pos:[q2[0],q2[1]],ry:q2[2],pose:'sit',lines:'radio',mem:'radio',on:()=>{P.radio=1},off:()=>{P.radio=0}}));WHERE.radio=[q2[0],q2[1]];
-  const b=spots.baba.root.position;let qi=0;add(b.x-.9,b.z+.2,1.35,ACT.qissa,()=>{start({pos:()=>[2.75,1.75],ry:Math.atan2(b.x-2.75,b.z-1.75),pose:'cross',P:{},custom:QISSA[qi++%QISSA.length],who:TALK.baba[0],mem:'baithak'})});
+  const b=spots.baba.root.position.clone();let qi=0;const qs=()=>{start({pos:()=>[2.75,1.75],ry:Math.atan2(b.x-2.75,b.z-1.75),pose:'cross',P:{},custom:QISSA[qi++%QISSA.length],who:TALK.baba[0],h:who.baba,mem:'baithak'})};kaam.qissa=qs;kaam.guide=id=>{const h=who[id];guide={id:null,p:()=>h.inn?null:[h.root.position.x,h.root.position.z],l:TALK[id][0]}};add(b.x-.9,b.z+.2,1.35,ACT.qissa,qs,{ok:()=>who.baba.life.at==='kaam'});
   // well -> home
   const q3=spots.well;WHERE.kuwan=q3;const me=()=>P.carry;add(q3[0],q3[1],1.5,ACT.well,()=>{if(P.carry)return say(null,line('full'));let g=0,n=0;start({pos:()=>q3,ry:spots.wellRy,pose:'pull',P:{g:0},label:ACT.pull,upd(dt){this.v=damp(this.v||0,0,1.5,dt);g+=this.v*dt;P.h.P.g=g;meterPos(clamp(g/16,0,1));if(g>16){endAct();givePot();say(null,line('matka'))}},tap(){this.v=Math.min(6,(this.v||0)+2.6);fx('pull');if(++n%2)fx('splash')},on(){meter(true,.96,1)},off(){meter(false)}})});
   const q4=w(hm,-4.9,1.3);add(q4[0],q4[1],1.5,ACT.pour,()=>{dropPot();fx('splash');memory('kuwan')},{when:()=>P.carry==='pot'});P.potHome=q4;
@@ -36,15 +39,15 @@ export function buildGame(){
   WHERE.kanche=[2.2,13.5];add(2.2,13.5,1.7,ACT.kanche,kanche);
   // patang: open ground or the roof at home
   const roof=w(hm,.6,-4.6);WHERE.patang=roof;add(roof[0],roof[1],1.3,ACT.patang,()=>patang(),{y:3.3});add(33,38,3,ACT.patang,()=>patang());add(-3.5,-9,1.6,ACT.patang,()=>patang());
-  WHERE.tyre=[7.2,-7.4];const ty=inst('tyre');ty.position.set(7.2,groundAt(7.2,-7.4)+.33,-7.4);ty.rotation.z=.12;scene.add(ty);add(7.2,-7.4,1.4,ACT.tyre,()=>{let d=0;const o=P.p.clone();start({free:1,move:1,on(){P.h.carry='tyre'},off(){P.h.carry=null;const r=P.ry;ty.position.set(P.p.x+Math.sin(r)*.7,groundAt(P.p.x,P.p.z,P.p.y)+.33,P.p.z+Math.cos(r)*.7);T.x=ty.position.x;T.z=ty.position.z},upd(dt){d+=o.distanceTo(P.p);o.copy(P.p);const r=P.ry;ty.position.set(P.p.x+Math.sin(r)*.75-Math.cos(r)*.1,P.p.y+.33,P.p.z+Math.cos(r)*.75+Math.sin(r)*.1);ty.rotation.set(ty.rotation.x+P.h.speed*dt/.33,r,0,'YXZ');if(d>70)memory('tyre')}})});const T=THINGS[THINGS.length-1];
+  const ty=inst('tyre');ty.position.set(7.2,groundAt(7.2,-7.4)+.33,-7.4);ty.rotation.z=.12;scene.add(ty);WHERE.tyre=()=>[ty.position.x,ty.position.z];add(7.2,-7.4,1.4,ACT.tyre,()=>{let d=0;const o=P.p.clone();start({free:1,move:1,on(){P.h.carry='tyre'},off(){P.h.carry=null;const r=P.ry;ty.position.set(P.p.x+Math.sin(r)*.7,groundAt(P.p.x,P.p.z,P.p.y)+.33,P.p.z+Math.cos(r)*.7);T.x=ty.position.x;T.z=ty.position.z},upd(dt){d+=o.distanceTo(P.p);o.copy(P.p);const r=P.ry;ty.position.set(P.p.x+Math.sin(r)*.75-Math.cos(r)*.1,P.p.y+.33,P.p.z+Math.cos(r)*.75+Math.sin(r)*.1);ty.rotation.set(ty.rotation.x+P.h.speed*dt/.33,r,0,'YXZ');if(d>70)memory('tyre')}})});const T=THINGS[THINGS.length-1];
   // katai
-  WHERE.katai=spots.katai;const F=FIELDS.filter(f=>f.k==='wheat');add(0,0,0,ACT.katai,()=>{let n=0,sw=0,bun=0;const d=inst('daanti');start({free:1,move:1,label:ACT.katai,on(){hold(P.h,'R',d,(o,h)=>o.rotation.set(PI/2,h.root.rotation.y+(sw>0?lerp(-1.1,.8,1-sw/.34):0),0,'YXZ'))},off(){drop(P.h,d)},tap(){if(sw>0)return;sw=.34;fx('cut');const r=P.ry,c=cutCrop(P.p.x+Math.sin(r)*.85,P.p.z+Math.cos(r)*.85,1.0);n+=c;if(n>(bun+1)*14){bun++;const b=toys.bundle(),x=P.p.x-Math.sin(r)*1.1,z=P.p.z-Math.cos(r)*1.1;b.position.set(x,hgt(x,z)+.2,z);b.rotation.set(PI/2,r+1.5,0,'YXZ');scene.add(b);note(line('gan')[0],{n:bun});if(bun>=3)memory('katai')}},upd(dt){sw=Math.max(0,sw-dt);P.h.fast=sw>0;P.h.over=sw>0?h=>{const u=1-sw/.34;h.set('spine1',.55,lerp(-.3,.35,u));h.limb('R','a',V3(lerp(-.7,.3,u),-1,.7),V3(lerp(-.3,.5,u),-.7,.6));h.limb('L','a',V3(.1,-1,.8),V3(-.1,-.6,1))}:null}})},{at:()=>{if(P.act)return null;for(const f of F){const x=clamp(P.p.x,f.x0,f.x1),z=clamp(P.p.z,f.z0,f.z1);if(D2(x,z)<1.0)return[P.p.x,P.p.z]}return null}});
+  WHERE.katai=spots.katai;const F=FIELDS.filter(f=>f.k==='wheat');add(0,0,0,ACT.katai,()=>{let n=0,sw=0,bun=0;const d=inst('daanti');start({free:1,move:1,label:ACT.katai,on(){hold(P.h,'R',d,(o,h)=>o.rotation.set(PI/2,h.root.rotation.y+(sw>0?lerp(-1.1,.8,1-sw/.34):0),0,'YXZ'))},off(){drop(P.h,d)},tap(){if(sw>0)return;sw=.34;fx('cut');const r=P.ry,c=cutCrop(P.p.x+Math.sin(r)*.85,P.p.z+Math.cos(r)*.85,1.0);n+=c;if(n>(bun+1)*14){bun++;const b=toys.bundle(),x=P.p.x-Math.sin(r)*1.1,z=P.p.z-Math.cos(r)*1.1;b.position.set(x,hgt(x,z)+.2,z);b.rotation.set(PI/2,r+1.5,0,'YXZ');scene.add(b);note(line('gan')[0],{n:bun});if(bun>=3)memory('katai')}},upd(dt){sw=Math.max(0,sw-dt);P.h.fast=sw>0;P.h.over=sw>0?h=>{const u=1-sw/.34;h.set('spine1',.55,lerp(-.3,.35,u));h.limb('R','a',V3(lerp(-.7,.3,u),-1,.7),V3(lerp(-.3,.5,u),-.7,.6));h.limb('L','a',V3(.1,-1,.8),V3(-.1,-.6,1))}:null}})},{at:()=>{if(P.act)return null;for(const f of F){const x=clamp(P.p.x,f.x0,f.x1),z=clamp(P.p.z,f.z0,f.z1);if(D2(x,z)<1.0)return[P.p.x+.49,P.p.z]}return null}});
   // hal
   WHERE.hal=()=>[toys.haali.root.position.x,toys.haali.root.position.z];add(0,0,2.0,ACT.hal,()=>{const k=toys.haali;start({free:1,nopos:1,lines:'hal',mem:'hal',on(){k.gone=true;P.h.carry='plough'},off(){k.gone=false;P.h.carry=null;P.h.pose='idle';P.p.x+=1},upd(){P.p.copy(k.root.position);turn(k.root.rotation.y);P.h.pose='walk';P.h.speed=.78}})},{at:()=>{const p=toys.haali.root.position;return[p.x,p.z]}});
   // rahat
   WHERE.rahat=[PTS.rahat[0]+6,PTS.rahat[1]+4.2];add(PTS.rahat[0]+6,PTS.rahat[1],4.6,ACT.rahat,()=>{start({free:1,pose:'sit',P:{h:1.34,hang:1},lines:'rahat',mem:'rahat',dist:5,upd(){const a=toys.rahatA(),x=PTS.rahat[0]+6+Math.cos(-a)*2.1,z=PTS.rahat[1]+Math.sin(-a)*2.1;P.p.set(x,hgt(x,z),z);turn(Math.atan2(-Math.sin(-a),Math.cos(-a)))},off(){const a=toys.rahatA()+2.2;P.p.x=PTS.rahat[0]+6+Math.cos(-a)*4.6;P.p.z=PTS.rahat[1]+Math.sin(-a)*4.6}})});
   // baagh
-  WHERE.baagh=()=>{const t=PTS.baagh[7];return[t[0]+1,t[1]+1]};let aam=0;const FT=TREES.filter(t=>/aam|malta/.test(t.k)&&Math.abs(t.x)<120&&Math.abs(t.z)<120);add(0,0,0,ACT.aam,()=>{const t=near(FT,2.7);const f=new THREE.Mesh(new THREE.SphereGeometry(t.k==='malta'?.05:.055,10,8),new THREE.MeshLambertMaterial({color:t.k==='malta'?'#f28a1c':'#eeb422'}));f.scale.y=t.k==='malta'?1:1.35;let u=0;start({pos:()=>[P.p.x,P.p.z],ry:Math.atan2(t.x-P.p.x,t.z-P.p.z)+.5,pose:'reachup',noex:1,upd(dt){u+=dt;if(u>.75&&!this.g){this.g=1;fx('pluck');hold(P.h,'R',f)}if(u>1.1)P.h.pose='idle',P.h.extra=(h)=>{const k=ss(1.2,1.6,u);h.reach('R',-.02*h.k,lerp(1.0,1.42,k)*h.k,.24*h.k)};if(u>2.6)endAct()},off(){drop(P.h,f);aam++;note(line('aam')[0],{n:aam});if(aam>=3)memory('baagh')}})},{at:()=>near(FT,2.7)&&[P.p.x,P.p.z],lab:()=>near(FT,2.7).k==='malta'?ACT.malta:ACT.aam});
+  WHERE.baagh=()=>{const t=PTS.baagh[7];return[t[0]+1,t[1]+1]};let aam=0;const FT=TREES.filter(t=>/aam|malta/.test(t.k)&&Math.abs(t.x)<120&&Math.abs(t.z)<120);{const c=PTS.baagh[7],m=FT.filter(t=>t.k!=='malta').sort((a,b)=>Math.hypot(a.x-c[0],a.z-c[1])-Math.hypot(b.x-c[0],b.z-c[1]))[0];WHERE.aam=[m.x+1,m.z+1]}add(0,0,0,ACT.aam,()=>{const t=near(FT,2.7);const f=new THREE.Mesh(new THREE.SphereGeometry(t.k==='malta'?.05:.055,10,8),new THREE.MeshLambertMaterial({color:t.k==='malta'?'#f28a1c':'#eeb422'}));f.scale.y=t.k==='malta'?1:1.35;let u=0;start({pos:()=>[P.p.x,P.p.z],ry:Math.atan2(t.x-P.p.x,t.z-P.p.z)+.5,pose:'reachup',noex:1,upd(dt){u+=dt;if(u>.75&&!this.g){this.g=1;fx('pluck');hold(P.h,'R',f)}if(u>1.1)P.h.pose='idle',P.h.extra=(h)=>{const k=ss(1.2,1.6,u);h.reach('R',-.02*h.k,lerp(1.0,1.42,k)*h.k,.24*h.k)};if(u>2.6)endAct()},off(){drop(P.h,f);aam++;note(line('aam')[0],{n:aam});if(aam>=3)memory('baagh')}})},{at:()=>near(FT,2.7)&&[P.p.x,P.p.z],lab:()=>near(FT,2.7).k==='malta'?ACT.malta:ACT.aam});
   // gaari
   WHERE.gaari=()=>[toys.gaari.position.x,toys.gaari.position.z];add(0,0,2.6,ACT.gaari,()=>{const g=toys.gaari;start({free:1,pose:'sit',P:{h:1.02,tuck:.02,hang:1},lines:'gaari',mem:'gaari',dist:5.5,on(){toys.riding=true;toys.gaariStop=false},off(){toys.riding=false;const r=g.rotation.y;P.p.set(g.position.x-Math.cos(r)*1.9,0,g.position.z+Math.sin(r)*1.9);P.p.y=groundAt(P.p.x,P.p.z,.5)},upd(){const r=g.rotation.y,a=.34,b=.9;P.p.set(g.position.x+a*Math.cos(r)+b*Math.sin(r),g.position.y+.08,g.position.z-a*Math.sin(r)+b*Math.cos(r));turn(r)}})},{at:()=>{const p=toys.gaari.position;return[p.x,p.z]}});
   // hens, buffalo, roof, shop, school, pump, masjid
@@ -57,6 +60,7 @@ export function buildGame(){
   const q12=spots.masjid;add(q12[0],q12[1],1.6,ACT.masjid,sitAt({pos:q12,ry:HOMES.masjid.ry+PI,P:{},lines:'masjid'}));
   WHERE.naher=[7,-39];WHERE.barish=null;
 }
+export const setSit=r=>turn(r);
 // follow a moving seat: the view turns with it
 const turn=r=>{let d=(r-P.ry)%(PI*2);if(d>PI)d-=PI*2;if(d<-PI)d+=PI*2;if(Math.abs(d)<.3){P.yaw+=d;if(P.yawT!=null)P.yawT+=d}else P.yawT=r+PI-.6;P.ry=r};
 const near=(L,r)=>{let b=null,d=r;for(const t of L){const k=D2(t.x,t.z);if(k<d){d=k;b=t}}return b};
@@ -64,7 +68,7 @@ function givePot(){P.carry='pot';P.pot=headPot(P.h);P.h.carry='head'}
 function dropPot(){P.h.b.head.remove(P.pot);P.carry=null;P.h.carry=null}
 function sleep(){fade(1);setTimeout(()=>{TOD.t=6.1;TOD.rainT=0;endAct();fx('rooster');fade(0)},1700)}
 // ------------- activity runner ----------------
-export function start(a){if(P.act)endAct();if(P.carry&&!a.move)dropPot();clearSay();P.act=a;a.t=0;const h=P.h;h.extra=null;if(a.pos){const q=a.pos();P.p.x=q[0];P.p.z=q[1];P.p.y=a.y??groundAt(q[0],q[1],P.p.y)}if(a.ry!=null)P.ry=a.ry;if(a.pose){h.pose=a.pose;h.P=a.P||{}}if(a.pit!=null)P.pitT=a.pit;P.distT=a.dist||0;if(!a.move&&!a.noex)P.yawT=a.yaw??(P.ry+PI-.75);if(a.on)a.on();const L=a.custom||(a.lines&&LINES[a.lines]);if(L)say(a.who||null,L,()=>{if(P.act===a&&a.mem)memory(a.mem)});setAct(a.label||null);txt('ex',a.move?UI.stop:UI.up);show('ex',!a.noex);P.sit=!a.move}
+export function start(a){if(P.act)endAct();if(P.carry&&!a.move)dropPot();clearSay();P.act=a;a.t=0;const h=P.h;h.extra=null;if(a.pos){const q=a.pos();P.p.x=q[0];P.p.z=q[1];P.p.y=a.y??groundAt(q[0],q[1],P.p.y)}if(a.ry!=null)P.ry=a.ry;if(a.pose){h.pose=a.pose;h.P=a.P||{}}if(a.pit!=null)P.pitT=a.pit;P.distT=a.dist||0;if(!a.move&&!a.noex)P.yawT=a.yaw??(P.ry+PI-.75);if(a.yaw!=null)P.yawT=a.yaw;if(a.on)a.on();const L=a.custom||(a.lines&&LINES[a.lines]);if(L)say(a.who||null,L,()=>{if(P.act===a&&a.mem)memory(a.mem)},a.h);setAct(a.label||null);txt('ex',a.move?UI.stop:UI.up);show('ex',!a.noex);P.sit=!a.move}
 export function endAct(){const a=P.act;if(!a)return;P.act=null;const h=P.h;h.extra=null;h.over=null;h.P={};h.pose='idle';h.fast=false;if(a.off)a.off();h.root.rotation.set(0,P.ry,0);clearSay();setAct(null);show('ex',false);meter(false);P.distT=0;P.sit=false;P.camT=null;if(a.pit!=null)P.pitT=.2;P.p.y=groundAt(P.p.x,P.p.z,P.p.y+.1);collide(P.p,.3)}
 // ------------- mini games ----------------
 function gulli(){const bt=toys.batter,gl=toys.gulli;let ph=0,u=0,tries=0,v=V3(),best=0;const d=inst('danda');const bx=21.0,bz=10.35;const rest=()=>{ph=0;u=0;gl.position.set(bx,groundAt(bx,bz)+.03,bz);gl.rotation.set(0,.4,0);meter(false);setAct(ACT.hit)};
@@ -90,6 +94,7 @@ export const go={has:id=>!!WHERE[id],to:id=>setGuide(id)};
 export function updGame(dt,t,cam){const h=P.h,a=P.act;
   // tap / exit
   if(inp.ex){inp.ex=0;if(a&&!a.noex){fx('ui');endAct();return}}
+  updKaam(dt,t);if(choosing()){inp.tap=0;inp.x=inp.y=0;if(inp.jx||inp.jy)inp.jx=inp.jy=0}
   if(inp.tap){inp.tap=0;if(P.act){if(P.act.tap)P.act.tap()}else if(cur){fx('ui');cur.go()}else if(talking())nextLine()}
   const act=P.act;
   if(!act||act.move){ // walking
@@ -101,16 +106,17 @@ export function updGame(dt,t,cam){const h=P.h,a=P.act;
     h.root.rotation.y=P.ry;stepD+=h.speed*dt;if(!wet&&stepD>(h.speed>2.6?1.15:.68)){stepD=0;fx('step',h.speed>2.6?1:.55)}
   }else{act.t+=dt;h.root.visible=true}
   if(act){act.t+=act.move?dt:0;if(act.upd)act.upd(dt,act.t);if(P.act&&act.label!==undefined)setAct(act.label||null);if(!act.move&&P.act){if(!(toys.peengh.ride===h)){h.root.position.copy(P.p);h.root.rotation.set(0,P.ry,0)}}}
-  h.lookFix=false;let nb=null,nd=3.2;for(const k of talkers){if(!k.root.visible)continue;const d=D2(k.root.position.x,k.root.position.z);if(d<nd&&Math.abs(k.root.position.y-P.p.y)<1.6){nd=d;nb=k}}h.look=nb?_t.set(nb.root.position.x,nb.root.position.y+(nb.pose==='sit'||nb.pose==='cross'||nb.pose==='squat'?.9:nb.H*.92),nb.root.position.z).clone():null;h.noLook=!!P.act&&!['cross','sit','squat'].includes(h.pose);
+  h.lookFix=false;let nb=null,nd=3.2;for(const k of talkers){if(!k.root.visible)continue;const d=D2(k.root.position.x,k.root.position.z);if(k.inn||k===P.h)continue;const dd=d-(d<2.1&&kaam.wants(k.id)?3:0);if(dd<nd&&Math.abs(k.root.position.y-P.p.y)<1.6){nd=dd;nb=k}}h.look=nb?_t.set(nb.root.position.x,nb.root.position.y+(nb.pose==='sit'||nb.pose==='cross'||nb.pose==='squat'?.9:nb.H*.92),nb.root.position.z).clone():null;h.noLook=!!P.act&&!['cross','sit','squat'].includes(h.pose);
   if(h.over){const ov=h.over;h.extra=ov}else if(!P.act)h.extra=null;
   h.update(dt);updHolds(h,t);
   // what can be done here
-  if(!P.act&&!P.swim){let b=null,bd=9;for(const k of THINGS){if(k.when&&!k.when())continue;if(k.y!=null?Math.abs(P.p.y-k.y)>.8:P.p.y>1.5)continue;let q=k.at?k.at():[k.x,k.z];if(!q)continue;const d=D2(q[0],q[1]);const r=k.r||.5;if(d<r&&d/r*1.0-(k.when?1:0)<bd){bd=d/r-(k.when?1:0);b=k}}
-    if(P.carry&&b&&!b.when)b=null;if(!b&&nb&&nd<2.1){const k=nb;if(!nb.tk)nb.tk={label:UI.talk,go(){const T=TALK[k.say];const n=k.ti=(k.ti??-1)+1;say(T[0],[T[1][n%T[1].length]]);if(k.say==='sleep')return;if(k.lookFix===undefined)k.lookFix=false}};b=talking()?null:nb.tk}cur=b;setAct(b?(b.lab?b.lab():b.label):null)}else cur=null;if(P.swim&&!P.act)setAct(null);
+  if(!P.act&&!P.swim){let b=null,bd=9;for(const k of THINGS){if(k.when&&!k.when()||k.ok&&!k.ok())continue;if(k.y!=null?Math.abs(P.p.y-k.y)>.8:P.p.y>1.5)continue;let q=k.at?k.at():[k.x,k.z];if(!q)continue;const d=D2(q[0],q[1]);const r=k.r||.5;if(d<r&&d/r*1.0-(k.when?1:0)<bd){bd=d/r-(k.when?1:0);b=k}}
+    if(P.carry&&b&&!b.when)b=null;if(!b&&nb&&nd<2.1){const k=nb;if(!nb.tk)nb.tk={label:UI.talk,go(){talkTo(k)}};b=talking()?null:nb.tk}
+    {if(nb&&nd<2.1&&!talking()&&kaam.wants(nb.id)){const k=nb;if(!k.tk)k.tk={label:UI.talk,go(){talkTo(k)}};b=k.tk}}if(talkH())b={label:AAGE,go:nextLine};if(choosing())b=null;cur=b;setAct(b?(b.lab?b.lab():b.label):null)}else cur=null;if(P.swim&&!P.act)setAct(null);
   // rain memory
   if(TOD.rain>.6&&P.p.y<3.2){raint+=dt;if(raint>9)memory('barish')}
   // guide
-  if(guide){const q=typeof guide.p==='function'?guide.p():guide.p;if(!q){guide=null}else{const d=D2(q[0],q[1]);if(d<2.2||st.mem[guide.id]&&d<5||P.act){guide=null}else{const an=Math.atan2(q[0]-P.p.x,q[1]-P.p.z)-(P.yaw+PI);txt('gt',tr(MEM[guide.id][0])+'  ·  '+tr(UI.meters).replace('{n}',Math.round(d/.75)));$('ar').style.transform='rotate('+(-an)+'rad)'}}}show('gd',!!guide);show('joy',!P.act||!!P.act.move||P.h.pose==='kite');
+  const kg=!guide&&!P.act&&kaamGuide();if(kg)guide={id:null,p:kg.q,l:kg.l,k:1};if(guide){const q=typeof guide.p==='function'?guide.p():guide.p;if(!q){guide=null}else{const d=D2(q[0],q[1]);if(d<2.2||guide.id&&st.mem[guide.id]&&d<5||P.act){guide=null}else{const an=Math.atan2(q[0]-P.p.x,q[1]-P.p.z)-(P.yaw+PI);txt('gt',(guide.k?'':tr(guide.l||MEM[guide.id][0])+'  ·  ')+tr(UI.meters).replace('{n}',Math.round(d/.75)));$('ar').style.transform='rotate('+(-an)+'rad)'}}}show('gd',!!guide);if(guide&&guide.k)guide=null;show('joy',!P.act||!!P.act.move||P.h.pose==='kite');
   camera(dt,cam)}
 function camera(dt,cam){const h=P.h;if(P.yawT!=null){const o=P.yaw;P.yaw=dampAng(P.yaw,P.yawT,3.2,dt);if(Math.abs(P.yaw-o)<.0008)P.yawT=null}if(P.pitT!=null){P.pit=damp(P.pit,P.pitT,3,dt);if(Math.abs(P.pit-P.pitT)<.02)P.pitT=null}
   const low=['sit','cross','squat','lie'].includes(h.pose);const eye=(low?h.H*.62+(h.P.h||0)*.7:h.pose==='swim'?.35:h.H*.90);const rp=h.root.position;_t.set(rp.x,(h.pose==='swim'?-.42:rp.y)+eye,rp.z);if(P.camT)_t.lerp(P.camT,P.act&&P.act.pit?.85:.7);P.tg=P.tg||_t.clone();P.tg.x=damp(P.tg.x,_t.x,P.camT?4:16,dt);P.tg.z=damp(P.tg.z,_t.z,P.camT?4:16,dt);P.tg.y=damp(P.tg.y,_t.y,7,dt);

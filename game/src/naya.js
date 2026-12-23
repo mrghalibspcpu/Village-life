@@ -1,0 +1,67 @@
+// new in 1.0.2: the craftsmen, the mela, the tonga, gurr making, dada's sandook, and loose things that obey physics
+import {THREE,V3,S,G,M,mats,inst,clamp,lerp,ss,damp,dampAng} from './core.js';
+import {scene,HOMES,PTS,groundAt,hgt,addCol,blockers,canalZ,lamp,TOD,place,put} from './world.js';
+import {Human,Animal} from './people.js';
+import {people,animals,movers,spots,toys,add as npc,an,walker,Loop,hold,handPos} from './village.js';
+import {fx} from './sound.js';
+import * as PH from './phys.js';
+const PI=Math.PI;
+/** live object with its collider */
+export function obj(n,x,z,ry=0,y=null,s=1){const o=inst(n);y=y??hgt(x,z);o.position.set(x,y,z);o.rotation.y=ry;o.scale.setScalar(s);scene.add(o);if(M[n].col)addCol(M[n].col,x,z,ry,y,s);return o}
+export function buildNaya(){
+  // ---- kumhar and julaha, on the west lane
+  put('chhappar_chhota',-47,6.2,0);put('chaak',-47,6.75);put('mitti',-49.1,5.5,.4,.8);put('bartan',-44.4,7.9,-.3);const ct=toys.chaak=obj('chaak_top',-47,6.75);const kp=inst('matka');kp.scale.setScalar(.55);kp.position.y=.25;ct.add(kp);
+  const ku=npc('man',-47,5.98,0,'squat',{act:'chaak'},{id:'kumhar',say:'kumhar'});
+  put('chhappar_chhota',-53.2,6.6,0,1.05);put('khaddi',-53.2,7.0,PI);const ju=npc('man',-53.2,5.86,0,'sit',{act:'khaddi',h:.44},{id:'julaha',say:'julaha',y:hgt(-53.2,5.9)});toys.ju=ju;
+  // ---- lohar
+  put('chhappar_chhota',24,-4.2,0);put('bhatti_lohar',22.95,-4.6,.2);put('ahran',24.75,-3.5,0);PTS.fires.push([22.95,hgt(23,-4.6)+.5,-4.6,.8]);lamp(23,.9,-4.6);
+  const lo=npc('man',24.6,-4.25,0,'hathora',{},{id:'lohar',say:'lohar',L:{kameez:'#5b4a3c',shalwar:'#3e4a55'}});const ht=inst('hathora');hold(lo,'R',ht,(o,h)=>{const s=h.P.s||0;o.visible=o.visible&&!h.free;o.rotation.set(lerp(.1,1.75,s),h.root.rotation.y,0,'YXZ')});let lt=0;movers.push(dt=>{if(lo.free||lo.gone)return;const a=lt%1.5;lt+=dt;const b=lt%1.5;lo.P.s=b<.95?1-ss(0,.7,b)*1:ss(.95,1.12,b);lo.fast=b>.9&&b<1.2;if(a<1.1&&b>=1.1){const d=Math.hypot(G.uPl.value.x-24.6,G.uPl.value.z+4);if(d<26)fx('anvil',clamp(1.1-d/26))}});
+  // ---- naai, halwai, bhatti
+  put('peerhi',36.2,4.7,.4);npc('man',36.9,4.0,-.7,'talk',{},{id:'naai',say:'naai'});
+  put('karahi',21.8,-13.4,0);PTS.fires.push([21.8,hgt(21.8,-13.4)+.45,-13.4,.6]);npc('man',21.9,-14.25,0,'bend',{act:'tandoor'},{id:'halwai',say:'halwai',L:{kameez:'#e8dcc0',shalwar:'#e8dcc0'}});obj('thaal',22.75,-13.3,0,hgt(22.7,-13.3)+.36);{const s=inst('peerhi');s.position.set(22.75,hgt(22.7,-13.3),-13.3);s.scale.set(1,1.15,1);scene.add(s)}lamp(22.6,1.2,-14.4);
+  put('bhatti',19,18.3,PI);PTS.fires.push([19,hgt(19,18.3)+.4,18.3,.7]);npc('woman',19.1,19.25,PI,'squat',{act:'cook'},{id:'bhatti',say:'bhatti'});put('chhaj',20.1,18.9,.5);
+  // ---- the mela ground
+  put('shamiana',53,-6.1,0,1.15);put('choorian',54.1,-5.8,0);put('khilonay',51.9,-5.7,0);npc('woman',54.1,-6.55,0,'talk',{},{id:'choori',say:'choori'});npc('man',51.9,-6.5,0,'talk',{},{id:'khilona',say:'khilona'});
+  const jh=(a,b,sag)=>{const n=Math.round(Math.hypot(b[0]-a[0],b[2]-a[2]));for(let i=0;i<n;i++){const f=u=>V3(lerp(a[0],b[0],u),lerp(a[1],b[1],u)-Math.sin(u*PI)*sag,lerp(a[2],b[2],u)),p=f(i/n),q=f((i+1)/n);const o=inst('jhandiyan',{cast:false});o.position.copy(p);const d=q.clone().sub(p);o.quaternion.setFromUnitVectors(V3(1,0,0),d.clone().normalize());o.scale.x=d.length();scene.add(o);o.updateMatrixWorld();o.traverse(m=>{m.matrixAutoUpdate=false})}};
+  const pole=(x,z,h=3)=>{const o=inst('jhanda');o.position.set(x,hgt(x,z),z);scene.add(o);blockers.push({x,z,y:0,r:.1})};
+  jh([49.6,2.6,-4.5],[47.4,2.9,3.2],.35);jh([56.4,2.6,-4.5],[60.2,2.9,-1.2],.3);jh([47.4,2.9,3.2],[54.6,2.7,5.2],.5);for(const [x,z] of[[47.4,3.2],[60.2,-1.2],[54.6,5.2]]){const c=inst('danda');c.scale.set(2.6,5.6,2.6);c.position.set(x,hgt(x,z),z);scene.add(c);blockers.push({x,z,y:0,r:.08})}
+  {const x=57,z=1.6,y=hgt(x,z),ry=.35;put('chandol',x,z,ry);const g=toys.chandol=new THREE.Group();g.position.set(x,y+2.24,z);g.rotation.y=ry;const w=new THREE.Group();w.add(inst('chandol_ghera'));g.add(w);scene.add(g);const st=[0,1,2,3].map(i=>{const o=inst('chandol_seat');g.add(o);return o});g.a=0;g.v=.5;g.st=st;const kd=['girl','boy','girl'].map((t,i)=>{const h=npc(t,x,z,ry,'sit',{h:0,hang:1,tuck:.05},{nob:1,say:'mela',id:'mela'+i,day:1});h.nolife=1;h.noLook=true;return h});
+    movers.push(dt=>{const nt=G.uNight.value>.6&&!g.ride;g.v=damp(g.v,nt?0:g.ride?.95:.5,.6,dt);g.a+=g.v*dt;w.rotation.x=g.a;st.forEach((o,i)=>{const a=-g.a+i*PI/2,Y=Math.cos(a)*1.58,Z=-Math.sin(a)*1.58;o.position.set(0,Y,Z);o.rotation.x=Math.sin(g.a*2+i)*.06*g.v;const h=i===3?g.ride:kd[i];if(h){const c=Math.cos(ry),s=Math.sin(ry);h.root.position.set(x+Z*s+(i===3?0:.0),y+2.24+Y-.66+.02,z+Z*c);h.root.rotation.set(0,ry,0)}})});spots.chandol=[x-1.3,z+1.6]}
+  // ---- tonga: up the canal road and back
+  {const L=new Loop([[14.2,-14],[14,-26],[14,-36],[14,-43],[14,-50],[13.6,-64],[13.2,-86],[13.4,-108],[15.4,-116],[17.4,-110],[16.4,-88],[14.6,-64],[14,-51],[14,-43],[14,-36],[15,-26],[17.6,-15],[18.8,-7.5],[16.6,-6.2]],900);const g=toys.tonga=new THREE.Group();g.add(inst('tonga'));const wh=[-.74,.74].map(x=>{const o=inst('gaari_wheel');o.scale.setScalar(.74);o.position.set(x,.56,-.05);g.add(o);return o});scene.add(g);const gh=an('ghora',0,0,0,{mode:'pull'});const d=npc('man',0,0,0,'drive',{h:1.1},{nob:1,say:'tanga',id:'tanga'});d.nolife=1;d.noLook=true;const b={x:0,z:0,y:0,r:.85,live:1};blockers.push(b);let s=4,v=0;const p=V3(),a=V3();toys.tv=()=>v;movers.push(dt=>{const pl=G.uPl.value,ho=!toys.tride&&Math.hypot(pl.x-(g.position.x+Math.sin(g.rotation.y)*3.6),pl.z-(g.position.z+Math.cos(g.rotation.y)*3.6))<1.9||toys.tstop;const stop=!toys.tride&&s%L.L<12;if(stop)toys.tw=(toys.tw||0)+dt;else toys.tw=0;v=damp(v,ho||stop&&toys.tw<22?0:toys.tride?3.4:2.5,1.6,dt);s+=v*dt;L.at(s,p);L.at(s+2.4,a);const ry=Math.atan2(a.x-p.x,a.z-p.z),S_=Math.sin(ry),C_=Math.cos(ry),y=groundAt(p.x,p.z,.9);const wb=Math.sin(s*3)*.012;g.position.set(p.x,damp(g.position.y,y,10,dt),p.z);g.rotation.set(wb,ry,wb*.5,'YXZ');for(const o of wh)o.rotation.x+=v*dt/.56;const X=p.x+2.35*S_,Z=p.z+2.35*C_;gh.root.position.set(X,groundAt(X,Z,.9),Z);gh.root.rotation.y=ry;gh.v=v;const X2=p.x+.42*S_-.3*C_,Z2=p.z+.42*C_+.3*S_;d.root.position.set(X2,g.position.y+.0,Z2);d.root.rotation.y=ry;b.x=p.x;b.z=p.z;toys.hoof=(toys.hoof||0)+v*dt;if(toys.hoof>.62){toys.hoof=0;const q=Math.hypot(pl.x-X,pl.z-Z);if(q<22)fx('hoof',clamp(1-q/22))}})}
+  // ---- gurr: an ox turns the cane press, the juice boils to jaggery
+  {const x=63,z=27,y=hgt(x,z);put('belna',x,z,0);const d=toys.bd=inst('belna_drive');d.position.set(x,y,z);scene.add(d);const ox=an('ox',x+3.4,z,0,{mode:'pull'});let a=0;put('gurr_karah',58.6,30.6,2.4);PTS.fires.push([58.6,hgt(58.6,30.6)+.6,30.6,1.2]);lamp(58.4,1,30.4);npc('kisan',57.6,29.6,.8,'bend',{act:'sweep'},{id:'gurr',say:'gurr'});movers.push(dt=>{if(G.uNight.value>.6){ox.v=0;return}a+=.2*dt;d.rotation.y=-a;const X=x+Math.cos(a)*3.5,Z=z+Math.sin(a)*3.5;ox.root.position.set(X,hgt(X,Z),Z);ox.root.rotation.y=Math.atan2(-Math.sin(a),Math.cos(a));ox.v=.7});blockers.push({x,z,y:0,r:.6})}
+  // ---- post: the daakiya walks his cycle from door to door
+  {const cy=toys.cycle=inst('cycle');scene.add(cy);const d=walker(npc('man',6,-14.5,0,'walk',{},{id:'daakiya',say:'daakiya',L:{kameez:'#8a7440',shalwar:'#8a7440'}}),[[5,-14.4,6],[-8,-14.4],[-19,-12,5],[-8,-13.6],[11.5,-14.2],[13,-4],[12.8,11.4],[1,13.4,6],[-18.6,13.8,6],[-30,13.4],[-18,13],[11,12.8],[25,13.6,6],[44,13.2,6],[26,12.6],[13,11.6],[12.4,-6]],1.15);d.carry='cycle';movers.push(()=>{const p=d.root.position,r=d.root.rotation.y;cy.position.set(p.x+.5*Math.cos(r)+.25*Math.sin(r),p.y,p.z-.5*Math.sin(r)+.25*Math.cos(r));cy.rotation.y=r;cy.visible=d.root.visible&&!d.free||d.free&&!d.inn&&d.root.visible})}
+  // ---- dhol master and the evening
+  {const d=npc('man',7.5,6.7,-2.3,'dhol',{},{id:'dhol',say:'dhol',L:{kameez:'#c9a227',shalwar:'#efe6d2'}});const o=inst('dhol');d.attach(o,'spine2',0,-.02,.24,0,0,.12);d.dhol=o}
+  const hv=HOMES.haveli;let q=hv.w(2.8,4.0);toys.baja=obj('gramophone',q[0],q[1],-.2,groundAt(q[0],q[1],1.4));put('doli',29.4,-.8,.5);
+  // ---- small things of the houses
+  const at=(h,n,x,z,r=0,s=1,y=0)=>{const p=HOMES[h].w(x,z);return put(n,p[0],p[1],HOMES[h].ry+r,s,y)};
+  for(const [h,L] of[['home',[['okhli',-5.3,3.4],['moosal',-5.28,3.42,0,1,.1],['chhaj',-4.5,2.6,.4],['silbatta',3.75,5.35,.5],['lota',-5.0,.6]]],['g4',[['okhli',-4.9,4.2],['moosal',-4.88,4.2,0,1,.1],['silbatta',2.9,3.9,1],['lota',-4.9,.4],['chhaj',-3.9,4.8,1]]],['g2',[['silbatta',2.5,3.6],['chhaj',1.6,4.2,.3]]],['g5',[['okhli',3.4,3.2],['moosal',3.42,3.2,0,1,.1],['lota',-3.9,.5]]],['g3',[['lota',4.2,-.9],['silbatta',3.1,-3.9,.3]]]])for(const l of L)at(h,...l);
+  for(const [h,x] of[['home',-1.85],['g4',-1.85]]){const p=HOMES[h].w(x,-.72);const o=inst('pinjra',{cast:false});o.position.set(p[0],1.62,p[1]);scene.add(o);movers.push((dt,t)=>{o.rotation.z=Math.sin(t*1.1+x)*.05})}
+  {const p=HOMES.home.w(-3.75,-1.55);toys.sandook=obj('dada_sandook',p[0],p[1],HOMES.home.ry,.16);const l=inst('dada_lid');l.position.set(0,.5,-.28);toys.sandook.add(l);toys.lid=l;const c=HOMES.home.w(-3.75,-.75);spots.sandook=c}
+  for(const [x,z] of[[-10.4,-12.4],[-9.2,-12.1],[-8,-12.4],[-10.9,-11],[-9.7,-10.8]]){const o=inst('takhti',{cast:false});o.position.set(x,hgt(x,z)+.02,z);o.rotation.set(-PI/2+.12,0,(x*7)%1-.5);scene.add(o)}
+  {const o=inst('rassi_kood',{cast:false});o.position.set(-6.3,hgt(-6.3,-13)+.03,-13);o.rotation.x=PI/2;scene.add(o)}
+  // ---- birds of the field and the garden
+  for(let i=0;i<4;i++){const a=an('bagla',-84+i*3,62+i*2,i,{R:4,mode:'graze'});a.brain=(a,dt)=>{const g=toys.plough.position,ry=toys.ploughRy||0,x=g.x-Math.sin(ry)*(4+i*1.4)+(i%2?1:-1)*1.2*Math.cos(ry),z=g.z-Math.cos(ry)*(4+i*1.4)-(i%2?1:-1)*1.2*Math.sin(ry),p=a.root.position,d=Math.hypot(x-p.x,z-p.z);if(d>1.5)a.tr=Math.atan2(x-p.x,z-p.z);a.steer(d>1.5?clamp(d*.5,.3,1.5):0,dt)}}
+  an('bagla',-6,-38.6,1,{R:3});an('bagla',24,-47.6,1,{R:3});an('mor',34,-70,1,{R:6});an('mor',46,-64,2,{R:7});an('mor',-26,2,1,{R:3});
+  const t=G;for(const a of animals)if(a.blk)a.blk.live=1;
+  airLife()}
+// ---------------- loose things ----------------
+export function buildLoose(cols,cb){PH.initPhys(cols,cb);const g=(x,z)=>groundAt(x,z,.6);
+  for(const [x,z] of[[29,13.8],[-2.3,-11.6],[4.4,14.6]]){const t=PH.mk('gend',inst('gend'),x,g(x,z)+.09,z);t.home=[x,g(x,z)+.09,z]}
+  for(const [x,z] of[[-11.7,5.5],[-11.15,5.95],[-10.4,5.5],[-44.9,9.3],[-44.3,9.6],[-43.7,9.2],[-45.5,9.6]])PH.mk('matka',inst('matka'),x,g(x,z)+.01,z);
+  const p=HOMES.hatti.w(-1.0,3.5);for(let i=0;i<7;i++){const o=fruit(i%2?'#f28a1c':'#eeb422',i%2?1:1.3);const a=i*2.4,r=.09*Math.sqrt(i);PH.mk('phal',o,p[0]+Math.cos(a)*r,g(p[0],p[1])+.06+(i>4?.1:0),p[1]+Math.sin(a)*r)}
+  for(const [x,z] of[[-41.6,17.6],[33.6,16.6]])PH.mk('tokri',inst('tokri'),x,g(x,z),z)}
+export const fruit=(c,e=1)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.055,10,8),new THREE.MeshLambertMaterial({color:c}));m.scale.y=e;m.castShadow=true;const g=new THREE.Group();g.add(m);return g};
+// ---------------- jugnu at night, titliyan and dust in the sun, falling leaves ----------------
+let air;function airLife(){const N=S.q==='low'?70:150,P=new Float32Array(N*3),A=new Float32Array(N*3);for(let i=0;i<N;i++){P[i*3]=Math.random()*26;P[i*3+1]=Math.random()*3;P[i*3+2]=Math.random()*26;A[i*3]=Math.random()*6.28;A[i*3+1]=i%7===0?2:i%3===0?1:0;A[i*3+2]=Math.random()}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('aA',new THREE.BufferAttribute(A,3));
+  const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uTime:G.uTime,uNight:G.uNight,uWet:G.uWet,uPl:G.uPl,uSunCol:G.uSunCol,uS:{value:innerHeight}},vertexShader:`attribute vec3 aA;uniform float uTime,uNight,uWet,uS;uniform vec3 uPl,uSunCol;varying vec4 vC;varying float vK,vW;void main(){float t=uTime,k=aA.y;vec3 p=position;float day=(1.-uNight)*(1.-uWet);
+    if(k<.5){p+=vec3(sin(t*.21+aA.x)*1.2+t*.12,sin(t*.33+aA.x*3.)*.5,cos(t*.17+aA.x)*1.2);}else if(k<1.5){p+=vec3(sin(t*.5+aA.x)*2.+sin(t*1.7+aA.x*5.)*.4,sin(t*.9+aA.x*2.)*.5-.6,cos(t*.43+aA.x)*2.);}else{p.y=mod(p.y*2.-t*.45+aA.x,5.);p.x+=sin(t*1.3+aA.x)*.5+t*.2;p.z+=cos(t*1.1+aA.x)*.4;}
+    vec2 q=mod(p.xz-uPl.xz,26.)-13.;p.xz=q+uPl.xz;p.y+=uPl.y+.15;float f=1.-smoothstep(8.,13.,length(q));vec4 e=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*e;float z=max(.4,-e.z);
+    float bl=pow(max(0.,sin(t*1.7+aA.x*7.)),3.);if(k<.5){vC=vec4(uSunCol*1.1+.2,day*.34*f);gl_PointSize=.022*uS/z;}else if(k<1.5){float n=uNight*(1.-uWet);vC=mix(vec4(aA.z>.66?vec3(1.,.78,.2):aA.z>.33?vec3(.97,.95,.9):vec3(.95,.45,.15),day*f*step(.45,fract(aA.z*7.))),vec4(.75,1.,.32,n*bl*f),n);gl_PointSize=mix(.085,.17,n)*uS/z;}else{vC=vec4(vec3(.62,.56,.18)*(1.-uNight*.8),f*.9*(1.-uNight));gl_PointSize=.09*uS/z;}
+    vK=k;vW=abs(sin(t*(k>1.5?2.:13.)+aA.x));gl_PointSize=min(gl_PointSize,46.);}`,
+   fragmentShader:`varying vec4 vC;varying float vK,vW;uniform float uNight;void main(){vec2 p=gl_PointCoord*2.-1.;float a;if(vK<.5||(vK<1.5&&uNight>.5)){a=exp(-dot(p,p)*(vK<.5?3.:3.5));}else if(vK<1.5){p.x/=.25+.75*vW;p.x=abs(p.x);a=step(length((p-vec2(.45,-.2))/vec2(.5,.62)),1.)+step(length((p-vec2(.34,.45))/vec2(.36,.4)),1.);a=min(a,1.);}else{p.y/=.3+.7*vW;a=step(length(p/vec2(.95,.5)),1.);}if(a*vC.a<.01)discard;gl_FragColor=vec4(vC.rgb,a*vC.a);}`});
+  air=new THREE.Points(g,m);air.frustumCulled=false;air.renderOrder=7;scene.add(air)}
