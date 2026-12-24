@@ -1,6 +1,6 @@
 # Vil Age (وِل ایج)
 
-1960s ke Punjab ka aik gaon, Android ke liye. Version 1.0.5, tayyar APK: [`release/VilAge-1.0.5.apk`](release/VilAge-1.0.5.apk) (Android 7+, internet ki zaroorat nahi).
+1960s ke Punjab ka aik gaon, Android ke liye. Version 1.0.6, tayyar APK: [`release/VilAge-1.0.6.apk`](release/VilAge-1.0.6.apk) (Android 7+, internet ki zaroorat nahi).
 
 ## Design prompt
 
@@ -9,6 +9,17 @@
 > **1.0.2:** Barson baad aap gaon lautte hain. Barande mein dada Karim Bakhsh ka band sandook para hai aur us ki chaabi teen yaaron mein banti hui hai. Chaabi jorte jorte aap har ghar, khet aur baagh se milte hain, aur aakhir mein poora gaon dada ki laltain ke gird luddi dalta hai. Har shakhs ka apna din hai: subah masjid, phir kaam, dopehr ghar, shaam chaupal, raat neend. Kumhar ka chaak, julahe ki khaddi, lohar ki bhatti, mela, chandol, tonga, daakiya, halwai aur gurr, sab zinda hain.
 
 > **1.0.3 "Aakhri mela":** Naher paar mela laga hai: bara jhoola, chakkar, kashti, circus, maut ka kuwan, putli tamasha aur khanon ke thele. Magar mele walon ko lagta hai ke yeh un ka aakhri mela hai. Aap gaon ko dobara jorte hain, aur baad mein phir baagh, sabzi ke khet aur masjid ki zindagi mein lout aate hain.
+
+## 1.0.6 mein kya naya hai
+
+- Khel seedha mission se shuru hota hai. Screen par star wala bara Mission button, mission khatam hote hi agla mission ka button, aur mukammal mission dobara khele ja sakte hain.
+- Naai (kursi, sheesha, auzar, asli baal katna, hajamat, champi), mochi, darzi, tarkhan aur chai wala asli auzaron ke saath kaam karte hain, aap bhi kar sakte hain.
+- Tonga poore gaon ka chakkar lagata hai aur 14 jagah bolkar batata hai ke kahan kya hota hai.
+- Naye khel: chaak par bartan, kanche muqabla, chhupan chhupai, kushti, johar par kankar uchhalna.
+- 21 naye ghar aur unke log, johar, akhara, mazar, hakeem.
+- Akhri mission "Mele ki raat" naya: battiyan, khana, bhaandon ka tamasha, dhol par bhangra, jhoola, aatishbazi.
+- Mission mein cheez haath se haath di jati hai, diya jhuk kar jalaya jata hai.
+- Sirf qareeb ke log sunai dete hain, baat mauqe ke mutabiq hoti hai, screen ki har boli gayi line ki awaz hai. Barish mein sab apne apne andaz mein react karte hain.
 
 ## 1.0.5 mein kya naya hai
 

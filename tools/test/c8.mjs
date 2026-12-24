@@ -1,0 +1,9 @@
+export default async(g,snap)=>{const e=(f,a)=>g.evaluate(f,a),wait=t=>new Promise(r=>setTimeout(r,t));
+await e(()=>{V.begin();document.getElementById('help').style.display='none';V.run(1);for(let i=0;i<8;i++){V.inp.tap=1;V.run(.6)}V.W.TOD.t=19.8;V.beginKaam('c8');V.run(.3);V.st.kaam.i=2;V.run(.3);
+window.ST=()=>[V.st.kaam.cur+V.st.kaam.i,document.getElementById('khs').textContent,document.getElementById('note').textContent,document.getElementById('sub').hidden?'':document.getElementById('sub').textContent,V.P.act?'act:'+(V.P.act.label||[''])[0]:''].join(' | ');
+window.GO=(q)=>{V.P.p.set(q[0],0,q[1]);V.run(.4);const t=V.THINGS.filter(t=>t.x!=null).sort((a,b)=>Math.hypot(a.x-q[0],a.z-q[1])-Math.hypot(b.x-q[0],b.z-q[1]))[0];t.go();return t.label[0]}});
+const run=async(s,n)=>{console.log(n||'',await e(s=>{V.run(s);V.draw();return ST()},s));if(n)await snap(n)};
+const W=(process.env.G||'latifa bhangra aatish').split(' ');
+if(W.includes('latifa')){await e(()=>{V.st.kaam.i=4;V.run(.2)});console.log(await e(()=>GO([115.3,-8])));await run(2,'x0');console.log(await e(async()=>{const L=[];for(let i=0;i<120&&V.P.act;i++){V.run(.6);if(i%2)V.inp.tap=1;const s=ST();if(L[L.length-1]!==s)L.push(s)}return L.join('\n')}));await run(.5,'x1')}
+if(W.includes('bhangra')){await e(()=>{V.st.kaam.i=5;V.run(.2)});console.log(await e(()=>GO([106,-2.7])));await run(2.52,'y0');console.log(await e(()=>{const L=[];for(let i=0;i<400&&V.P.act;i++){V.run(.1);const l=parseFloat(document.querySelector('#met').children[1]?.style.left||0);if(l>42&&l<58)V.P.act.tap();if(i%25===0)L.push(ST())}return L.join('\n')}));await run(.5,'y1')}
+if(W.includes('aatish')){await wait(1500);await e(()=>{V.endAct();V.st.kaam.i=7;V.run(.4)});console.log(await e(()=>GO([70.6,3.8])));await run(1.4,'z0');await run(4.5,'z1');await run(3,'z2');await run(6,'z3');await run(17,'z4');console.log(await e(()=>{V.run(2);return ST()}))}}

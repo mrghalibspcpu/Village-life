@@ -62,9 +62,13 @@ Ab bas aik cheez baaqi hai. Dua. Masjid mein imam sahib se milo.|اب بس ای�
  c8:{s:2,in:60,t:l('Mele ki raat|میلے کی رات'),d:l('Paanch chiragh, poora gaon, aur dada ka mela.|پانچ چراغ، پورا گاؤں، اور دادا کا میلہ۔'),st:[
   {k:'many',o:l('Gaon walon ko mele par bulayein|گاؤں والوں کو میلے پر بلائیں'),to:{dadi:L('Mujhe koi sahara de, main bhi jaun gi! Us ne wahin mujhe choorian pehnayi thin.|مجھے کوئی سہارا دے، میں بھی جاؤں گی! اس نے وہیں مجھے چوڑیاں پہنائی تھیں۔'),master:L('Chhutti! Aaj sabaq mele mein ho ga.|چھٹی! آج سبق میلے میں ہو گا۔'),dhol:L('Dhol garam kar raha hoon. Aaj saaton gaon sunein ge!|ڈھول گرم کر رہا ہوں۔ آج ساتوں گاؤں سنیں گے!'),trin0:L('Saari saheliyan aayein gi. Geet bhi, gidda bhi!|ساری سہیلیاں آئیں گی۔ گیت بھی، گدا بھی!')}},
   {k:'do',ev:'diya',n:5,o:l('Mele ke raste mein paanch diye jalayein|میلے کے راستے میں پانچ دیے جلائیں')},
+  {k:'do',ev:'khana',n:3,o:l('Mele ka khana khayein: teen cheezein|میلے کا کھانا کھائیں: تین چیزیں'),w:'khana'},
   {k:'talk',who:'ringmaster',l:L(`Dekho! Chaudhry aur main aik hi bench par baithe hain. Das saal baad!|دیکھو! چودھری اور میں ایک ہی بینچ پر بیٹھے ہیں۔ دس سال بعد!
 Woh kehta hai zameen mele ki hai, hamesha ke liye.|وہ کہتا ہے زمین میلے کی ہے، ہمیشہ کے لیے۔`)},
+  {k:'do',ev:'latifa',o:l('Bhaandon ka tamasha dekhein aur khul kar hansein|بھانڈوں کا تماشا دیکھیں اور کھل کر ہنسیں'),w:'latifa'},
+  {k:'do',ev:'bhangra',o:l('Dhol par bhangra daalein|ڈھول پر بھنگڑا ڈالیں'),w:'bhangra'},
   {k:'do',ev:'jhoola',o:l('Upar se roshan gaon dekhein: baray jhoolay par baithein|اوپر سے روشن گاؤں دیکھیں: بڑے جھولے پر بیٹھیں'),w:'jhoola'},
+  {k:'do',ev:'aatish',o:l('Mele ke darwaze par aatishbazi jalayein|میلے کے دروازے پر آتش بازی جلائیں'),w:'aatish'},
   {k:'talk',who:'baba',l:L(`Suna tum ne? Bachay hans rahe hain. Yahi awaz sunne ke liye Karim Bakhsh ne pehla diya jalaya tha.|سنا تم نے؟ بچے ہنس رہے ہیں۔ یہی آواز سننے کے لیے کریم بخش نے پہلا دیا جلایا تھا۔
 Tum chale bhi gaye, to yeh diya ab nahi bujhe ga.|تم چلے بھی گئے، تو یہ دیا اب نہیں بجھے گا۔`)}]},
  // ------ jobs

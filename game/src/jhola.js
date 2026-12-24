@@ -9,6 +9,6 @@ export const bag={
  put(k,n=1){if(this.n()>=40){note(J3.bhar,null,2.6);return false}st.jhola[k]=(st.jhola[k]||0)+n;save();hud();return true},
  has:o=>Object.keys(o).every(k=>(st.jhola[k]||0)>=o[k]),
  take(o){for(const k in o){st.jhola[k]=(st.jhola[k]||0)-o[k];if(st.jhola[k]<=0)delete st.jhola[k]}save();hud()},
- kami(o){const k=Object.keys(o).find(k=>(st.jhola[k]||0)<o[k]);return J3.kam.map((s,i)=>s.replace('{x}',MAAL[k][i]))}};
+ kami(o){const k=Object.keys(o).find(k=>(st.jhola[k]||0)<o[k]);const l=J3.kam.map((s,i)=>s.replace('{x}',MAAL[k][i]));l.v='ابھی سامان پورا نہیں۔ پہلے وہ لے آؤ۔';return l}};
 export function openJhola(){const [sc,s]=head(J3.jhola);s.textContent=tr(J3.rupay).replace('{n}',st.paise);const g=el('div','jl');for(const k in st.jhola){const r=el('div','mm d'+(S.lang==='ur'?' ur':'')),x=el('div');x.append(el('h3','',tr(MAAL[k])+'  × '+st.jhola[k]),el('p','',tr(J3.rupay).replace('{n}',MAAL[k][2]*st.jhola[k])));r.append(x);if(MAAL[k][3]!==0){const b=el('button','',tr(J3.khao));b.onclick=()=>{fx('munch');bag.take({[k]:1});openJhola()};r.append(b)}if(P.inHand&&!P.act){const b=el('button','',tr(J3.haath));b.onclick=()=>{closePan();bag.take({[k]:1});P.inHand(k)};r.append(b)}g.append(r)}if(!g.children.length)g.append(el('p',S.lang==='ur'?'ur':'',tr(J3.khaali)));sc.append(g)}
 export const kiraya=n=>{if(st.paise<n){note(J3.gareeb,null,3.4);return false}st.paise-=n;save();hud();fx('sikka');return true};

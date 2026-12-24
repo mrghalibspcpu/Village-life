@@ -121,6 +121,20 @@ Teri aadhi choti wali!|تیری آدھی چھوٹی والی!
 Patang ki dor kis ne kaati?|پتنگ کی ڈور کس نے کاٹی؟
 Hawa ne! Sach keh raha hoon.|ہوا نے! سچ کہہ رہا ہوں۔
 Hawa ke haath mein qainchi thi kya?|ہوا کے ہاتھ میں قینچی تھی کیا؟`),
+ mila:G(`Bhai sahab, aap ki bhains ka doodh barh gaya?|بھائی صاحب، آپ کی بھینس کا دودھ بڑھ گیا؟
+Allah ka karam hai behen. Shaam ko doodh bhijwa doon ga.|اللہ کا کرم ہے بہن۔ شام کو دودھ بھجوا دوں گا۔
+Aap ki meharbani. Main lassi bana loon gi.|آپ کی مہربانی۔ میں لسی بنا لوں گی۔
+--
+Hatti jaa rahe hain? Namak lete aaiye ga.|ہٹی جا رہے ہیں؟ نمک لیتے آئیے گا۔
+Zaroor behen. Aur kuch chahiye?|ضرور بہن۔ اور کچھ چاہیے؟
+Bas namak. Paisay abhi le jayein.|بس نمک۔ پیسے ابھی لے جائیں۔`),
+ bara:G(`Kahani sunayein na! Jin wali!|کہانی سنائیں نا! جن والی!
+Raat ko. Pehle sabaq yaad karo.|رات کو۔ پہلے سبق یاد کرو۔
+Sabaq to kab ka yaad hai!|سبق تو کب کا یاد ہے!
+--
+Hum khelne jayein?|ہم کھیلنے جائیں؟
+Jao, magar maghrib se pehle ghar aa jana.|جاؤ، مگر مغرب سے پہلے گھر آ جانا۔
+Pakka! Bas aik baari!|پکا! بس ایک باری!`),
  buzurg:G(`Yaad hai jab naher khodi thi?|یاد ہے جب نہر کھودی تھی؟
 Yaad hai! Poora gaon belcha le kar nikla tha.|یاد ہے! پورا گاؤں بیلچہ لے کر نکلا تھا۔
 Aur Karim Bakhsh sab se aage tha.|اور کریم بخش سب سے آگے تھا۔
@@ -276,6 +290,8 @@ Circus ka tambu mera ghar hai, aur tum sab mere mehmaan.|سرکس کا تمبو 
 // ---- the ringmaster announces every act
 export const ELAAN={aamad:L(`Khush aamdeed! Khush aamdeed! Shehzad Circus ka tamasha shuru hota hai!|خوش آمدید! خوش آمدید! شہزاد سرکس کا تماشا شروع ہوتا ہے!`),sher:L(`Dil thaam lijiye! Jangal ka badshah, aag ke ghere se guzre ga!|دل تھام لیجیے! جنگل کا بادشاہ، آگ کے گھیرے سے گزرے گا!`),haathi:L(`Ab zameen kaanpe gi! Aa raha hai hamara Badal haathi!|اب زمین کانپے گی! آ رہا ہے ہمارا بادل ہاتھی!`),bandar:L(`Bhaaloo ka naach aur bandaron ki shararat! Taaliyan!|بھالو کا ناچ اور بندروں کی شرارت! تالیاں!`),rassi:L(`Khaamoshi! Rassi par Rani. Aik qadam, aur phir aik qadam...|خاموشی! رسی پر رانی۔ ایک قدم، اور پھر ایک قدم...`),joker:L(`Aur ab... hamara Chhotu! Hansi rok sakte ho to rok lo!|اور اب... ہمارا چھوٹو! ہنسی روک سکتے ہو تو روک لو!`)};
 // ---- asking for a small favour: {n} {x} things, {w} a person
+/** what is heard when the shown line names a thing or a person */
+export const MADAD_V={lao:['گھر میں ایک چیز کی ضرورت ہے۔ لا دیں تو مہربانی۔','مہمان آ رہے ہیں اور گھر میں ایک چیز کی کمی ہے!','بچے نے ضد پکڑی ہے۔ لا دیں تو بڑی مہربانی۔','حکیم نے ایک چیز کھانے کو کہا ہے۔ لا دیں گے؟'],paigham:['ان کو بتا دو کہ شام کو ہماری طرف کھانا ہے۔','ان سے کہنا کہ ان کی امانت میرے پاس رکھی ہے۔','ان کا حال پوچھ آؤ۔ کل طبیعت ٹھیک نہیں تھی۔','ان سے کہو، پرانی بات بھول جائیں۔ میرا دل صاف ہے۔'],gum:['میری ایک چیز کہیں گر گئی ہے۔ اس طرف دیکھنا ذرا۔','صبح سے میری ایک چیز نہیں مل رہی۔ نظر آئے تو لے آنا۔']};
 export const MADAD={
  lao:L(`Ghar mein {x} ki zaroorat hai. {n} la dein to meharbani.|گھر میں {x} کی ضرورت ہے۔ {n} لا دیں تو مہربانی۔
 Mehmaan aa rahe hain aur {x} ki kami hai! Bas {n} chahiye.|مہمان آ رہے ہیں اور {x} کی کمی ہے! بس {n} چاہیے۔

@@ -45,7 +45,7 @@ export class Human{
   footIK(s,x,y,z,pole=V3(0,.2,1)){const j=this.jp[s==='L'?14:17],off=V3(j.x+this.pelT.x,j.y-this.hipY+this.pelT.y,j.z-this.jp[0].z+this.pelT.z);this.ik(s,'l',V3(x,y,z).sub(off).applyQuaternion(_q2.copy(this.T[0]).invert()),pole)}
   update(dt){this.t+=dt;const t=this.t+this.ph,k=this.k,p=this.P,T=this.T;for(const q of T)q.identity();this.pelT.set(0,this.hipY,this.jp[0].z);const w=1;const arms=(x=.14,f=0,b=.12)=>{this.limb('L','a',D(x,-1,f),D(x*.4,-1,f+b));this.limb('R','a',D(-x,-1,f),D(-x*.4,-1,f+b))};
     const br=Math.sin(t*1.7)*.012;const F=this[('p_'+this.pose)]||this.p_idle;F.call(this,t,dt,k,p,arms,br);
-    if(this.extra)this.extra(this,t,dt);
+    if(this.extra)this.extra(this,t,dt);if(this.sar)this.sar(this,t,dt);
     // look-at
     const wy=this.root.rotation.y;let ly=0,lx=0;if(this.look&&!this.noLook){_a.copy(this.look).sub(this.root.position);const an=Math.atan2(_a.x,_a.z)-wy;ly=clamp(((an+PI*3)%(PI*2))-PI,-1.1,1.1);if(Math.abs(((an+PI*3)%(PI*2))-PI)>2)ly=0;lx=clamp(-Math.atan2(_a.y-(this.eyeH||1.3)*this.scale,Math.hypot(_a.x,_a.z)),-.5,.5)}
     this.ly=damp(this.ly||0,ly,5,dt);this.lx=damp(this.lx||0,lx,5,dt);if(this.ly||this.lx){_q.setFromEuler(new THREE.Euler(this.lx*.6,this.ly*.62,0,'YXZ'));T[5].premultiply(_q);_q.setFromEuler(new THREE.Euler(this.lx*.3,this.ly*.3,0,'YXZ'));T[4].premultiply(_q)}
@@ -127,6 +127,7 @@ export class Human{
   p_hathora(t,dt,k,p,arms,br){const s=p.s||0;this.p_idle(t,dt,k,p,arms,br);this.set('spine1',.18+.22*s);this.set('head',.28);this.limb('R','a',D(-.25,lerp(.35,-.75,s),lerp(.25,.75,s)),D(0,lerp(1,-.25,s),lerp(.15,1,s)));this.limb('L','a',D(.1,-.9,.45),D(-.12,-.35,1))}
   p_dhol(t,dt,k,p,arms,br){this.p_idle(t,dt,k,p,arms,br);const f=p.v??.35,g=Math.sin(t*7.4)*f,q=Math.sin(t*14.8)*f;this.limb('R','a',D(-.55,-.8,.32),D(.15,-.25+.6*g,.8));this.limb('L','a',D(.55,-.8,.32),D(-.15,-.25+.6*q,.8));this.set('pelvis',0,.12*g,.05*g);this.set('spine2',.05,.1*g)}
   p_nach(t,dt,k,p,arms,br){const b=t*2*PI*1.19,s=Math.sin(b),c=Math.sin(b*.5),u=Math.max(0,s);this.pelT.y-=(.05-.05*Math.abs(s))*k;this.pelT.x=c*.05;this.limb('L','l',D(.08,-1,c>0?.35*u:.05),D(.03,-1,c>0?-.4*u:-.08));this.limb('R','l',D(-.08,-1,c<0?.35*u:.05),D(-.03,-1,c<0?-.4*u:-.08));const m=p.m||0;if(m===0){this.limb('L','a',D(.5,.45+.3*s,.3),D(-.1,1,.15*c));this.limb('R','a',D(-.5,.45+.3*s,.3),D(.1,1,.15*c))}else{const v=.5+.5*c;this.limb('L','a',D(.6,lerp(-.4,.7,v),.4),D(-.25,.7,.4));this.limb('R','a',D(-.6,lerp(.7,-.4,v),.4),D(.25,.7,.4))}this.set('pelvis',0,.18*c,.07*c);this.set('spine2',0,-.15*c,-.06*c);this.set('head',0,.15*c,.08*s)}
+  p_khush(t,dt,k,p,arms,br){const b=t*6.2,s=Math.abs(Math.sin(b)),c=Math.sin(b*.5);this.pelT.y+=(.13*s-.03)*k;this.limb('L','a',D(.45,.8,.2),D(.15+.3*c,1,.1));this.limb('R','a',D(-.45,.8,.2),D(-.15+.3*c,1,.1));this.limb('L','l',D(.08,-1,.18*(1-s)),D(.03,-1,-.3*(1-s)));this.limb('R','l',D(-.08,-1,.18*(1-s)),D(-.03,-1,-.3*(1-s)));this.set('head',-.12,.15*c)}
   p_wave(t,dt,k,p,arms,br){this.p_idle(t,dt,k,p,arms,br);this.limb('R','a',D(-.7,.45,.2),D(-.15+.4*Math.sin(t*7),1,.15))}
   p_drive(t,dt,k,p,arms,br){this.p_sit(t,dt,k,{h:p.h,tuck:.02,hang:1},arms,br);const h=p.h/this.scale;this.reach('R',-.10*k,h+(.40+.03*Math.sin(t*2))*k,this.pelT.z+.42*k);this.reach('L',.10*k,h+.38*k,this.pelT.z+.42*k)}
 }

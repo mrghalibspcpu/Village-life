@@ -32,7 +32,7 @@ export const mehnga=()=>{const K=Object.keys(MAAL),r=rnd();return K[Math.floor(r
 export const bhaao=k=>MAAL[k][2]*(k===mehnga()?2:1);
 hooks.ev=name=>{if(!st.din)return;const d=today();if(name.includes(':'))return;if(!d.e[name]){d.e[name]=1;xp(5)}
   d.g.forEach((g,i)=>{const w=W[g];if(w[0]!==name||d.n[i]>=w[1])return;d.n[i]++;if(d.n[i]>=w[1]){xp(20);paisa(8);note([w[2][0]+'  ✓',w[2][1]+'  ✓'],null,2.6);fx('memory');if(!d.ok&&d.g.every((q,j)=>d.n[j]>=W[q][1])){d.ok=1;const p=10+5*Math.min(d.lar,8);setTimeout(()=>{paisa(p);xp(30);bigCard(fill(T.lar,{n:d.lar})[S.lang==='ur'?1:0],T.pura,fill(T.puraT,{n:p}))},2600)}}});save()};
-export function daily(){const d=today();if(d.new){d.new=0;save();const m=mehnga();say(TALK.baba[0],[KAHAWAT[d.d%KAHAWAT.length]],()=>{say(null,[RUTN[season.k],fill(T.daam,{x:MAAL[m]})])},null)}}
+export function daily(){const d=today();if(d.new){d.new=0;save();const m=mehnga();say(TALK.baba[0],[KAHAWAT[d.d%KAHAWAT.length]],()=>{say(null,[RUTN[season.k],Object.assign(fill(T.daam,{x:MAAL[m]}),{v:'آج منڈی میں ایک چیز کے دگنے دام ہیں۔'})])},null)}}
 // ---------------- three finds a day
 let L=[],near=null;
 function lay(){for(const q of L)scene.remove(q.o);L=[];const d=today(),r=rnd();for(let i=0;i<3;i++){let x,z,n=0;do{const a=r()*PI*2,q=9+Math.sqrt(r())*(i===2?68:36);x=Math.sin(a)*q;z=Math.cos(a)*q+4;const v=navAt(x,z);if(v[1]&&!v[0])break}while(++n<400);const s=st.dabba||(st.dabba={}),free=DABBA.map((_,j)=>j).filter(j=>!s[j]),k=free.length?free[(Math.floor(r()*99)+i)%free.length]:Math.floor(r()*DABBA.length);if(d.m.includes(i))continue;const o=inst(DABBA[k][0]),y=groundAt(x,z,.5);o.scale.setScalar(DABBA[k][2]);o.position.set(x,y+.03,z);o.rotation.set(0,r()*6,0);scene.add(o);L.push({o,x,z,k,i,y})}}
