@@ -1,0 +1,11 @@
+// pick up, throw and set down things
+export default async(g,snap)=>{const e=(f,a)=>g.evaluate(f,a);
+await e(()=>{V.begin();V.run(3);V.closeChoose();window.at=(x,z,ry)=>{V.P.p.set(x,V.W.groundAt(x,z,.4),z);V.P.ry=ry;V.P.yaw=ry+Math.PI};window.lab=()=>{const a=document.getElementById('act');return a.className==='idle'?'-':a.className==='bat'?'TALK':a.textContent}});
+const seen=await e(()=>{const out=[],P=V.P,W=V.W;const want=['lota','parat','surahi','baalti','jharoo','thaali','piyala','matka','tokri_malta'];
+for(const n of want){const q=W.PLACED.find(q=>q.n===n&&q.ref&&q.ref.length&&Math.hypot(q.x,q.z)<60);if(!q){out.push(n+' none');continue}
+ let a=0,ok=0;for(a=0;a<6.3;a+=.5){at(q.x+Math.sin(a)*.6,q.z+Math.cos(a)*.6,a+Math.PI);V.run(.15);if(/uthayein/i.test(lab())){ok=1;break}}
+ if(!ok){out.push(n+' no label: '+lab());continue}const l=lab();const n0=V.PH.things.length;V.inp.tap=1;V.run(.1);if(!V.PH.things.find(t=>t.held)){out.push(n+' ['+l+'] NOT HELD things '+n0+'>'+V.PH.things.length+' act '+(P.act&&JSON.stringify(P.act.label))+' refs '+q.ref.length);if(P.act)V.endAct();V.run(.2);continue}V.run(.2);const act=!!P.act,ex=document.getElementById('ex').textContent,exh=document.getElementById('ex').hidden,held=V.PH.things.find(t=>t.held);
+ V.inp.ex=1;V.run(.6);const d=held&&held.o.position;out.push(n+' ['+l+'] act '+act+' ex '+ex+exh+' put at '+(d&&[d.x-P.p.x,d.y-P.p.y,d.z-P.p.z].map(v=>v.toFixed(2)))+' refs '+q.ref.length);
+ V.run(.2);if(/uthayein/i.test(lab())){V.inp.held=true;V.inp.tap=1;V.run(.2);V.inp.tap=1;V.run(.8);V.inp.held=false;V.run(1.6);const p=held.o.position;out.push('   thrown '+Math.hypot(p.x-P.p.x,p.z-P.p.z).toFixed(1)+' m, still there '+V.PH.things.includes(held)+' act '+!!P.act)}else out.push('   not liftable again: '+lab())}
+ return out.join('\n')});console.log(seen);
+console.log(await e(()=>{const out=[],P=V.P;const q=V.W.PLACED.find(q=>q.n==='sandook');at(20,25,0);V.P.givePot();V.run(.3);out.push('pot: '+lab()+' / '+document.getElementById('ex').textContent+document.getElementById('ex').hidden);V.inp.tap=1;V.run(.3);out.push('down carry='+P.carry+' label '+lab());V.inp.tap=1;V.run(.3);out.push('up carry='+P.carry+' act '+!!P.act);V.inp.ex=1;V.run(1.5);out.push('thrown carry='+P.carry);return out.join('\n')}))}

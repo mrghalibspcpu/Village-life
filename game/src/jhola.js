@@ -1,5 +1,5 @@
 // the bag and the money: what was picked can be sold, given or used for a job
-import {S} from './core.js';import {st,save,tr,$,note,head,el,closePan} from './ui.js';import {fx} from './sound.js';import {MAAL} from './mal.js';
+import {P} from './game.js';import {S} from './core.js';import {st,save,tr,$,note,head,el,closePan} from './ui.js';import {fx} from './sound.js';import {MAAL} from './mal.js';
 st.jhola=st.jhola||{};if(st.paise==null)st.paise=60;
 export const hud=()=>{const e=$('ps');if(!e)return;const n=Object.values(st.jhola).reduce((a,b)=>a+b,0);e.children[0].textContent=st.paise;e.children[1].textContent=n};
 export function paisa(n){st.paise=Math.max(0,st.paise+n);if(n>0)fx('sikka');save();hud()}

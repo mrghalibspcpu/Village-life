@@ -20,6 +20,9 @@ export const G={uTime:{value:0},uSun:{value:V3(0,1,0)},uSunCol:{value:new THREE.
 export const tex={},packs={},M={};
 const TL=new THREE.TextureLoader();
 export function loadTex(n,url,srgb=true,rep=true){return new Promise((ok,no)=>TL.load(url,t=>{if(srgb)t.colorSpace=THREE.SRGBColorSpace;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=S.Q.an;tex[n]=t;ok(t)},undefined,()=>no(new Error('tex '+url))))}
+/** double sided sheets came out of the baker with no normal (two faces cancel) and so with almost no light: give them back both */
+function mend(g){const N=g.attributes.normal,p=g.attributes.position,c=g.attributes.color,I=g.index;if(!N||!I)return 0;const a=N.array,bad=i=>Math.abs(a[i*3])+Math.abs(a[i*3+1])+Math.abs(a[i*3+2])<24;let any=0;for(let i=0;i<N.count&&!any;i++)any=bad(i);if(!any)return 0;const X=V3(),Y=V3(),Z=V3(),B=new Map();for(let t=0;t<I.count;t+=3){const q=[I.getX(t),I.getX(t+1),I.getX(t+2)];if(!q.some(i=>B.has(i)||bad(i)))continue;X.fromBufferAttribute(p,q[0]);Y.fromBufferAttribute(p,q[1]).sub(X);Z.fromBufferAttribute(p,q[2]).sub(X);Y.cross(Z);if(Y.lengthSq()<1e-16)continue;Y.normalize();for(const i of q)if(B.has(i)||bad(i)){const o=B.get(i);if(!o)B.set(i,Y.clone());else if(o.dot(Y)<-.5){if(Y.y>o.y)o.copy(Y)}else o.add(Y)}}
+  for(const [i,o] of B){o.normalize();a[i*3]=o.x*127;a[i*3+1]=o.y*127;a[i*3+2]=o.z*127;if(c){const h=c.array,s=c.itemSize;for(let k=0;k<3;k++)h[i*s+k]=Math.min(255,h[i*s+k]*(p.count===1260?1.9:4.2))}}return B.size}
 export async function loadPack(n){
   const [j,b]=await Promise.all([fetch('assets/models/'+n+'.json').then(r=>r.json()),fetch('assets/models/'+n+'.bin').then(r=>r.arrayBuffer())]);
   const T={p:[Float32Array,3],nr:[Int8Array,4,1],uv:[Float32Array,2],uv2:[Uint16Array,2,1],c:[Uint8Array,4,1],j:[Uint8Array,4],w:[Uint8Array,4,1]};
@@ -29,7 +32,7 @@ export async function loadPack(n){
       for(const k in T)if(p[k]){const [C,sz,nm]=T[k];let a=new C(b,p[k][0],p[k][1]);
         if(k==='nr'){const q=new Int8Array(a.length/4*3);for(let i=0,o=0;i<a.length;i+=4){q[o++]=a[i];q[o++]=a[i+1];q[o++]=a[i+2]}g.setAttribute('normal',new THREE.BufferAttribute(q,3,true));continue}
         const at=new THREE.BufferAttribute(a,sz,!!nm);g.setAttribute(A[k],at);}
-      const I=p.i32?Uint32Array:Uint16Array;g.setIndex(new THREE.BufferAttribute(new I(b,p.i[0],p.i[1]),1));g.userData.mat=p.mat;return g});
+      const I=p.i32?Uint32Array:Uint16Array;g.setIndex(new THREE.BufferAttribute(new I(b,p.i[0],p.i[1]),1));g.userData.mat=p.mat;if(!p.j){const k=mend(g);if(k)(S.mend=S.mend||{})[name+'.'+p.mat]=[k,g.attributes.position.count]}return g});
     M[name]=m;
   }
 }

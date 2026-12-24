@@ -1,6 +1,6 @@
 # Vil Age (وِل ایج)
 
-1960s ke Punjab ka aik gaon, Android ke liye. Version 1.0.4, tayyar APK: [`release/VilAge-1.0.4.apk`](release/VilAge-1.0.4.apk) (Android 7+, internet ki zaroorat nahi).
+1960s ke Punjab ka aik gaon, Android ke liye. Version 1.0.5, tayyar APK: [`release/VilAge-1.0.5.apk`](release/VilAge-1.0.5.apk) (Android 7+, internet ki zaroorat nahi).
 
 ## Design prompt
 
@@ -10,7 +10,17 @@
 
 > **1.0.3 "Aakhri mela":** Naher paar mela laga hai: bara jhoola, chakkar, kashti, circus, maut ka kuwan, putli tamasha aur khanon ke thele. Magar mele walon ko lagta hai ke yeh un ka aakhri mela hai. Aap gaon ko dobara jorte hain, aur baad mein phir baagh, sabzi ke khet aur masjid ki zindagi mein lout aate hain.
 
-## 1.0.4 mein kya naya hai
+## 1.0.5 mein kya naya hai
+
+- **Khel jo sach mein khelay jate hain:** har khel ki jagah par nishan aur naam, bachay bula kar khilate hain. Stapu Rani ke saath baari baari, kabaddi mein dono teamein raid karti hain, pithu garam mein saathi pathar jorte hain aur doosri team gend maarti hai, baraf pani mein baraf banein ya bhaagein, Guddu ke lattu se muqabla. Jeet par sab jashn manate hain
+- **Ghar:** chaar naye naqshe (baithak wala, chaubara, pakki eent ka, do kothon wala) aur 34 nayi cheezein: palang, petti, bharola, almari, paalna, silai machine, parchhatti, chhikka, surahi, parat, hawan dasta waghera
+- **Haath ki har cheez** phenki ya kahin bhi rakhi ja sakti hai: bartan, matka, tokri, phal, phirki, ghubara
+- **Naam:** khel shuru karte waqt apna naam likhein; gaon wale isi naam se bulate hain
+- **Kaam ka button** hamesha screen par, chhota sa
+- **Shuru se:** Ultra grafics aur ruka hua din. Waqt badalne ke liye upar suraj ko dabayein
+- **Theek hua:** paani mein bana ghar, sawari mein dhansna, dukaan mein se guzarta tonga, matka bharte hi haath se girna, phalon ke baagh mein ghalat phal ka button, chhat par kali mirchein
+
+## 1.0.4 mein kya tha
 
 - **Khel:** bachon ka maidan aur nau khel, record ke saath: rassi, stapu, lattu, ghulel, kabaddi, baraf pani, rassa kashi, pithu garam, bori daur
 - **Asli kaam:** kuwen se pani khud kheenchein aur matka sar par ghar le jayein, doodh ki dhaar, kabootar, janwaron ki sawari, charpai par baithna ya letna

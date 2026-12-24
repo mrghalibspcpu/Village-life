@@ -1,4 +1,4 @@
-// the player, the camera, and everything you can do in the village
+import {PLANTS} from './jagah.js';// the player, the camera, and everything you can do in the village
 import {THREE,V3,S,G,M,mats,inst,clamp,lerp,ss,damp,dampAng} from './core.js';
 import {scene,HOMES,PTS,FIELDS,ROADX,TREES,TOD,groundAt,hgt,collide,rayHit,canalZ,cutCrop,nearCrop} from './world.js';
 import {Human} from './people.js';
@@ -47,7 +47,7 @@ export function buildGame(){
   // rahat
   WHERE.rahat=[PTS.rahat[0]+6,PTS.rahat[1]+4.2];add(PTS.rahat[0]+6,PTS.rahat[1],4.6,ACT.rahat,()=>{start({free:1,pose:'sit',P:{h:1.34,hang:1},lines:'rahat',mem:'rahat',dist:5,upd(){const a=toys.rahatA(),x=PTS.rahat[0]+6+Math.cos(-a)*2.1,z=PTS.rahat[1]+Math.sin(-a)*2.1;P.p.set(x,hgt(x,z),z);turn(Math.atan2(-Math.sin(-a),Math.cos(-a)))},off(){const a=toys.rahatA()+2.2;P.p.x=PTS.rahat[0]+6+Math.cos(-a)*4.6;P.p.z=PTS.rahat[1]+Math.sin(-a)*4.6}})});
   // baagh
-  WHERE.baagh=()=>{const t=PTS.baagh[7];return[t[0]+1,t[1]+1]};let aam=0;const FT=TREES.filter(t=>/aam|malta/.test(t.k)&&Math.abs(t.x)<120&&Math.abs(t.z)<120);{const c=PTS.baagh[7],m=FT.filter(t=>t.k!=='malta').sort((a,b)=>Math.hypot(a.x-c[0],a.z-c[1])-Math.hypot(b.x-c[0],b.z-c[1]))[0];WHERE.aam=[m.x+1,m.z+1]}add(0,0,0,ACT.aam,()=>{const t=near(FT,2.7);const f=new THREE.Mesh(new THREE.SphereGeometry(t.k==='malta'?.05:.055,10,8),new THREE.MeshLambertMaterial({color:t.k==='malta'?'#f28a1c':'#eeb422'}));f.scale.y=t.k==='malta'?1:1.35;let u=0;start({pos:()=>[P.p.x,P.p.z],ry:Math.atan2(t.x-P.p.x,t.z-P.p.z)+.5,pose:'reachup',noex:1,upd(dt){u+=dt;if(u>.75&&!this.g){this.g=1;fx('pluck');hold(P.h,'R',f)}if(u>1.1)P.h.pose='idle',P.h.extra=(h)=>{const k=ss(1.2,1.6,u);h.reach('R',-.02*h.k,lerp(1.0,1.42,k)*h.k,.24*h.k)};if(u>2.6)endAct()},off(){drop(P.h,f);aam++;bag.put(near(FT,2.9)?.k==='malta'?'malta':'aam');note(line('aam')[0],{n:aam});if(aam>=3)memory('baagh')}})},{at:()=>near(FT,2.7)&&[P.p.x,P.p.z],lab:()=>near(FT,2.7).k==='malta'?ACT.malta:ACT.aam});
+  WHERE.baagh=()=>{const t=PTS.baagh[7];return[t[0]+1,t[1]+1]};let aam=0;const FT=TREES.filter(t=>/aam|malta/.test(t.k)&&Math.abs(t.x)<120&&Math.abs(t.z)<120);{const c=PTS.baagh[7],m=FT.filter(t=>t.k!=='malta').sort((a,b)=>Math.hypot(a.x-c[0],a.z-c[1])-Math.hypot(b.x-c[0],b.z-c[1]))[0];WHERE.aam=[m.x+1,m.z+1]}add(0,0,0,ACT.aam,()=>{const t=near(FT,2.7);const f=new THREE.Mesh(new THREE.SphereGeometry(t.k==='malta'?.05:.055,10,8),new THREE.MeshLambertMaterial({color:t.k==='malta'?'#f28a1c':'#eeb422'}));f.scale.y=t.k==='malta'?1:1.35;let u=0;start({pos:()=>[P.p.x,P.p.z],ry:Math.atan2(t.x-P.p.x,t.z-P.p.z)+.5,pose:'reachup',noex:1,upd(dt){u+=dt;if(u>.75&&!this.g){this.g=1;fx('pluck');hold(P.h,'R',f)}if(u>1.1)P.h.pose='idle',P.h.extra=(h)=>{const k=ss(1.2,1.6,u);h.reach('R',-.02*h.k,lerp(1.0,1.42,k)*h.k,.24*h.k)};if(u>2.6)endAct()},off(){drop(P.h,f);aam++;bag.put(near(FT,2.9)?.k==='malta'?'malta':'aam');note(line('aam')[0],{n:aam});if(aam>=3)memory('baagh')}})},{at:()=>near(FT,2.7)&&!PLANTS.some(p=>p.k!=='aam'&&p.k!=='malta'&&D2(p.x,p.z)<p.r)&&[P.p.x,P.p.z],lab:()=>near(FT,2.7).k==='malta'?ACT.malta:ACT.aam});
   // gaari
   WHERE.gaari=()=>[toys.gaari.position.x,toys.gaari.position.z];add(0,0,2.6,ACT.gaari,()=>{const g=toys.gaari;start({free:1,pose:'sit',P:{h:1.02,tuck:.02,hang:1},lines:'gaari',mem:'gaari',dist:5.5,on(){toys.riding=true;toys.gaariStop=false},off(){toys.riding=false;const r=g.rotation.y;P.p.set(g.position.x-Math.cos(r)*1.9,0,g.position.z+Math.sin(r)*1.9);P.p.y=groundAt(P.p.x,P.p.z,.5)},upd(){const r=g.rotation.y,a=.34,b=.9;P.p.set(g.position.x+a*Math.cos(r)+b*Math.sin(r),g.position.y+.08,g.position.z-a*Math.sin(r)+b*Math.cos(r));turn(r)}})},{at:()=>{const p=toys.gaari.position;return[p.x,p.z]}});
   // hens, buffalo, roof, shop, school, pump, masjid
@@ -66,7 +66,7 @@ const turn=r=>{let d=(r-P.ry)%(PI*2);if(d>PI)d-=PI*2;if(d<-PI)d+=PI*2;if(Math.ab
 const near=(L,r)=>{let b=null,d=r;for(const t of L){const k=D2(t.x,t.z);if(k<d){d=k;b=t}}return b};
 const POT={label:ACT.rakh,go(){P.letGo(0)}};
 P.givePot=()=>givePot();P.dropPot=()=>dropPot();
-function givePot(){P.carry='pot';P.pot=headPot(P.h);P.h.carry='head'}
+function givePot(){P.potT=performance.now();P.carry='pot';P.pot=headPot(P.h);P.h.carry='head'}
 function dropPot(){P.h.b.head.remove(P.pot);P.carry=null;P.h.carry=null}
 function sleep(){fade(1);setTimeout(()=>{TOD.t=6.1;TOD.rainT=0;endAct();fx('rooster');fade(0)},1700)}
 // ------------- activity runner ----------------
@@ -114,7 +114,7 @@ export function updGame(dt,t,cam){const h=P.h,a=P.act;
   h.update(dt);updHolds(h,t);
   // what can be done here
   if(!P.act&&!P.swim){let b=null,bd=9;const kg=kaamGuide(),kq=kg&&kg.q;for(const k of THINGS){if(k.when&&!k.when()||k.ok&&!k.ok())continue;if(k.y!=null?Math.abs(P.p.y-k.y)>.8:P.p.y>1.5)continue;let q=k.at?k.at():[k.x,k.z];if(!q)continue;const d=D2(q[0],q[1]),mn=kq&&Math.hypot(q[0]-kq[0],q[1]-kq[1])<.9,r=(k.r||.5)+(mn?.4:0),bo=(k.when?1:0)+(mn?.8:0)-(k.lo?2:0);if(d<r&&d/r-bo<bd){bd=d/r-bo;b=k}}
-    if(P.carry&&b&&!b.when)b=null;if(P.carry==='pot'&&!b&&!(nb&&nd<2.1))b=POT;if((!b||b.lo&&b.far()>nd-.45)&&nb&&nd<2.1){const k=nb;if(!nb.tk)nb.tk={label:TALKB,go(){talkTo(k)}};b=talking()?null:nb.tk}
+    if(P.carry&&b&&!b.when)b=null;if(P.carry==='pot'&&!b&&!(nb&&nd<2.1)&&performance.now()-P.potT>1800)b=POT;if((!b||b.lo&&b.far()>nd-.45)&&nb&&nd<2.1){const k=nb;if(!nb.tk)nb.tk={label:TALKB,go(){talkTo(k)}};b=talking()?null:nb.tk}
     {if(nb&&nd<2.1&&!talking()&&kaam.wants(nb.id)){const k=nb;if(!k.tk)k.tk={label:TALKB,go(){talkTo(k)}};b=k.tk}}if(talkH())b={label:TALKB,go:nextLine};if(choosing())b=null;cur=b;setAct(b?(b.lab?b.lab():b.label):null);const lo=P.loose&&P.loose();if(lo)txt('ex',lo);show('ex',!!lo)}else cur=null;if(P.swim&&!P.act)setAct(null);
   // rain memory
   if(TOD.rain>.6&&P.p.y<3.2){raint+=dt;if(raint>9)memory('barish')}

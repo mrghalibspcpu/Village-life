@@ -131,7 +131,7 @@ function basti(at,yard,R){const pk=a=>a[Math.floor(R()*a.length)];for(const b of
    const c=PLAN[n].c;at(h,'chulha',c[0],c[1],pk([.3,-.6,0]));const p=h.w(...c);PTS.fires.push([p[0],.2,p[1],1]);
    at(h,pk(['tokri_sabzi','tokri_malta','tokri_aam']),c[0]+(c[0]<0?1.25:-1.2),c[1]-.9);at(h,pk(['chakki','silbatta','okhli']),big?-.6:n==='ghar6'?-1.6:-1.0,big?4.4:n==='ghar7'?.6:3.6,R()*3);if(R()<.6&&n!=='ghar6'&&n!=='ghar7')at(h,'darba',big?-4.9:-3.9,big?4.9:3.9,0);if(R()<.5&&(big||n==='ghar2'||n==='ghar3'))at(h,'charkha',.4,1.9,R()*2);
    // before the door: a cot for the evening, firewood, a trough, dung cakes drying on the wall
-   const f=big?6:n==='ghar3'||n==='ghar7'?5:5.25;const s=R()<.5?1:-1;at(h,pk(['charpai_plain','charpai','charpai_khes']),s*3.2,f+1.25,R()*.2-.1);at(h,pk(id==='b11'?['lakri','upla']:['lakri','parali','upla','khurli']),-s*(big?4.6:3.9),f+1.3,PI/2,.7);if(R()<.7)at(h,'matka',s*1.5,f+.5,R()*3)}}
+   const f=big?6:n==='ghar3'||n==='ghar7'?5:5.25;const s=R()<.5?1:-1;at(h,pk(['charpai_plain','charpai','charpai_khes']),s*3.2,f+1.25,R()*.2-.1);at(h,pk(id==='b11'?['lakri','upla']:['lakri','parali','upla','khurli']),-s*(big?4.6:3.9),f+(id==='b11'?.72:1.3),PI/2,.7);if(R()<.7)at(h,'matka',s*1.5,f+.5,R()*3)}}
 const TREES=[];
 export const tree=(k,x,z,s=1,r=Math.random()*6)=>{for(const id in HOMES){const h=HOMES[id],q=FP[h.n],c=Math.cos(h.ry),e=Math.sin(h.ry),dx=x-h.x,dz=z-h.z;if(Math.abs(dx*c-dz*e)<q[0]/2+.9&&Math.abs(dx*e+dz*c)<q[1]/2+.9)return}TREES.push({k,x,z,s,r,y:hgt(x,z)-.05});occr.push([x,z,k==='bohar'?3.4:1.7*s,k==='bohar'?.5:.4]);if(k!=='kela')blockers.push({x,z,r:k==='bohar'?1.25:.26*s,y:0})};
 const PTD=11;
