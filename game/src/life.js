@@ -1,6 +1,6 @@
 // the people live their own day: they wake, pray, work, eat, rest, visit, play, gather at night, sleep - and notice you
 import {THREE,V3,S,G,clamp,damp,dampAng,rng} from './core.js';
-import {HOMES,PTS,PLOW,groundAt,hgt,collide,canalZ,blockers,TOD,ROADX,BRIDGES,FIELDS,GHAR} from './world.js';
+import {HOMES,PTS,PLOW,groundAt,hgt,collide,canalZ,blockers,TOD,ROADX,BRIDGES,FIELDS,GHAR,PLAN} from './world.js';
 import {people,spots,toys,talkers,nav,bump} from './village.js';
 import {LOG,VOICE,BOL,SNORE} from './log.js';import {BOL3,GUP,naya} from './guftagu.js';for(const v in BOL3)for(const k in BOL3[v])BOL[v][k]=[...(BOL[v][k]||[]),...BOL3[v][k]];
 import {AWAZ} from './awaz.js';
@@ -49,7 +49,7 @@ function places(){const w=(h,x,z)=>HOMES[h].w(x,z);const ring=(n,L,o={})=>PL[n]=
   ring('karigar',[[-44.2,8.2,-2.4,'talk'],[-49.4,8.4,-2.8,'idle'],[24.2,-.9,PI,'talk'],[18.0,16.4,1.2,'idle'],[19.9,16.2,-.4,'squat']]);
   ring('khel',[[27.2,13.6,1.2,'idle'],[29.4,13.4,-1.0,'throw'],[28.4,12.4,0,'wave'],[2.6,9.8,1.5,'squat',{act:'kanche'}],[6.4,16.4,-.9,'idle'],[-2.2,-12.6,1.4,'idle']]);
   const yard={home:[[2.2,4.6],[.6,3.2],[-1.0,1.6],[3.2,1.6],[1.6,1.8],[-3.6,3.8]],def:[[1.6,3.0],[.4,1.6],[-1.4,3.2],[2.6,.8],[-.4,3.9]],jh:[[1.0,4.2],[-.3,3.4],[2.2,3.6],[.4,5.2]],haveli:[[2.2,5.6],[3.6,5.4],[-1.6,5.8]],masjid:[[2.4,6.4]],hatti:[[.4,3.3]]};
-  for(const h of['home','g2','g3','g4','g5','jh','jh2','haveli','masjid','hatti',...GHAR]){const J=h[0]==='j'||HOMES[h].n==='jhonpri',Y=yard[h]||(J?yard.jh:yard.def),k=['cross','cross','idle','cross','talk','cross'],a=[{act:'sew'},{act:'tali'},{},{},{},{}];ring('ghar_'+h,Y.map((q,i)=>[...w(h,...q),HOMES[h].ry+[.6,-.5,0,2.4,-1,1.4][i],k[i],a[i]]));const d=h==='masjid'?[0,5.4]:h==='haveli'?[0,5.2]:h==='hatti'?[-1.6,1.8]:J?[0,3.1]:[0,-.1];PL['so_'+h]=[{x:w(h,...d)[0],z:w(h,...d)[1],ry:HOMES[h].ry+PI,pose:'idle',P:{},in:1,many:1}]}
+  for(const h of['home','g2','g3','g4','g5','jh','jh2','haveli','masjid','hatti',...GHAR]){const J=h[0]==='j'||HOMES[h].n==='jhonpri',Y=yard[h]||(J?yard.jh:yard.def),k=['cross','cross','idle','cross','talk','cross'],a=[{act:'sew'},{act:'tali'},{},{},{},{}];ring('ghar_'+h,Y.map((q,i)=>[...w(h,...q),HOMES[h].ry+[.6,-.5,0,2.4,-1,1.4][i],k[i],a[i]]));const d=h==='masjid'?[0,5.4]:h==='haveli'?[0,5.2]:h==='hatti'?[-1.6,1.8]:J?[0,3.1]:PLAN[HOMES[h].n].so;PL['so_'+h]=[{x:w(h,...d)[0],z:w(h,...d)[1],ry:HOMES[h].ry+PI,pose:'idle',P:{},in:1,many:1}]}
 }
 export const PLACES=PL;
 // the day of each kind of person: [from hour, place, chance]; 'kaam' is their own work spot, 'ghar' the courtyard, 'so' asleep indoors

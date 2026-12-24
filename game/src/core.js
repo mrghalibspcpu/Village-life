@@ -106,23 +106,25 @@ export function inst(name,{cast=true,recv=true,skip=[]}={}){const g=new THREE.Gr
 // ---- static batching by material and cell
 const buckets=new Map(),_m=new THREE.Matrix4(),_v=V3(),_n=new THREE.Matrix3();
 const radOf=m=>{if(m.rad)return m.rad;let r=0;for(const g of m.geos){if(!g.boundingBox)g.computeBoundingBox();const b=g.boundingBox;r=Math.max(r,b.max.y-b.min.y,b.max.x-b.min.x,b.max.z-b.min.z)}return m.rad=r/2};
-export function place(name,x,z,ry=0,s=1,y=0,cell=44,tint=null){
+export function place(name,x,z,ry=0,s=1,y=0,cell=44,tint=null,ref=null,room=''){
   const m=M[name];if(!m)throw Error('model '+name);const rd=radOf(m)*s,cl=rd<.5?'a':rd<1.5?'b':'c';const mx=new THREE.Matrix4().compose(V3(x,y,z),new THREE.Quaternion().setFromAxisAngle(V3(0,1,0),ry),V3(s,s,s));
   const lms=[];
   for(const geo of m.geos){const k=geo.userData.mat;
     if(k.startsWith('lm:')){const q=new THREE.Mesh(geo,lmMat(name,k.slice(3),tint));q.matrixAutoUpdate=false;q.matrix.copy(mx);q.castShadow=q.receiveShadow=true;lms.push(q);continue}
-    const key=k+'|'+Math.floor(x/cell)+'|'+Math.floor(z/cell)+'|'+(k==='fruit'||k==='glass'||k==='motif'?'a':cl);if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push([geo,mx])}
+    const key=room?k+'|'+room+'|i':k+'|'+Math.floor(x/cell)+'|'+Math.floor(z/cell)+'|'+(k==='fruit'||k==='glass'||k==='motif'?'a':cl);if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push([geo,mx,ref])}
   return lms}
 export function flushStatic(scene){
   for(const [key,L] of buckets){const k=key.split('|')[0];let nv=0,ni=0;for(const [g] of L){nv+=g.attributes.position.count;ni+=g.index.count}
-    const P=new Float32Array(nv*3),N=new Int8Array(nv*3),U=new Float32Array(nv*2),C=new Uint8Array(nv*4).fill(255),I=new(nv>65535?Uint32Array:Uint16Array)(ni);let o=0,io=0;
-    for(const [g,mx] of L){const p=g.attributes.position,n=g.attributes.normal,u=g.attributes.uv,c=g.attributes.color,ct=p.count;_n.getNormalMatrix(mx);
+    const P=new Float32Array(nv*3),N=new Int8Array(nv*3),U=new Float32Array(nv*2),C=new Uint8Array(nv*4).fill(255),I=new(nv>65535?Uint32Array:Uint16Array)(ni);let o=0,io=0;const RF=[];
+    for(const [g,mx,ref] of L){const p=g.attributes.position,n=g.attributes.normal,u=g.attributes.uv,c=g.attributes.color,ct=p.count;_n.getNormalMatrix(mx);
       for(let i=0;i<ct;i++){_v.fromBufferAttribute(p,i).applyMatrix4(mx);P[(o+i)*3]=_v.x;P[(o+i)*3+1]=_v.y;P[(o+i)*3+2]=_v.z;_v.fromBufferAttribute(n,i).applyMatrix3(_n).normalize();N[(o+i)*3]=_v.x*127;N[(o+i)*3+1]=_v.y*127;N[(o+i)*3+2]=_v.z*127}
-      if(u)U.set(u.array,o*2);if(c)C.set(c.array,o*4);const ix=g.index.array;for(let i=0;i<ix.length;i++)I[io+i]=ix[i]+o;io+=ix.length;o+=ct}
+      if(u)U.set(u.array,o*2);if(c)C.set(c.array,o*4);const ix=g.index.array;for(let i=0;i<ix.length;i++)I[io+i]=ix[i]+o;io+=ix.length;if(ref)RF.push([ref,o,ct]);o+=ct}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3,true));g.setAttribute('uv',new THREE.BufferAttribute(U,2));g.setAttribute('color',new THREE.BufferAttribute(C,4,true));g.setIndex(new THREE.BufferAttribute(I,1));
-    const q=new THREE.Mesh(g,mats[k]);q.matrixAutoUpdate=false;q.receiveShadow=true;q.castShadow=!['motif','glow','ember','water','dirt'].includes(k);if(k==='motif')q.renderOrder=1;q.userData.sz={a:.42,b:1.2,c:9}[key.slice(-1)];scene.add(q)}
+    const q=new THREE.Mesh(g,mats[k]);q.matrixAutoUpdate=false;q.receiveShadow=true;q.castShadow=!['motif','glow','ember','water','dirt'].includes(k);if(k==='motif')q.renderOrder=1;q.userData.sz={a:.42,b:1.2,c:9,i:.1}[key.slice(-1)];if(key.endsWith('|i'))q.castShadow=false;for(const [r,o,n] of RF)r.push([q,o,n]);scene.add(q)}
   buckets.clear()}
 
+/** a small thing leaves the merged mesh when someone picks it up */
+export function unplace(ref){for(const [q,o,n] of ref){const a=q.geometry.attributes.position;a.array.fill(-40,o*3,(o+n)*3);a.clearUpdateRanges&&a.clearUpdateRanges();a.addUpdateRange&&a.addUpdateRange(o*3,n*3);a.needsUpdate=true}ref.length=0}
 // ---- things too small on the screen to be seen are not drawn (shadows neither); far cells of the village cost nothing
 const FINE={low:95,med:150,high:240,ultra:330},LT=[];let li=0,lt=0;const _b=new THREE.Box3(),_sc=new THREE.Sphere();
 export function hideFar(scene,cam,dt,skip){lt-=dt;if(lt<0){lt=2.5;LT.length=0;for(const o of scene.children){if(o.isLight||o.isInstancedMesh||o.isPoints||o.isSprite||o.frustumCulled===false||skip.has(o))continue;let u=o.userData.far;if(!u){if(o.isMesh){const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();_sc.copy(g.boundingSphere).applyMatrix4(o.matrix)}else{_b.setFromObject(o);if(_b.isEmpty())continue;_b.getBoundingSphere(_sc)}const M_=[];o.traverse(q=>{if(q.isMesh||q.isPoints)M_.push(q)});if(!M_.length||M_.some(q=>q.frustumCulled===false))continue;u=o.userData.far={c:o.isMesh&&!o.matrixAutoUpdate?_sc.center.clone():null,r:_sc.radius,sz:o.userData.sz??_sc.radius,M:M_,on:1}}else if(!o.isMesh){u.M.length=0;o.traverse(q=>{if(q.isMesh||q.isPoints)u.M.push(q)});for(const q of u.M)q.layers.mask=u.on}LT.push(o)}}

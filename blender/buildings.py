@@ -161,6 +161,57 @@ def arch(h,ax,c,o,w,y0,y1,t,mat='brick',n=7):
     for i in range(n): # stepped arch infill
         a0=np.pi*i/n;u0=-np.cos(a0)*w/2;u1=-np.cos(np.pi*(i+1)/n)*w/2;um=max(abs(u0),abs(u1)) if 0 else (abs(u0)+abs(u1))/2;yb=y0+np.sqrt(max(0,1-(um/(w/2))**2))*(w/2);yb=min(yb,y1-.05)
         h.b(*((o+u0,yb,c-t/2,o+u1,y1,c+t/2) if ax=='x' else (c-t/2,yb,o+u0,c+t/2,y1,o+u1)),mat=mat,col=False)
+# ---- 1.0.5: four more plans, so that no two neighbours live in the same house
+def girdle(h,X,Z,H,gate,skip=(),mat='mud'):
+    """courtyard wall with a gate in front; skip: sides that are house walls"""
+    h.wall('x',Z,-X,X,H,op=[(gate,1.7,0,9)],mat=mat)
+    if 'l' not in skip:h.wall('z',-X,-Z,Z,H,mat=mat)
+    if 'r' not in skip:h.wall('z',X,-Z,Z,H,mat=mat)
+    if 'b' not in skip:h.wall('x',-Z,-X,X,H,mat=mat)
+    for e in(-1,1):h.b(gate+e*1.05-.24,0,Z-.24,gate+e*1.05+.24,2.35,Z+.24,mat=mat)
+    h.b(gate-1.35,2.3,Z-.22,gate+1.35,2.62,Z+.22,mat=mat)
+def roof(h,x0,x1,z0,z1,R,par=.45,mat='mud',eave=.12):
+    h.b(x0-eave,R-.02,z0-eave,x1+eave,R+.2,z1+eave,mat=mat)
+    if par:
+        for a in(('x',z0,x0,x1),('x',z1,x0,x1),('z',x0,z0,z1),('z',x1,z0,z1)):h.wall(a[0],a[1],a[2],a[3],R+.18+par,t=.2,y0=R+.15,mat=mat)
+def posts(h,xs,z,y):
+    for x in xs:h.add('wood',tube([(x,.05,z),(x+.03,y*.5,z+.02),(x,y,z)],[.075,.06,.07],8),WD,uvs=1);h.coll(x-.08,0,z-.08,x+.08,y,z+.08)
+if want('ghar4'): # L plan: the family room across the back, a long baithak down the left side
+    X=Z=5.25;R=3.05;R2=2.72;h=House('ghar4');girdle(h,X,Z,1.7,1.2,('l','b'));px=-2.2;zf=-2.0;zs=1.4
+    h.wall('x',-Z,-X,X,R,t=.36,op=[(1.4,.7,1.3,1.9)]);h.wall('z',X,-Z,zf,R,t=.36);h.wall('x',zf,px,X,R,t=.36,op=[(-.6,1.1,0,2.05),(2.0,.8,.95,1.75)])
+    h.wall('z',-X,-Z,Z,1.7);h.wall('z',-X,-Z,zs,R2,t=.36);h.wall('x',zs,-X,px,R2,t=.36,op=[(-3.7,.8,.95,1.75)]);h.wall('z',px,-Z,zs,R,t=.34,op=[(-3.7,.95,0,2.0),(-.2,1.1,0,2.05)])
+    roof(h,px,X,-Z,zf,R);roof(h,-X,px-.05,-Z,zs,R2,.3)
+    h.door('x',zf,-.6,open_=74);h.door('z',px,-.2,open_=74);h.window('x',zf,2.0,.95,1.75);h.window('x',zs,-3.7,.95,1.75,.8,(.62,.28,.16))
+    h.beams(px+.5,X-.4,R-.12,-Z-.3,zf+.36);h.b(px,0,zf,X,.16,zf+1.9);posts(h,(-.9,1.4,3.4,5.0),zf+1.75,2.2);h.add('wood',cyl((px+.2,2.24,zf+1.75),(X,2.24,zf+1.75),.07),DK,uvs=1);h.thatch(px+.1,X+.1,zf+2.2,2.16,zf+.1,2.72)
+    h.motif('x',zf+.18,.25,1.4,.35,1.25,rep=.5);h.motif('x',zf+.18,2.7,4.9,.35,1.25);h.motif('z',px+.17,.6,1.25,.35,1.2,rep=.5);h.motif('x',Z+.15,-4.9,-.3,.45,.95);h.motif('x',Z+.15,2.7,4.9,.45,.95)
+    h.lights=[[.4,1.9,zf+.35],[px+.35,1.9,.6]];h.cook(7000)
+if want('ghar5'): # two storeys: a chaubara stands on the roof
+    h=house('ghar5',12.5,12);h.b(4.9,0,3.7,6.1,.35,5.7);R=3.25;T=R+2.45;x0,x1,z0,z1=-6.25,-1.9,-6.0,-2.6
+    h.wall('x',z0,x0,x1,T,t=.32,y0=R-.1,op=[(-4,.8,R+1.0,R+1.8)]);h.wall('x',z1,x0,x1,T,t=.32,y0=R-.1,op=[(-4.0,1.0,R+.9,R+1.8)]);h.wall('z',x0,z0,z1,T,t=.32,y0=R-.1);h.wall('z',x1,z0,z1,T,t=.32,y0=R-.1,op=[(-4.2,1.05,R,R+2.0)])
+    roof(h,x0,x1,z0,z1,T,.3);h.beams(x0+.5,x1-.3,T-.12,z0-.28,z1+.34);h.window('x',z1,-4.0,R+.9,R+1.8,1.0,(.20,.42,.55))
+    for u in(-4.78,-3.62):h.add('wood',box(x1-.17,R,u-.05,x1+.17,R+2.1,u+.05),DK,uvs=1)
+    h.add('wood',box(x1-.19,R+2.02,-4.95,x1+.19,R+2.15,-3.45),DK,uvs=1);h.motif('x',z1+.16,-6.0,-4.75,R+.5,1.1,rep=.5);h.motif('x',z1+.16,-3.25,-2.1,R+.5,1.1,rep=.5);h.cook(8500)
+if want('ghar6'): # pakka house of small red bricks: plinth, two rooms, a dalaan of three arches
+    h=House('ghar6');X=Z=5.25;mt='brick';Y=.3;R=3.35;zf=-1.9;girdle(h,X,Z,1.45,0,('b',),mat=mt);h.b(-X,0,-Z,X,Y,.35,mat=mt);h.b(-1.2,0,.35,1.2,.15,.8,mat=mt)
+    h.wall('x',-Z,-X,X,R,t=.36,y0=Y,mat=mt,op=[(-2.6,.8,1.6,2.2),(2.6,.8,1.6,2.2)]);h.wall('z',-X,-Z,.2,R,t=.36,y0=Y,mat=mt);h.wall('z',X,-Z,.2,R,t=.36,y0=Y,mat=mt);h.wall('z',0,-Z,zf,R,t=.3,y0=Y,mat=mt)
+    h.wall('x',zf,-X,X,R,t=.36,y0=Y,mat=mt,op=[(-1.6,1.1,Y,2.4),(1.6,1.1,Y,2.4),(-3.9,.9,1.1,2.1),(3.9,.9,1.1,2.1)])
+    m0=len(h.P);h.door('x',zf,-1.6,open_=76);h.door('x',zf,1.6,open_=76)
+    for p in h.P[m0:]:p[1].V[:,1]+=Y
+    for o in(-3.9,3.9):h.window('x',zf,o,1.1,2.1,.9,(.16,.42,.36))
+    xs=[-5.05,-1.72,1.72,5.05]
+    for x in xs:h.b(x-.2,Y,-.12,x+.2,R,.28,mat=mt);h.b(x-.26,Y,-.18,x+.26,Y+.2,.34,mat=mt,col=False)
+    for a,b in zip(xs[:-1],xs[1:]):arch(h,'x',.08,(a+b)/2,b-a-.4,1.75,R-.05,.34)
+    h.b(-X-.14,R-.03,-Z-.14,X+.14,R+.2,.45,mat=mt)
+    for a in(('x',-Z,-X,X),('x',.3,-X,X),('z',-X,-Z,.3),('z',X,-Z,.3)):h.wall(a[0],a[1],a[2],a[3],R+.62,t=.18,y0=R+.15,mat=mt)
+    for x in np.linspace(-X,X,8):h.b(x-.13,R+.55,.17,x+.13,R+.85,.43,mat=mt,col=False)
+    h.beams(-X+.5,X-.4,R-.1,zf,.25,.8,.06);h.lights=[[0,2.3,-1.4]];h.cook(8500,rnd=.045,rough=.02)
+if want('ghar7'): # two kothas that face each other over the yard, an open chhappar between them
+    h=House('ghar7');X=5.5;Z=5.0;R=2.95;girdle(h,X,Z,1.15,.8,('b',));h.wall('x',-Z,-X,X,1.9)
+    xl=-2.4;zl=2.4;h.wall('x',-Z,-X,xl,R,t=.36,op=[(-4.0,.7,1.3,1.9)]);h.wall('z',-X,-Z,zl,R,t=.36,op=[(-1.6,.7,1.3,1.9)]);h.wall('x',zl,-X,xl,R,t=.36,op=[(-4.0,.8,.95,1.75)]);h.wall('z',xl,-Z,zl,R,t=.36,op=[(-.6,1.1,0,2.05)]);roof(h,-X,xl,-Z,zl,R);h.door('z',xl,-.6,open_=74);h.window('x',zl,-4.0,.95,1.75,.8,(.55,.24,.16))
+    xr=3.0;zr=-.9;h.wall('x',-Z,xr,X,2.5,t=.34);h.wall('z',X,-Z,zr,2.5,t=.34,op=[(-2.8,.6,1.3,1.8)]);h.wall('x',zr,xr,X,2.5,t=.34);h.wall('z',xr,-Z,zr,2.5,t=.34,op=[(-2.6,1.0,0,1.95)]);roof(h,xr,X,-Z,zr,2.5,.25);h.door('z',xr,-2.6,w=1.0,h=1.95,open_=-74,face=1)
+    posts(h,(-1.9,.3,2.5),-2.3,2.0);h.add('wood',cyl((xl,2.04,-2.3),(xr,2.04,-2.3),.07),DK,uvs=1);h.thatch(xl+.1,xr-.1,-1.95,1.95,-Z-.1,2.5)
+    for x in np.linspace(xl+.5,xr-.4,6):h.add('wood',cyl((x,1.95,-2.1),(x,2.42,-Z),.035,n=6),WD,uvs=1)
+    h.beams(-X+.4,xl-.2,R-.12,zl-.4,zl+.3);h.motif('z',xl+.18,.2,2.1,.35,1.2,rep=1);h.motif('z',xl+.18,-4.4,-1.5,.35,1.2);h.motif('x',Z+.15,-5.1,-.8,.2,.8);h.motif('x',Z+.15,2.4,5.1,.2,.8);h.lights=[[xl+.35,1.9,.3]];h.cook(6500)
 if want('haveli'): # brick baithak: raised plinth, 5 arch verandah, big carved door, roof stairs
     h=House('haveli');X=7;h.b(-X,0,-4.6,X,.45,3.9,mat='brick');h.b(-1.3,0,3.9,1.3,.3,4.35,mat='brick');h.b(-1.6,0,4.35,1.6,.15,4.8,mat='brick');Y=.45;R=4.0
     h.wall('x',-4.4,-X,X,R,t=.4,y0=Y,mat='brick');h.wall('z',-X+.2,-4.4,.6,R,t=.4,y0=Y,mat='brick');h.wall('z',X-.2,-4.4,.6,R,t=.4,y0=Y,mat='brick');h.wall('x',.6,-X,X,R,t=.4,y0=Y,mat='brick',op=[(0,1.7,Y,3.05),(-4.4,1,1.35,2.75),(4.4,1,1.35,2.75)])

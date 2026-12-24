@@ -64,6 +64,8 @@ export const setSit=r=>turn(r);
 // follow a moving seat: the view turns with it
 const turn=r=>{let d=(r-P.ry)%(PI*2);if(d>PI)d-=PI*2;if(d<-PI)d+=PI*2;if(Math.abs(d)<.3){P.yaw+=d;if(P.yawT!=null)P.yawT+=d}else P.yawT=r+PI-.6;P.ry=r};
 const near=(L,r)=>{let b=null,d=r;for(const t of L){const k=D2(t.x,t.z);if(k<d){d=k;b=t}}return b};
+const POT={label:ACT.rakh,go(){P.letGo(0)}};
+P.givePot=()=>givePot();P.dropPot=()=>dropPot();
 function givePot(){P.carry='pot';P.pot=headPot(P.h);P.h.carry='head'}
 function dropPot(){P.h.b.head.remove(P.pot);P.carry=null;P.h.carry=null}
 function sleep(){fade(1);setTimeout(()=>{TOD.t=6.1;TOD.rainT=0;endAct();fx('rooster');fade(0)},1700)}
@@ -94,7 +96,7 @@ let pin=null;export function setPin(q,l){guide=q?{id:null,p:q,l:l,pin:1}:null}ex
 export const go={has:id=>!!WHERE[id],to:id=>setGuide(id)};
 export function updGame(dt,t,cam){const h=P.h,a=P.act;
   // tap / exit
-  if(inp.ex){inp.ex=0;if(a&&!a.noex){fx('ui');endAct();return}}
+  if(inp.ex){inp.ex=0;if(a&&!a.noex){fx('ui');endAct();return}if(!a&&P.loose&&P.loose()){fx('ui');P.letGo(1)}}
   updKaam(dt,t);if(choosing()){inp.tap=0;inp.x=inp.y=0;if(inp.jx||inp.jy)inp.jx=inp.jy=0}
   if(inp.tap){inp.tap=0;if(P.act){if(P.act.tap)P.act.tap()}else if(cur){fx('ui');cur.go()}else if(talking())nextLine()}
   const act=P.act;
@@ -111,9 +113,9 @@ export function updGame(dt,t,cam){const h=P.h,a=P.act;
   if(h.over){const ov=h.over;h.extra=ov}else if(!P.act)h.extra=null;
   h.update(dt);updHolds(h,t);
   // what can be done here
-  if(!P.act&&!P.swim){let b=null,bd=9;const kg=kaamGuide(),kq=kg&&kg.q;for(const k of THINGS){if(k.when&&!k.when()||k.ok&&!k.ok())continue;if(k.y!=null?Math.abs(P.p.y-k.y)>.8:P.p.y>1.5)continue;let q=k.at?k.at():[k.x,k.z];if(!q)continue;const d=D2(q[0],q[1]),mn=kq&&Math.hypot(q[0]-kq[0],q[1]-kq[1])<.9,r=(k.r||.5)+(mn?.4:0),bo=(k.when?1:0)+(mn?.8:0);if(d<r&&d/r-bo<bd){bd=d/r-bo;b=k}}
-    if(P.carry&&b&&!b.when)b=null;if(!b&&nb&&nd<2.1){const k=nb;if(!nb.tk)nb.tk={label:TALKB,go(){talkTo(k)}};b=talking()?null:nb.tk}
-    {if(nb&&nd<2.1&&!talking()&&kaam.wants(nb.id)){const k=nb;if(!k.tk)k.tk={label:TALKB,go(){talkTo(k)}};b=k.tk}}if(talkH())b={label:TALKB,go:nextLine};if(choosing())b=null;cur=b;setAct(b?(b.lab?b.lab():b.label):null)}else cur=null;if(P.swim&&!P.act)setAct(null);
+  if(!P.act&&!P.swim){let b=null,bd=9;const kg=kaamGuide(),kq=kg&&kg.q;for(const k of THINGS){if(k.when&&!k.when()||k.ok&&!k.ok())continue;if(k.y!=null?Math.abs(P.p.y-k.y)>.8:P.p.y>1.5)continue;let q=k.at?k.at():[k.x,k.z];if(!q)continue;const d=D2(q[0],q[1]),mn=kq&&Math.hypot(q[0]-kq[0],q[1]-kq[1])<.9,r=(k.r||.5)+(mn?.4:0),bo=(k.when?1:0)+(mn?.8:0)-(k.lo?2:0);if(d<r&&d/r-bo<bd){bd=d/r-bo;b=k}}
+    if(P.carry&&b&&!b.when)b=null;if(P.carry==='pot'&&!b&&!(nb&&nd<2.1))b=POT;if((!b||b.lo&&b.far()>nd-.45)&&nb&&nd<2.1){const k=nb;if(!nb.tk)nb.tk={label:TALKB,go(){talkTo(k)}};b=talking()?null:nb.tk}
+    {if(nb&&nd<2.1&&!talking()&&kaam.wants(nb.id)){const k=nb;if(!k.tk)k.tk={label:TALKB,go(){talkTo(k)}};b=k.tk}}if(talkH())b={label:TALKB,go:nextLine};if(choosing())b=null;cur=b;setAct(b?(b.lab?b.lab():b.label):null);const lo=P.loose&&P.loose();if(lo)txt('ex',lo);show('ex',!!lo)}else cur=null;if(P.swim&&!P.act)setAct(null);
   // rain memory
   if(TOD.rain>.6&&P.p.y<3.2){raint+=dt;if(raint>9)memory('barish')}
   // guide

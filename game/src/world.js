@@ -20,7 +20,7 @@ export const FIELDS=[
 export const PLOW={x0:-104,x1:-64,z0:46,z1:86};
 const paths=[[[ROADX,-150],[ROADX,-50],[ROADX,-36],[13,-26],[14,-8],[14,12],[14,40],[14,150]],[[-62,13],[-40,13.5],[-18,12.5],[0,13],[14,12],[30,13],[46,12],[60,13],[76,4],[150,2]],[[0,12],[0,-14]],[[14,-10],[24,-12],[24,2],[14,8]],[[-12,12],[-13,3]],[[-22,-12],[-8,-14],[0,-14],[13,-14]],[[-62,13],[-62,45],[-63,95]],[[40,-12],[24,-12]],[[ROADX,-52],[26,-62],[40,-66]],[[-40,13],[-42,40]],[[46,12],[53,2]],[[-46,12],[-50,8]],[[56,14],[60,28]],
  [[76,4],[92,4.6],[122,4]],[[92,4],[92,-20],[92,-36],[92,-52]],[[86,-20],[80,-17],[80,-6]],[[92,-6],[106,-7],[113,-7]],[[ROADX,-53],[26,-56.5],[66,-57],[92,-56.6],[113,-57]],[[90,-57],[90,-99]],[[72,-80],[112,-80]],[[-62,30.5],[-101,30.5]],[[-82,18],[-82,43]],[[-46,14],[-55,15],[-62,22]],
- [[-26,45.6],[-19,45.4],[-5,45.8],[14,45.2],[30,45.4],[44,44.6],[52,40],[56,30]],[[-12,31.6],[-12,45.4]],[[34.6,13],[35.6,30],[36,45]],[[14,58],[24,57.5],[40,57.5],[60,57]],[[52,-12],[52,-6]],[[60,-14],[58,-6],[58,8]],[[59.8,-28],[59,-14]],[[74,15.6],[73,6]],[[-38,-20],[-34,-20],[-22,-18]],[[-52,-12],[-40,-12],[-38,-6]],[[-24,-22.6],[-22,-12]],[[14,107],[8,107]],[[14,121],[7,121]],[[14,107],[21,107]],[[14,121],[21,121]],[[21,113],[38,113]]];
+ [[-26,45.6],[-19,45.4],[-5,45.8],[14,45.2],[30,45.4],[44,44.6],[52,40],[56,30]],[[-12,31.6],[-12,45.4]],[[34.6,13],[35.6,30],[36,45]],[[14,58],[24,57.5],[40,57.5],[60,57]],[[52,-12],[52,-6]],[[104,-15.4],[104,-7]],[[117.5,-17],[113,-7]],[[74,15.6],[73,6]],[[-38,-20],[-34,-20],[-22,-18]],[[-52,-12],[-40,-12],[-38,-6]],[[-24,-22.6],[-22,-12]],[[14,107],[8,107]],[[14,121],[7,121]],[[14,107],[21,107]],[[14,121],[21,121]],[[21,113],[38,113]]];
 export const PATHS=paths;
 function buildSplat(){ // R dirt, G tilled soil, B occlusion/dark, A unused
   const N=1024,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d',{willReadFrequently:true});const X=x=>(x/SZ+.5)*N,W=w=>w/SZ*N;
@@ -29,6 +29,8 @@ function buildSplat(){ // R dirt, G tilled soil, B occlusion/dark, A unused
   const R='rgba(255,0,0,',B='rgba(0,0,255,';
   // village ground
   for(const [x,z,r,a] of[[0,0,19,1],[0,-14,14,1],[-14,4,12,1],[14,-10,12,1],[50,-14,20,1],[-26,-12,13,1],[-34,20,15,.9],[30,-12,13,.9],[38,6,11,1],[14,14,10,1],[-3,12,14,1],[-20,24,13,1],[0,26,11,1],[27,24,12,1],[-42,42,7,1],[-50,7,8,1],[24,-3,6,1],[53,-2,10,1],[61,28,7,.95],[29,15,6,1],[21,-13,5,1],[80,-10,9,1],[80,-25,9,.95],[92,-14,12,1],[103,-3,9,1],[106,-20,14,1],[72,-8,9,1],[73,-20,9,.9],[114,-4,8,1],[92,2,12,1],[84,1,10,1],[52,-14,9,1],[60,-20,9,.95],[60,-29,6,.9],[74,14,7,.95],[-40,-18,8,1],[-51,-11,7,.95],[-24,-21,6,1],[-19,46,6,.95],[-5,46,6,.95],[8,43,6,.95],[30,46,7,1],[43,45,7,1],[27,52,7,1],[38,52,7,.95],[50,52,8,1],[27,64,8,1],[40,65,8,.95],[53,65,9,1],[60,58,7,.9],[7,107,8,1],[7,121,8,1],[21,107,8,1],[21,121,8,1],[36,113,7,.95]])blob(x,z,r,R,a);
+  // swept, trodden earth in every yard and room
+  for(const id in HOMES){const h=HOMES[id],q=FP[h.n];if(id==='haveli'||id==='masjid')continue;g.save();g.translate(X(h.x),X(h.z));g.rotate(-h.ry);for(const [e,a] of[[1.1,.35],[.5,.4],[0,1]]){g.fillStyle=R+a+')';g.fillRect(-W(q[0]/2+e),-W(q[1]/2+e),W(q[0]+2*e),W(q[1]+2*e))}g.restore()}
   g.lineCap=g.lineJoin='round';
   for(const p of paths)for(const [w,a] of[[6.4,.25],[5,.4],[3.8,.8]]){g.strokeStyle=R+a+')';g.lineWidth=W(w);g.beginPath();p.forEach(([x,z],i)=>i?g.lineTo(X(x),X(z)):g.moveTo(X(x),X(z)));g.stroke()}
   g.fillStyle='rgba(0,255,0,1)';for(const f of[...FIELDS,PLOW,...BEDS])g.fillRect(X(f.x0-.5),X(f.z0-.5),W(f.x1-f.x0+1),W(f.z1-f.z0+1));
@@ -80,6 +82,8 @@ const near=(x,z)=>hash.get(Math.floor(x/8)*1000+Math.floor(z/8))||[];
 const STEP=.42;
 export function groundAt(x,z,y=99){let g=hgt(x,z);for(const b of BRIDGES){const dz=z-canalZ(b);if(Math.abs(x-b)<1.75&&Math.abs(dz)<4.3)g=Math.max(g,.55*(1-(dz/4.2)**2)+.12)}
   for(const c of near(x,z)){const dx=x-c.x,dz=z-c.z,lx=dx*c.c-dz*c.s,lz=dx*c.s+dz*c.c;for(const b of c.b)if(lx>b[0]-.12&&lx<b[3]+.12&&lz>b[2]-.12&&lz<b[5]+.12){const t=c.y+b[4];if(t<=y+STEP&&t>g)g=t}}return g}
+/** a roof over the head at this place */
+export function roofed(x,z,y){for(const c of near(x,z)){const dx=x-c.x,dz=z-c.z,lx=dx*c.c-dz*c.s,lz=dx*c.s+dz*c.c;for(const b of c.b)if(b[1]+c.y>y+1.7&&b[4]-b[1]<.6&&b[3]-b[0]>2&&b[5]-b[2]>2&&lx>b[0]&&lx<b[3]&&lz>b[2]&&lz<b[5])return true}return false}
 export function collide(p,r,h=1.1,self=null,solid=true){ // push p out of walls
   if(solid)for(let it=0;it<2;it++)for(const c of near(p.x,p.z)){const dx=p.x-c.x,dz=p.z-c.z;let lx=dx*c.c-dz*c.s,lz=dx*c.s+dz*c.c,m=false;
     for(const b of c.b){if(c.y+b[4]<=p.y+STEP||c.y+b[1]>=p.y+h)continue;const qx=clamp(lx,b[0],b[3]),qz=clamp(lz,b[2],b[5]);let ex=lx-qx,ez=lz-qz,d=Math.hypot(ex,ez);if(d>=r)continue;
@@ -91,28 +95,45 @@ export function rayHit(o,d,L){ // camera obstruction
   let t=L;for(let s=.4;s<L;s+=.22){const x=o.x+d.x*s,y=o.y+d.y*s,z=o.z+d.z*s;if(y<hgt(x,z)+.18)return s;if(y<3.4)for(const b of BIG){if(Math.hypot(x-b.x,z-b.z)<b.r+.25)return Math.max(.35,s-.3)}for(const c of near(x,z)){const dx=x-c.x,dz=z-c.z,lx=dx*c.c-dz*c.s,lz=dx*c.s+dz*c.c;for(const b of c.b)if(lx>b[0]-.12&&lx<b[3]+.12&&lz>b[2]-.12&&lz<b[5]+.12&&y>c.y+b[1]-.05&&y<c.y+b[4]+.12&&b[4]-b[1]>.5)return Math.max(.35,s-.3)}}return t}
 // ---- placement
 export const HOMES={},PLACED=[];
-export function put(n,x,z,ry=0,s=1,y=null,tint=null){y=y??(M[n].geos.some(g=>g.userData.mat.startsWith('lm:'))?0:hgt(x,z));for(const q of place(n,x,z,ry,s,y,44,tint))scene.add(q);if(M[n].col)addCol(M[n].col,x,z,ry,y,s);PLACED.push({n,x,z,ry,y,s});return{x,z,ry,y,w:(lx,lz)=>[x+lx*Math.cos(ry)+lz*Math.sin(ry),z-lx*Math.sin(ry)+lz*Math.cos(ry)]}}
-const FP={ghar1:[12.5,12],ghar2:[10.5,10.5],ghar3:[11,10],jhonpri:[6.6,5.2],haveli:[14,9],masjid:[8.4,8],hatti:[5.4,4.4],chappar:[10,5],deewar:[5,.3]};
+/** small things that a hand can lift: half size, weight, what they are made of */
+export const UTHA={lota:[.09,.1,.09,.7,'loha'],piyala:[.05,.03,.05,.2,'mitti'],surahi:[.13,.23,.13,1.4,'mitti'],parat:[.24,.045,.24,1.6,'loha'],degcha:[.16,.13,.16,1.8,'loha'],tawa:[.16,.02,.16,1.2,'loha'],chakla:[.14,.045,.14,.9,'lakri'],hawan:[.08,.12,.08,1.6,'loha'],dauri:[.17,.08,.17,1.8,'mitti'],martaban:[.11,.15,.11,1.4,'mitti'],jharoo:[.05,.31,.05,.3,'naram'],baalti:[.14,.14,.14,1.4,'loha'],istri:[.07,.09,.12,2.4,'loha'],chhaani:[.17,.035,.17,.4,'lakri'],thaali:[.14,.02,.14,.6,'loha'],chhaj:[.25,.05,.27,.5,'naram'],peerhi:[.22,.13,.22,1.8,'lakri'],matka:[.2,.22,.2,2.2,'mitti'],laltain:[.07,.13,.07,.6,'loha'],diya:[.05,.03,.05,.1,'mitti'],tokri:[.2,.12,.2,.8,'naram'],tokri_sabzi:[.24,.16,.24,2.4,'naram'],tokri_malta:[.24,.16,.24,2.4,'naram'],tokri_aam:[.24,.16,.24,2.4,'naram'],daanti:[.16,.02,.12,.4,'loha'],silbatta:[.16,.06,.24,4,'patthar'],khurpa:[.14,.03,.05,.4,'loha'],hathora:[.12,.05,.05,1,'loha']};
+let ROOM='';
+export function put(n,x,z,ry=0,s=1,y=null,tint=null){y=y??(M[n].geos.some(g=>g.userData.mat.startsWith('lm:'))?0:hgt(x,z));const ref=UTHA[n]?[]:null;for(const q of place(n,x,z,ry,s,y,44,tint,ref,ROOM))scene.add(q);if(M[n].col)addCol(M[n].col,x,z,ry,y,s);PLACED.push({n,x,z,ry,y,s,ref});return{x,z,ry,y,w:(lx,lz)=>[x+lx*Math.cos(ry)+lz*Math.sin(ry),z-lx*Math.sin(ry)+lz*Math.cos(ry)]}}
+const FP={ghar1:[12.5,12],ghar2:[10.5,10.5],ghar3:[11,10],ghar4:[10.5,10.5],ghar5:[12.5,12],ghar6:[10.5,10.5],ghar7:[11,10],jhonpri:[6.6,5.2],haveli:[14,9],masjid:[8.4,8],hatti:[5.4,4.4],chappar:[10,5],deewar:[5,.3]};
 function bld(id,n,x,z,ry,tint){const h=put(n,x,z,ry,1,null,tint);h.n=n;HOMES[id]=h;const f=FP[n],inner=n.startsWith('ghar');if(!inner)occl.push([x,z,f[0],f[1],ry]);else{const e=.4;for(const [a,b,w,d] of[[0,f[1]/2,f[0],e],[0,-f[1]/2,f[0],e],[f[0]/2,0,e,f[1]],[-f[0]/2,0,e,f[1]]]){const p=h.w(a,b);occl.push([p[0],p[1],w,d,ry])}}return h}
-const PI=Math.PI;
-export const LAMPS=[];
+const PI=Math.PI,H2=PI/2;
+/** each plan: so = where they sleep behind the door, c = the hearth, in = what stands in the rooms [thing,x,z,turn,height], yard = places to sit */
+export const PLAN={
+ ghar1:{so:[-3.95,-3.5],r:[[-6.2,-5.9,2.3,-2.6]],c:[4.2,3.5],l:[-.7,-4.2],in:[['palang',-5.38,-4.78],['mez',-4.3,-5.52],['tasveer',-5.4,-5.8,0,1.5],['khoonti',-6.05,-3.5,H2,1.75],['kitabein',-6.05,-5.1,H2,1.95],['aina',-5.2,-2.8,PI,1.35],['dari',-3.35,-3.95],['petti',-2.2,-5.36],['sandook',-.72,-5.44],['parchhatti',-1.6,-5.8,0,1.78],['almari',.45,-5.56],['ghari',.45,-5.8,0,1.72],['bharola',1.62,-5.3],['boriyan',1.5,-3.9,-H2],['silai',-1.95,-3.1,PI],['moorha',-1.95,-3.72],['paalna',-.5,-4.15,.1],['chhikka',1.05,-4.6,0,2.86],['pankhi',-5.1,-4.2,1.3,.66],['istri',-.35,-3.2,.4],['tel_diya',.35,-3.15]]},
+ ghar2:{so:[-3.36,-3.0],r:[[-5.2,-5.2,1.7,-2.05]],c:[3.9,3.4],l:[-.4,-3.6],in:[['palang',-4.4,-4.04],['tasveer',-4.4,-5.06,0,1.5],['khoonti',-5.06,-2.7,H2,1.75],['kitabein',-5.06,-4.3,H2,1.95],['dari',-2.55,-3.62],['petti',-2.75,-4.62],['sandook',-1.28,-4.7],['parchhatti',-1.88,-5.06,0,1.78],['almari',-.16,-4.8],['ghari',-.16,-5.06,0,1.72],['bharola',1.05,-4.55],['boriyan',.95,-3.05,-H2],['silai',-1.72,-2.52,PI],['moorha',-1.72,-3.14],['aina',-2.5,-2.24,PI,1.4],['chhikka',.5,-3.9,0,2.86],['tel_diya',.2,-2.55],['istri',-.5,-2.6,.4]]},
+ ghar3:{so:[-3.7,-2.9],r:[[-5.4,-4.9,.7,-1.9]],c:[3.6,-3.3],l:[-1.4,-3.4],in:[['charpai_khes',-4.82,-3.78],['tasveer',-4.82,-4.82,0,1.4],['khoonti',-5.32,-2.9,H2,1.75],['petti',-2.5,-4.37],['sandook',-1.02,-4.46],['parchhatti',-1.85,-4.82,0,1.78],['bharola',.02,-4.32],['dari',-2.35,-3.1,H2],['almari',.27,-3.2,-H2],['ghari',.52,-3.2,-H2,1.72],['aina',-3.03,-2.1,PI,1.4],['paalna',-.95,-3.35,.2],['moorha',-1.8,-2.5],['chhikka',-.3,-2.8,0,2.86],['tel_diya',-3.3,-4.5]]},
+ ghar4:{so:[-.6,-3.0],r:[[-5.2,-5.2,-2.2,1.35],[-2.2,-5.2,5.2,-2]],c:[3.9,3.2],l:[1.2,-3.4],in:[['palang',4.38,-4.04],['tasveer',4.38,-5.06,0,1.5],['mez',3.36,-4.8],['petti',2.2,-4.62],['ghari',2.55,-5.06,0,1.78],['sandook',.62,-4.72],['bharola',-.48,-4.55],['almari',-1.48,-4.8],['parchhatti',-.15,-5.06,0,1.84],['silai',2.0,-2.47,PI],['moorha',2.0,-3.1],['dari',1.0,-3.5,H2],['paalna',3.3,-3.05,H2],['khoonti',5.06,-2.9,-H2,1.75],['kitabein',5.06,-4.3,-H2,1.95],['aina',.68,-2.2,PI,1.4],['chhikka',-1.4,-3.0,0,2.86],
+   ['charpai_ajrak',-4.55,-3.98],['charpai_plain',-4.55,-1.6],['hookah',-3.6,-2.6],['moorha',-3.1,-1.7],['moorha',-3.0,-3.3],['mez',-4.75,.6,H2],['radio',-4.75,.6,H2,.625],['chatai',-3.35,-3.7],['tasveer',-5.06,-2.8,H2,1.5],['khoonti',-5.06,-.9,H2,1.7],['surahi',-2.75,.9]]},
+ ghar6:{so:[-1.6,-2.9],c:[-4.0,3.4],l:[-2.6,-3.6],y:.3,in:[['palang',-4.4,-4.04],['tasveer',-4.4,-5.06,0,1.5],['petti',-2.7,-4.62],['almari',-.76,-4.82],['ghari',-1.5,-5.06,0,1.8],['dari',-2.5,-3.35,H2],['silai',-3.9,-2.4,PI],['moorha',-3.2,-2.62],['aina',-2.6,-2.1,PI,1.45],['khoonti',-5.06,-2.8,H2,1.8],['kitabein',-5.06,-4.3,H2,1.95],
+   ['bharola',4.52,-4.5],['bharola',3.5,-4.5],['boriyan',4.5,-3.1,-H2],['sandook',2.15,-4.72],['parchhatti',.17,-3.5,H2,1.8],['paalna',1.0,-4.55],['chhikka',3.3,-3.2,0,3.1],['dari',2.3,-3.35],['tel_diya',.5,-2.5],['charpai_khes',-3.7,-.95,H2],['gharwanji',4.7,-.9,-H2],['moorha',3.4,-.6],['hamam',3.2,-1.45],['surahi',.55,-1.5]]},
+ ghar7:{so:[-3.4,-.7],r:[[-5.4,-4.9,-2.4,2.35],[3.05,-4.9,5.4,-.95],[-2.4,-4.9,3.05,-2.1]],c:[4.1,2.3],l:[-3.7,-1.2],in:[['palang',-4.62,-3.78],['tasveer',-5.32,-3.8,H2,1.5],['sandook',-3.16,-4.45],['dari',-3.65,-1.75],['petti',-4.88,.1,H2],['parchhatti',-2.6,-2.75,-H2,1.8],['bharola',-4.84,1.7],['almari',-2.84,1.25,-H2],['silai',-3.75,1.95,PI],['moorha',-3.75,1.32],['aina',-2.6,.35,-H2,1.4],['khoonti',-5.32,-.7,H2,1.75],['ghari',-5.32,.3,H2,1.8],['chhikka',-3.2,-3.4,0,2.76],
+   ['bharola',4.82,-4.3],['boriyan',4.7,-1.75,-H2],['sandook',3.78,-4.46],['chhikka',4.2,-2.8,0,2.32],['charpai_ralli',.1,-3.95,H2],['chakki',2.1,-3.7],['charkha',-1.3,-2.9,.6],['gharwanji',2.3,-4.7],['hamam',-1.95,-4.6]]}};
+PLAN.ghar5={...PLAN.ghar1,in:[...PLAN.ghar1.in,['charpai_ajrak',-5.5,-4.35,0,3.27],['mez',-4.3,-5.5,0,3.27],['radio',-4.3,-5.5,0,3.895],['tasveer',-5.3,-5.83,0,4.75],['chatai',-3.95,-3.9,0,3.27],['moorha',-2.9,-3.2,0,3.27],['khoonti',-6.08,-3.6,H2,5.0],['surahi',-2.4,-5.5,0,3.27]]};
+/** kitchen things round a hearth, all of them can be picked up */
+const RASOI=[['tawa',.62,.42,.5],['chakla',-.58,.5,.3],['parat',-.5,.98],['degcha',.72,-.12],['thaali',.12,1.02,1],['dauri',-.95,.42],['hawan',.98,.3],['martaban',.92,-.45],['chhaani',-.98,.92],['piyala',.46,.86],['piyala',.58,.98]];
+export const LAMPS=[],EYE={v:0};
 // id, model, x, z, turn, colour of the plaster (whitewash, neel, pink, bare mud)
-export const BASTI=[['b1','ghar3',-19,38.7,0,'1.12,1.02,.86'],['b2','ghar2',-5,39,0,'.86,1.02,1.16'],['b3','jhonpri',6.8,38.6,PI/2,null],['b4','ghar2',29.6,38.4,0,'1.18,.96,.88'],['b5','ghar3',43.4,37.4,0,'.98,1.06,.9'],
- ['b6','ghar2',52,-18.6,0,'1.2,1.14,1.02'],['b7','ghar1',66.4,-14,-PI/2,'1.0,.92,.8'],['b8','ghar3',66,-28.4,-PI/2,'.9,1.06,1.12'],['b9','ghar2',74,22.4,PI,'1.16,1.08,.84'],
- ['b10','ghar1',-46,-20.4,PI/2,'1.14,1.1,1.02'],['b11','ghar2',-58.6,-12.4,PI/2,'1.14,.94,.9'],['b12','ghar2',-24.5,-28.6,0,'.9,1.0,.92'],
- ['c1','ghar2',2,107,PI/2,'1.1,1,.9'],['c2','ghar3',1,121,PI/2,'.92,1.04,1.1'],['c3','ghar1',28,107,-PI/2,null],['c4','ghar2',28,121,-PI/2,'1.2,1.12,1'],['c5','jhonpri',42,113,-PI/2,null],
- ['d1','ghar1',-134,-24,PI/2,null],['d2','ghar3',-131,-9,PI/2,'1.15,1.1,1'],['d3','ghar2',-133,58,PI/2,'1.1,.95,.9'],['d4','ghar1',141,-44,-PI/2,null],['d5','ghar3',140,-29,-PI/2,'.9,1,1.1'],['d6','ghar2',142,46,-PI/2,'1.15,1.1,1'],['d7','ghar1',-56,122,PI,null],['d8','ghar3',-30,-118,0,'1.1,1,.9'],['d9','ghar2',62,-128,0,null]];
+export const BASTI=[['b1','ghar7',-19,38.7,0,'1.12,1.02,.86'],['b2','ghar4',-5,39,0,'.86,1.02,1.16'],['b3','jhonpri',6.8,38.6,PI/2,null],['b4','ghar6',29.6,38.4,0,'1.18,.96,.88'],['b5','ghar3',43.4,37.4,0,'.98,1.06,.9'],
+ ['b6','ghar6',52,-18.6,0,'1.2,1.14,1.02'],['b7','ghar5',104,-22,0,'1.0,.92,.8'],['b8','ghar3',119,-22.5,0,'.9,1.06,1.12'],['b9','ghar4',72.2,22.4,PI,'1.16,1.08,.84'],
+ ['b10','ghar5',-46,-20.4,PI/2,'1.14,1.1,1.02'],['b11','ghar7',-58.6,-12.4,PI/2,'1.14,.94,.9'],['b12','ghar6',-24.5,-28.6,0,'.9,1.0,.92'],
+ ['c1','ghar4',2,107,PI/2,'1.1,1,.9'],['c2','ghar3',1,121,PI/2,'.92,1.04,1.1'],['c3','ghar5',28,107,-PI/2,null],['c4','ghar7',28,121,-PI/2,'1.2,1.12,1'],['c5','jhonpri',42,113,-PI/2,null],
+ ['d1','ghar1',-134,-24,PI/2,null],['d2','ghar7',-131,-9,PI/2,'1.15,1.1,1'],['d3','ghar6',-133,58,PI/2,'1.1,.95,.9'],['d4','ghar5',142,-13,-PI/2,null],['d5','ghar4',140,-29,-PI/2,'.9,1,1.1'],['d6','ghar6',142,46,-PI/2,'1.15,1.1,1'],['d7','ghar5',-56,122,PI,null],['d8','ghar7',-30,-118,0,'1.1,1,.9'],['d9','ghar4',62,-128,0,null]];
 export const GHAR=BASTI.map(b=>b[0]).filter(i=>i[0]==='b');
 /** what stands in and before each of those houses */
-function basti(at,yard,R){const pk=a=>a[Math.floor(R()*a.length)];for(const b of BASTI){const [id,n]=b,h=HOMES[id];if(id[0]==='d')continue;const big=n==='ghar1',hut=n==='jhonpri';
+function basti(at,yard,R){const pk=a=>a[Math.floor(R()*a.length)];for(const b of BASTI){const [id,n]=b,h=HOMES[id];const big=n==='ghar1'||n==='ghar5',hut=n==='jhonpri';
    if(hut){at(h,'charpai_khes',-1.4,3.9,PI/2);at(h,'lakri',4.2,.3,PI/2);at(h,'matka',2.6,2.8,0,1,.14);at(h,'chulha',1.9,4.6,.3);const p=h.w(1.9,4.6);PTS.fires.push([p[0],.2,p[1],1]);continue}
-   if(n==='ghar3'){at(h,'gharwanji',4.9,-1.6,PI/2);at(h,pk(['charpai_ajrak','charpai_ralli']),-3.4,1.6,.5);at(h,'peerhi',2.6,-2.6)}else yard(h,big?1:2);
-   const c=big?[4.2,3.5]:n==='ghar2'?[3.9,3.4]:[3.6,-3.3];at(h,'chulha',c[0],c[1],pk([.3,-.6,0]));const p=h.w(...c);PTS.fires.push([p[0],.2,p[1],1]);
-   at(h,pk(['tokri_sabzi','tokri_malta','tokri_aam']),c[0]-1.2,c[1]-.9);at(h,pk(['chakki','silbatta','okhli']),big?-.6:-1.0,big?4.4:3.6,R()*3);if(R()<.6)at(h,'darba',big?-4.9:-3.9,big?4.9:3.9,0);if(R()<.5)at(h,'charkha',.4,1.9,R()*2);
+   if(n==='ghar4'||n==='ghar6'||n==='ghar7'){at(h,'lakri',n==='ghar7'?2.4:n==='ghar6'?4.7:4.8,n==='ghar7'?4.2:n==='ghar6'?1.8:-.0,PI/2,.75);at(h,pk(['charpai_ajrak','charpai_ralli','charpai_khes']),n==='ghar7'?-1.2:n==='ghar6'?1.4:.6,n==='ghar7'?2.2:2.0,n==='ghar7'?0:PI/2+.1);if(n==='ghar4')at(h,'gharwanji',-1.75,-1.3,PI/2,1,.16)}else if(n==='ghar3'){at(h,'gharwanji',4.9,-1.6,PI/2);at(h,pk(['charpai_ajrak','charpai_ralli']),-3.4,1.6,.5);at(h,'peerhi',2.6,-2.6)}else yard(h,big?1:2);
+   const c=PLAN[n].c;at(h,'chulha',c[0],c[1],pk([.3,-.6,0]));const p=h.w(...c);PTS.fires.push([p[0],.2,p[1],1]);
+   at(h,pk(['tokri_sabzi','tokri_malta','tokri_aam']),c[0]+(c[0]<0?1.25:-1.2),c[1]-.9);at(h,pk(['chakki','silbatta','okhli']),big?-.6:n==='ghar6'?-1.6:-1.0,big?4.4:n==='ghar7'?.6:3.6,R()*3);if(R()<.6&&n!=='ghar6'&&n!=='ghar7')at(h,'darba',big?-4.9:-3.9,big?4.9:3.9,0);if(R()<.5&&(big||n==='ghar2'||n==='ghar3'))at(h,'charkha',.4,1.9,R()*2);
    // before the door: a cot for the evening, firewood, a trough, dung cakes drying on the wall
-   const f=n==='ghar1'?6:n==='ghar2'?5.25:5;const s=R()<.5?1:-1;at(h,pk(['charpai_plain','charpai','charpai_khes']),s*3.2,f+1.25,R()*.2-.1);at(h,pk(['lakri','parali','upla','khurli']),-s*(big?4.6:3.9),f+1.3,PI/2,.7);if(R()<.7)at(h,'matka',s*1.5,f+.5,R()*3)}}
+   const f=big?6:n==='ghar3'||n==='ghar7'?5:5.25;const s=R()<.5?1:-1;at(h,pk(['charpai_plain','charpai','charpai_khes']),s*3.2,f+1.25,R()*.2-.1);at(h,pk(id==='b11'?['lakri','upla']:['lakri','parali','upla','khurli']),-s*(big?4.6:3.9),f+1.3,PI/2,.7);if(R()<.7)at(h,'matka',s*1.5,f+.5,R()*3)}}
 const TREES=[];
-export const tree=(k,x,z,s=1,r=Math.random()*6)=>{TREES.push({k,x,z,s,r,y:hgt(x,z)-.05});occr.push([x,z,k==='bohar'?3.4:1.7*s,k==='bohar'?.5:.4]);if(k!=='kela')blockers.push({x,z,r:k==='bohar'?1.25:.26*s,y:0})};
+export const tree=(k,x,z,s=1,r=Math.random()*6)=>{for(const id in HOMES){const h=HOMES[id],q=FP[h.n],c=Math.cos(h.ry),e=Math.sin(h.ry),dx=x-h.x,dz=z-h.z;if(Math.abs(dx*c-dz*e)<q[0]/2+.9&&Math.abs(dx*e+dz*c)<q[1]/2+.9)return}TREES.push({k,x,z,s,r,y:hgt(x,z)-.05});occr.push([x,z,k==='bohar'?3.4:1.7*s,k==='bohar'?.5:.4]);if(k!=='kela')blockers.push({x,z,r:k==='bohar'?1.25:.26*s,y:0})};
 const PTD=11;
 export const lamp=(x,y,z,k)=>{const v=V3(x,y,z);v.k=k;LAMPS.push(v)};
 export const PTS={};
@@ -127,9 +148,16 @@ export function layout(more){
   const at=(h,n,lx,lz,r=0,s=1,y=0)=>{const p=h.w(lx,lz);return put(n,p[0],p[1],h.ry+r,s,y)};
   // ghar interiors & courtyards
   const yard=(h,k)=>{const big=k===1,L=big?0:-.9;
-    at(h,'gharwanji',big?-5.55:-4.6,1.3,PI/2);at(h,'charpai_khes',big?-2.6:-2.2,2.6,.2);at(h,'charpai_ralli',big?-4.4:-3.6,-4.1,0,1,.0);at(h,'sandook',big?-1.2:-1.6,big?-5.2:-4.5,0);at(h,'lakri',big?5.2:4.3,-1.4,PI/2,.8);
-    at(h,'charpai_ajrak',big?-3.2:-2.8,big?-4.2:-3.7,PI/2,1,3.27);if(big)at(h,'mirch',.9,-3.9,0,1,3.28)};
+    at(h,'gharwanji',big?-5.55:-4.6,1.3,PI/2);at(h,'charpai_khes',big?-2.6:-2.2,2.6,.2);at(h,'lakri',big?5.2:4.3,-1.4,PI/2,.8);
+    if(h.n!=='ghar5')at(h,'charpai_ajrak',big?-3.2:-2.8,big?-4.2:-3.7,PI/2,1,3.27);if(big)at(h,'mirch',.9,-3.9,0,1,3.28)};
   yard(HOMES.home,1);yard(HOMES.g4,1);yard(HOMES.g2,2);yard(HOMES.g5,2);
+  // the rooms: nothing a family needed is missing
+  for(const id in HOMES){const h=HOMES[id],p=PLAN[h.n];if(!p)continue;const far=id[0]==='d',Y=p.y||0;ROOM=id;for(const [n,x,z,r=0,y=0] of p.in)at(h,n,x,z,r,1,y+(y<3.2?Y:0));at(h,'laltain',p.l[0]+.3,p.l[1]+.9,0,1,Y);{const q=h.w(...p.l);lamp(q[0],1.7+Y,q[1])}
+    ROOM='';if(id==='home'){for(const [n,x,z,r=0] of[['tawa',4.75,3.75,.5],['chakla',4.15,4.1,.3],['parat',4.0,5.0],['degcha',5.35,3.45],['thaali',3.7,4.55,1],['dauri',3.35,5.2],['hawan',5.75,3.4],['martaban',5.9,2.9],['chhaani',3.2,4.7],['piyala',4.3,5.35]])at(h,n,x,z,r,1,x>4.9&&z>3.7?.35:0)}else if(!far)for(const [n,x,z,r=0] of RASOI)at(h,n,p.c[0]+x*.95,p.c[1]+z*.95,r);
+    const v=h.n==='ghar4'?[4.6,-1.3,.16]:h.n==='ghar6'?[-4.6,.75,0]:h.n==='ghar7'?[2.3,-1.7,0]:h.n==='ghar3'?[-5,-1.4,.16]:h.n==='ghar2'?[-4.7,-1.6,.16]:[-5.75,-1.9,.16];at(h,'baalti',v[0],v[1],.6,1,v[2]);at(h,'jharoo',v[0]+.42,v[1]-.1,0,1,v[2]);if(h.n!=='ghar6'&&h.n!=='ghar7'&&!far)at(h,'hamam',v[0]+(h.n==='ghar4'?-.8:.95),v[1]-.1,0,1,v[2])}
+  // floors of the rooms: beaten, plastered earth
+  {const P=[],U=[],C=[],I=[];for(const id in HOMES){const h=HOMES[id],p=PLAN[h.n];for(const [x0,z0,x1,z1] of p&&p.r||[]){const nx=Math.ceil((x1-x0)/.5),nz=Math.ceil((z1-z0)/.5),o=P.length/3;for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const x=lerp(x0,x1,i/nx),z=lerp(z0,z1,j/nz),q=h.w(x,z),e=Math.min(x-x0,x1-x,z-z0,z1-z);P.push(q[0],hgt(q[0],q[1])+.022,q[1]);U.push(x*.42,z*.42);const c=.55+.30*ss(0,.8,e);C.push(c,c*.97,c*.92);if(i<nx&&j<nz){const a=o+j*(nx+1)+i;I.push(a,a+nx+1,a+1,a+1,a+nx+1,a+nx+2)}}}}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();const q=new THREE.Mesh(g,mats.mud);q.receiveShadow=true;q.matrixAutoUpdate=false;scene.add(q)}
   const hm=HOMES.home;at(hm,'chulha',5.5,4.6,-PI/2,1,.35);at(hm,'tandoor',4.6,2.1);at(hm,'peerhi',4.55,4.55,0,1,.0);at(hm,'chakki',-.6,4.9);at(hm,'darba',-4.9,4.9,0);at(hm,'madhani',.9,-1.6,0,1,.16);at(hm,'rassi',-1.8,.75,.04,.85);
   let p=hm.w(5.5,4.6);PTS.fires=[[p[0],.55,p[1],1]];
   const g2=HOMES.g2;at(g2,'chulha',3.9,3.4,-.6);p=g2.w(3.9,3.4);PTS.fires.push([p[0],.2,p[1],1]);at(g2,'tokri_sabzi',2.9,2.4);at(g2,'charpai',-3.2,1.1,PI/2);
@@ -274,7 +302,7 @@ export function updSky(dt,center,ren){
   if(TOD.fog>.02){const g=(c[4].r+c[4].g+c[4].b)/3,k=TOD.fog;c[4].lerp(new THREE.Color(g*.98,g,g*1.03),k*.8);c[3].lerp(c[4],k*.75)}
   const night=t>19.3||t<5.2,ang=((t-5.6)/13.4)*PI;if(!night)sunDir.set(Math.cos(ang)*.95,Math.max(.09,Math.sin(ang)),.42).normalize();else{const m=((t<12?t+24:t)-19)/11*PI*.8+.35;sunDir.set(Math.cos(m)*.8,.75,-.35).normalize()}
   S.moon.set(-.45,.55,-.7).normalize();if(night)sunDir.lerp(S.moon,1).normalize();G.uSun.value.copy(sunDir);G.uNight.value=t>12?ss(18.9,20,t):1-ss(4.6,5.9,t);
-  const edge=night?1:ss(5.3,6,t)*ss(19.25,18.8,t);sun.color.copy(c[0]);sun.intensity=I*edge;hemi.color.copy(c[1]);hemi.groundColor.copy(c[2]);hemi.intensity=H;ren.toneMappingExposure=lerp(a[9],b[9],f);
+  const edge=night?1:ss(5.3,6,t)*ss(19.25,18.8,t);sun.color.copy(c[0]);sun.intensity=I*edge;hemi.color.copy(c[1]);hemi.groundColor.copy(c[2]);hemi.intensity=H;ren.toneMappingExposure=lerp(a[9],b[9],f)*(1+EYE.v);
   scene.fog.color.copy(c[4]).convertSRGBToLinear();TOD.fog=damp(TOD.fog||0,TOD.fogT||0,.25,dt);scene.fog.density=.0040+.007*r+.020*TOD.fog+.0016*ss(8.5,5.6,t)*ss(4,5.6,t);G.uFogSun.value.copy(c[5]);G.uSunCol.value.copy(c[0]).multiplyScalar(night?.12:I*.32);G.uWet.value=r;G.uWind.value=1+r*1.3+.35*Math.sin(G.uTime.value*.13);
   // snapped shadow frustum
   const R=S.Q.shR,tx=2*R/S.Q.shadow;sp.copy(center);const L=sun.shadow.camera;sun.position.copy(sp).addScaledVector(sunDir,60);sun.target.position.copy(sp);sun.updateMatrixWorld();sun.target.updateMatrixWorld();
